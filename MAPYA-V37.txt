@@ -32,3 +32,11 @@ V41: hitilafu 'esc is not defined' kwenye menyu ya share ya reels imerekebishwa.
 
 V42 - Soko: kila soko (Karibu / Mikoani) linakumbuka nafasi yake ya scroll. Ukihama kwa swipe au kitufe kisha ukarudi, unarudi ulipoishia (si mwanzo). Ukurasa unaopita wakati wa swipe pia unaanzia nafasi hiyo. Follow hairudishi juu. Inajumuisha marekebisho ya V41 (esc, kapu la simu, SW).
 Kumbuka: funga app kabisa na uifungue tena mara moja ili toleo jipya lipakiwe.
+
+V43 - HESABU (uhasibu): mwenye duka: Akaunti -> kitufe "📒 Hesabu". Admin: Akaunti -> "📒 Hesabu za CTM".
+ - Hukumu ya duka (linakua / linashuka / hasara), grafu ya mapato-gharama-faida (miezi 6, 12 au miaka), jedwali lenye ▲▼%.
+ - Rekodi gharama (stock, pango, usafiri...), bei ya kununua ya kila bidhaa (siri, ndani ya me.books - ni sehemu ya PRIVATE).
+ - Tahadhari: hasara mwezi huu, gharama kubwa, mapato kushuka miezi 2, dalali anayekupa hasara.
+ - Kikokotoo cha asilimia ya dalali + onyo papo hapo kwenye fomu ya kumwalika dalali na kabla ya kuhifadhi.
+ - Admin: faida/hasara ya CTM (makato+ada - Selcom/cashback/gharama zake), GMV, maduka yanayoshuka.
+ - firestore.rules: sehemu ya private/{uid} sasa ni ya mwenyewe na admin tu. Pakia rules mpya (firebase deploy --only firestore:rules).

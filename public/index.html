@@ -4399,5 +4399,176 @@ window.renderCurrentTab=function(){const mode=!!showMikoaniOnly;
   prev={tab:currentTab,mode};return r;};
 })();
 </script>
+<script>
+/* ===== CTM V43: HESABU (Uhasibu rahisi) - mwenye duka na admin =====
+   Mauzo, gharama, faida/hasara kwa mwezi na mwaka, grafu, tahadhari, na kikokotoo cha asilimia ya dalali.
+   Data ya gharama inahifadhiwa kwenye akaunti ya mtumiaji (me.books) - sehemu ya PRIVATE (si ya umma). */
+(function(){
+const C=window.__ctm,esc=C.esc,$=id=>document.getElementById(id);
+const FEE=.05,MN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ago','Sep','Okt','Nov','Des'];
+const fmt=n=>'TZS '+Math.round(+n||0).toLocaleString();
+const sh=n=>{n=Math.round(+n||0);const a=Math.abs(n),s=a>=1e6?(a/1e6).toFixed(a>=1e7?0:1)+'M':a>=1e3?Math.round(a/1e3)+'K':String(a);return(n<0?'-':'')+s;};
+const pc=(a,b)=>b>0?Math.round((a-b)/b*100):null;
+const ST={view:'m6'};
+const toast=m=>{let t=$('bk-toast');if(!t){t=document.createElement('div');t.id='bk-toast';t.className='fixed top-16 left-1/2 -translate-x-1/2 z-[300] bg-slate-800/95 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg';document.body.appendChild(t);}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2200);};
+const CATS=['Bidhaa / Stock','Pango / Kodi','Usafiri','Mishahara','Matangazo','Umeme / Maji / Intaneti','Nyingine'];
+const ACATS=['Seva / Hosting','Matangazo','Mishahara','Selcom / Malipo','Ofisi','Nyingine'];
+const isAdm=()=>C.me&&C.me.role==='admin';
+const books=()=>{const m=C.me;m.books=m.books||{exp:[],cost:{}};m.books.exp=m.books.exp||[];m.books.cost=m.books.cost||{};return m.books;};
+const mi=ts=>{const d=new Date(ts);return d.getFullYear()*12+d.getMonth();};
+const lbl=(k,v)=>v==='y'?String(k):MN[k%12]+" '"+String(Math.floor(k/12)).slice(2);
+function keys(v){const n=new Date(),cy=n.getFullYear(),cm=cy*12+n.getMonth();if(v==='y')return[cy-3,cy-2,cy-1,cy];const c=v==='m12'?12:6;const r=[];for(let i=c-1;i>=0;i--)r.push(cm-i);return r;}
+function build(v,items){const ks=keys(v),m={};ks.forEach(k=>m[k]={k,sales:0,fee:0,com:0,net:0,exp:0,n:0});
+  items.forEach(x=>{const k=v==='y'?new Date(x.ts).getFullYear():mi(x.ts),b=m[k];if(!b)return;b.sales+=x.sales||0;b.fee+=x.fee||0;b.com+=x.com||0;b.net+=x.net||0;b.exp+=x.exp||0;b.n+=x.n||0;});
+  return ks.map(k=>{const b=m[k];b.profit=b.net-b.exp;b.label=lbl(k,v);return b;});}
+/* ---- Data ---- */
+function vendorItems(me){const S=C.S,it=[];
+  S.orders.filter(o=>o.vendorId===me.id&&(o.credited||o.isConfirmedByOtp||o.stage===4)&&o.ts).forEach(o=>{
+    const fee=typeof o.fee==='number'?o.fee:Math.round(o.total*FEE),com=o.commission||0,net=typeof o.netToShop==='number'?o.netToShop:o.total-fee-com;
+    it.push({ts:o.ts,sales:o.total,fee,com,net,n:1});});
+  (me.books&&me.books.exp||[]).forEach(e=>it.push({ts:e.ts,exp:+e.amt||0}));return it;}
+function adminItems(me){const S=C.S,it=[];
+  (S.ledger||[]).forEach(x=>{if(!x.ts)return;const a=+x.amount||0;
+    if(['order_fee','shop_fee','withdraw_fee','loan_repay'].includes(x.kind)&&a>0)it.push({ts:x.ts,net:a});
+    else if(['selcom_cost','cashback'].includes(x.kind))it.push({ts:x.ts,exp:Math.abs(a)});});
+  S.orders.filter(o=>(o.credited||o.isConfirmedByOtp||o.stage===4)&&o.ts).forEach(o=>it.push({ts:o.ts,sales:o.total,n:1}));
+  (me.books&&me.books.exp||[]).forEach(e=>it.push({ts:e.ts,exp:+e.amt||0}));return it;}
+/* ---- Dalali: hatari ya hasara ---- */
+function risk(me,pct){const r=[];let noCost=0;C.S.products.filter(p=>p.vendorId===me.id).forEach(p=>{const c=+(books().cost[p.id]);if(!(c>0)){noCost++;return;}
+  const profit=p.price-c-p.price*FEE-p.price*pct/100;if(profit<0)r.push({p,profit});});return{loss:r,noCost};}
+/* ---- Hukumu na tahadhari ---- */
+function verdict(m){const n=m.length,cur=m[n-1],rec=m.slice(-3),pri=m.slice(-6,-3),sum=(a,k)=>a.reduce((s,x)=>s+x[k],0);
+  const r=sum(rec,'net'),p=sum(pri,'net'),prof=sum(rec,'profit'),any=m.some(x=>x.sales||x.net||x.exp);
+  if(!any)return{ic:'📒',t:'Bado hakuna data',d:'Oda zikikamilika na ukirekodi gharama, hapa utaona kama duka linakua au linashuka.',c:'slate'};
+  const ch=pc(r,p);
+  if(prof<0)return{ic:'🔴',t:'Duka linapata HASARA',d:`Miezi 3 iliyopita gharama zimezidi mapato kwa ${fmt(-prof)}. Punguza gharama au ongeza mauzo.`,c:'red'};
+  if(ch===null)return{ic:'🌱',t:'Duka linaanza vizuri',d:`Faida ya miezi 3 iliyopita: ${fmt(prof)}. Endelea kurekodi ili tuone mwelekeo.`,c:'emerald'};
+  if(ch>=10)return{ic:'📈',t:'Duka linakua',d:`Mapato yamepanda ${ch}% ukilinganisha na miezi 3 kabla yake. Faida: ${fmt(prof)}.`,c:'emerald'};
+  if(ch<=-10)return{ic:'📉',t:'Duka linashuka',d:`Mapato yameshuka ${-ch}% ukilinganisha na miezi 3 kabla yake. Faida: ${fmt(prof)}.`,c:'amber'};
+  return{ic:'➡️',t:'Duka linaendelea kama kawaida',d:`Mapato hayajabadilika sana (${ch>0?'+':''}${ch}%). Faida: ${fmt(prof)}.`,c:'sky'};}
+function alerts(m,extra){const a=[],n=m.length,cur=m[n-1],p1=m[n-2],p2=m[n-3],p3=m[n-4];
+  if(cur.profit<0&&(cur.net||cur.exp))a.push({l:'red',t:`Mwezi huu una hasara ya ${fmt(-cur.profit)} (mapato ${fmt(cur.net)}, gharama ${fmt(cur.exp)}).`});
+  if(cur.net>0&&cur.exp>cur.net*.7&&cur.profit>=0)a.push({l:'amber',t:`Gharama ni ${Math.round(cur.exp/cur.net*100)}% ya mapato ya mwezi huu - faida imebaki ndogo.`});
+  if(p3&&p2&&p1&&p3.net>p2.net&&p2.net>p1.net&&p3.net>0)a.push({l:'amber',t:'Mapato yameshuka miezi 2 mfululizo. Angalia bei, bidhaa zinazoisha, au tangaza zaidi.'});
+  (extra||[]).forEach(x=>a.push(x));return a;}
+/* ---- Grafu ya SVG ---- */
+function chart(b,nameA,nameB){const W=320,H=190,pl=40,pr=8,pt=12,pb=26,n=b.length;
+  const all=b.flatMap(x=>[x.net,x.exp,x.profit,0]),mx=Math.max(...all,1),mn=Math.min(...all,0),span=mx-mn||1;
+  const y=v=>pt+(H-pt-pb)*(1-(v-mn)/span),gw=(W-pl-pr)/n,bw=Math.min(18,gw*.3);
+  let g='';for(let i=0;i<=4;i++){const v=mn+span*i/4,yy=y(v);g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="#334155" stroke-width=".5" ${Math.abs(v)<span/8&&v===0?'':'stroke-dasharray="2 3"'}/><text x="${pl-4}" y="${yy+3}" font-size="8" fill="#94a3b8" text-anchor="end">${sh(v)}</text>`;}
+  const z=y(0);g+=`<line x1="${pl}" x2="${W-pr}" y1="${z}" y2="${z}" stroke="#64748b" stroke-width="1"/>`;
+  let bars='',pts=[],xl='';
+  b.forEach((x,i)=>{const cx=pl+gw*i+gw/2;
+    bars+=`<rect x="${cx-bw-1}" y="${Math.min(y(x.net),z)}" width="${bw}" height="${Math.abs(y(x.net)-z)}" rx="2" fill="#10b981"/><rect x="${cx+1}" y="${Math.min(y(x.exp),z)}" width="${bw}" height="${Math.abs(y(x.exp)-z)}" rx="2" fill="#f87171"/>`;
+    pts.push([cx,y(x.profit)]);xl+=`<text x="${cx}" y="${H-10}" font-size="8" fill="#94a3b8" text-anchor="middle">${x.label}</text>`;});
+  const line=`<polyline fill="none" stroke="#fbbf24" stroke-width="2" stroke-linejoin="round" points="${pts.map(p=>p.join(',')).join(' ')}"/>`+pts.map((p,i)=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="${b[i].profit<0?'#ef4444':'#fbbf24'}" stroke="#0f172a" stroke-width="1"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" class="w-full" role="img" aria-label="Grafu ya ${nameA}, ${nameB} na faida">${g}${bars}${line}${xl}</svg>
+  <div class="flex flex-wrap gap-x-3 gap-y-1 justify-center text-[10px] text-slate-300 pb-1"><span><i style="background:#10b981" class="inline-block w-2.5 h-2.5 rounded-sm align-middle"></i> ${nameA}</span><span><i style="background:#f87171" class="inline-block w-2.5 h-2.5 rounded-sm align-middle"></i> ${nameB}</span><span><i style="background:#fbbf24" class="inline-block w-2.5 h-2.5 rounded-sm align-middle"></i> Faida / Hasara</span></div>`;}
+/* ---- Sehemu za pamoja ---- */
+const card='bg-slate-900 border border-slate-800 rounded-2xl p-3',IN='w-full bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white';
+const stat=(t,v,c)=>`<div class="bg-slate-900 border border-slate-800 rounded-xl p-2.5"><p class="text-[10px] text-slate-400">${t}</p><p class="text-[13px] font-black ${c||'text-white'}">${v}</p></div>`;
+const COL={red:'border-red-500/50 bg-red-500/10 text-red-200',amber:'border-amber-500/50 bg-amber-500/10 text-amber-200',emerald:'border-emerald-500/50 bg-emerald-500/10 text-emerald-200',sky:'border-sky-500/50 bg-sky-500/10 text-sky-200',slate:'border-slate-700 bg-slate-900 text-slate-300'};
+const TXT={red:'text-red-300',amber:'text-amber-300',emerald:'text-emerald-300',sky:'text-sky-300',slate:'text-slate-200'};
+function head(t,col){return `<div class="flex items-center gap-2 border-b border-slate-800 pb-3"><button onclick="ctmBack(()=>{switchTab('akaunti')})" class="p-1.5 bg-slate-800 rounded-lg text-slate-300">←</button><h3 class="font-bold text-sm ${col}">${t}</h3></div>`;}
+function chips(){return `<div class="flex gap-1.5">${[['m6','Miezi 6'],['m12','Miezi 12'],['y','Miaka']].map(([k,t])=>`<button onclick="ctmBkView('${k}')" class="flex-1 py-2 rounded-xl text-[11px] font-bold ${ST.view===k?'bg-emerald-500 text-slate-950':'bg-slate-800 text-slate-300'}">${t}</button>`).join('')}</div>`;}
+function table(b,cols){const rows=b.slice().reverse();
+  return `<div class="${card} overflow-x-auto"><table class="w-full text-[10px] text-slate-300"><thead><tr class="text-slate-400 text-left"><th class="py-1 pr-2">Kipindi</th>${cols.map(c=>`<th class="py-1 px-1 text-right">${c[0]}</th>`).join('')}<th class="py-1 pl-1 text-right">Faida</th></tr></thead><tbody>${rows.map((x,i)=>{const prev=rows[i+1],g=prev?pc(x.net,prev.net):null;
+    return `<tr class="border-t border-slate-800"><td class="py-1.5 pr-2 font-bold text-white whitespace-nowrap">${x.label}${g===null?'':`<span class="${g>=0?'text-emerald-400':'text-red-400'} ml-1">${g>=0?'▲':'▼'}${Math.abs(g)}%</span>`}</td>${cols.map(c=>`<td class="py-1.5 px-1 text-right">${sh(x[c[1]])}</td>`).join('')}<td class="py-1.5 pl-1 text-right font-black ${x.profit<0?'text-red-400':'text-emerald-400'}">${sh(x.profit)}</td></tr>`;}).join('')}</tbody></table><p class="text-[9px] text-slate-500 pt-1">▲▼ = mabadiliko ya mapato dhidi ya kipindi kilichotangulia. Namba: K = elfu, M = milioni.</p></div>`;}
+function expForm(cats,title){const b=books(),d=new Date().toISOString().slice(0,10);
+  const list=b.exp.slice().sort((x,y)=>y.ts-x.ts).slice(0,12);
+  return `<div class="${card} space-y-2"><p class="text-xs font-bold text-white">🧾 Rekodi Gharama</p><p class="text-[10px] text-slate-400">${title}</p>
+  <div class="grid grid-cols-2 gap-2"><input id="bk-amt" type="number" inputmode="numeric" placeholder="Kiasi (TZS)" class="${IN}"><input id="bk-date" type="date" value="${d}" class="${IN}"></div>
+  <select id="bk-cat" class="${IN}">${cats.map(c=>`<option>${c}</option>`).join('')}</select><input id="bk-note" maxlength="80" placeholder="Maelezo mafupi (hiari)" class="${IN}">
+  <button onclick="ctmBkAdd()" class="w-full bg-emerald-500 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Hifadhi Gharama</button>
+  ${list.length?`<div class="pt-1">${list.map(e=>`<div class="flex items-center justify-between gap-2 border-t border-slate-800 py-1.5 text-[11px]"><span class="min-w-0 text-slate-300">${esc(e.cat)}<span class="block text-[10px] text-slate-500 truncate">${esc(e.note||'')} ${new Date(e.ts).toLocaleDateString('en-GB')}</span></span><span class="flex items-center gap-2"><b class="text-red-300">-${fmt(e.amt)}</b><button onclick="ctmBkDel(${e.id})" class="text-slate-500 px-1" aria-label="Futa">✕</button></span></div>`).join('')}</div>`:'<p class="text-[10px] text-slate-500 text-center">Bado hujarekodi gharama.</p>'}</div>`;}
+/* ---- Ukurasa wa mwenye duka ---- */
+function vendorPage(){const me=C.me,v=ST.view,mm=build('m12',vendorItems(me)),b=build(v,vendorItems(me)),V=verdict(mm),cur=mm[mm.length-1];
+  const dal=C.S.accounts.filter(a=>a.role==='dalali'&&a.parentId===me.id),extra=[];
+  dal.forEach(d=>{const r=risk(me,d.pct||0);if(r.loss.length)extra.push({l:'red',t:`Dalali ${esc(d.name)} (${d.pct}%): bidhaa ${r.loss.length} zinakupa HASARA ukiuza kupitia kwake (${r.loss.slice(0,3).map(x=>esc(x.p.name)).join(', ')}). Punguza asilimia yake au pandisha bei.`});});
+  const al=alerts(mm,extra),nb=books().exp.length;
+  if(!nb&&mm.some(x=>x.net))al.push({l:'sky',t:'Hujarekodi gharama yoyote. Bila gharama, faida inayoonekana ni kubwa kuliko ukweli - rekodi pango, usafiri, bidhaa ulizonunua n.k.'});
+  const tot=b.reduce((s,x)=>{['sales','fee','com','net','exp','n','profit'].forEach(k=>s[k]+=x[k]);return s;},{sales:0,fee:0,com:0,net:0,exp:0,n:0,profit:0});
+  const margin=tot.sales>0?Math.round(tot.profit/tot.sales*100):0;
+  const prods=C.S.products.filter(p=>p.vendorId===me.id);
+  return `<div class="p-4 space-y-3 w-full max-w-md md:max-w-xl mx-auto pb-24">${head('📒 Hesabu za Duka','text-emerald-400')}
+  <div class="rounded-2xl border p-4 ${COL[V.c]}"><p class="text-2xl leading-none">${V.ic}</p><p class="text-base font-black pt-1">${V.t}</p><p class="text-[11px] opacity-90 pt-1">${V.d}</p></div>
+  ${al.length?`<div class="space-y-1.5"><p class="text-xs font-bold text-white">⚠ Tahadhari (${al.length})</p>${al.map(a=>`<div class="rounded-xl border p-2.5 text-[11px] ${COL[a.l]}">${a.t}</div>`).join('')}</div>`:''}
+  ${chips()}
+  <div class="${card}">${chart(b,'Mapato halisi','Gharama')}</div>
+  <div class="grid grid-cols-2 gap-2">${stat('Mauzo (jumla ya oda)',fmt(tot.sales))}${stat('Oda zilizokamilika',tot.n)}${stat('Makato CTM 5%','-'+fmt(tot.fee),'text-amber-300')}${stat('Commission ya madalali','-'+fmt(tot.com),'text-amber-300')}${stat('Mapato halisi (baada ya makato)',fmt(tot.net),'text-emerald-400')}${stat('Gharama ulizorekodi','-'+fmt(tot.exp),'text-red-300')}${stat(tot.profit<0?'HASARA':'FAIDA',fmt(tot.profit),tot.profit<0?'text-red-400':'text-emerald-400')}${stat('Faida kwa kila 100 ya mauzo',tot.sales?margin+'%':'-',margin<0?'text-red-400':'text-sky-300')}</div>
+  <p class="text-[10px] text-slate-500 -mt-1">Vipindi vilivyochaguliwa hapo juu. Mapato halisi = mauzo - makato ya CTM - commission ya dalali. Faida = mapato halisi - gharama.</p>
+  ${table(b,[['Mauzo','sales'],['Mapato','net'],['Gharama','exp']])}
+  ${expForm(CATS,'Andika kila matumizi ya duka (kununua bidhaa, pango, usafiri...). Hesabu zinajipiga zenyewe.')}
+  ${calcCard(me,prods,dal)}
+  ${costCard(prods)}
+  </div>`;}
+/* ---- Kikokotoo cha dalali / asilimia ---- */
+function calcCard(me,prods,dal){const pct=dal[0]?dal[0].pct:10;
+  return `<div class="${card} space-y-2"><p class="text-xs font-bold text-white">🧮 Kikokotoo cha Asilimia ya Dalali</p><p class="text-[10px] text-slate-400">Angalia kama asilimia unayompa dalali itakuacha na faida au hasara - kabla hujakubaliana naye.</p>
+  <select id="bkc-p" onchange="ctmBkPick()" class="${IN}"><option value="">- Chagua bidhaa (au andika bei mwenyewe) -</option>${prods.map(p=>`<option value="${p.id}">${esc(p.name)} - ${fmt(p.price)}</option>`).join('')}</select>
+  <div class="grid grid-cols-3 gap-2"><label class="text-[10px] text-slate-400">Bei ya kuuza<input id="bkc-price" type="number" inputmode="numeric" oninput="ctmBkCalc()" class="${IN} mt-0.5"></label><label class="text-[10px] text-slate-400">Bei ya kununua<input id="bkc-cost" type="number" inputmode="numeric" oninput="ctmBkCalc()" class="${IN} mt-0.5"></label><label class="text-[10px] text-slate-400">Dalali %<input id="bkc-pct" type="number" inputmode="decimal" value="${pct}" oninput="ctmBkCalc()" class="${IN} mt-0.5"></label></div>
+  <div id="bkc-out" class="text-[11px] text-slate-400">Jaza bei ya kuuza na bei ya kununua kuona matokeo.</div></div>`;}
+function costCard(prods){const b=books();
+  return `<div class="${card} space-y-2"><p class="text-xs font-bold text-white">🏷 Bei ya Kununua ya Bidhaa</p><p class="text-[10px] text-slate-400">Weka ulinunua kila bidhaa kwa shilingi ngapi. Inatumika kukokotoa faida na kukuonya kuhusu dalali. Hii ni siri yako - wateja hawaoni.</p>
+  ${prods.length?prods.map(p=>`<div class="flex items-center gap-2 border-t border-slate-800 pt-1.5"><span class="flex-1 min-w-0 text-[11px] text-slate-200 truncate">${esc(p.name)}<span class="block text-[10px] text-slate-500">Bei ya kuuza ${fmt(p.price)}</span></span><input type="number" inputmode="numeric" value="${b.cost[p.id]||''}" placeholder="0" onchange="ctmBkCost(${p.id},this.value)" class="w-24 bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white text-right"></div>`).join(''):'<p class="text-[10px] text-slate-500">Bado huna bidhaa.</p>'}</div>`;}
+/* ---- Ukurasa wa admin ---- */
+function adminPage(){const me=C.me,v=ST.view,mm=build('m12',adminItems(me)),b=build(v,adminItems(me)),V=verdict(mm);
+  const al=alerts(mm),tot=b.reduce((s,x)=>{['sales','net','exp','n','profit'].forEach(k=>s[k]+=x[k]);return s;},{sales:0,net:0,exp:0,n:0,profit:0});
+  V.t=V.t.replace('Duka','CTM').replace('linapata','inapata').replace('linakua','inakua').replace('linashuka','inashuka').replace('linaanza','inaanza').replace('linaendelea','inaendelea');
+  V.d=V.d.replace('Duka','CTM').replace(/mapato/g,'mapato ya CTM');
+  /* maduka: mwelekeo wa mauzo */
+  const S=C.S,now=new Date(),cm=now.getFullYear()*12+now.getMonth(),per={};
+  S.orders.filter(o=>(o.credited||o.isConfirmedByOtp||o.stage===4)&&o.ts&&o.vendorId).forEach(o=>{const k=mi(o.ts);if(k!==cm&&k!==cm-1)return;const r=per[o.vendorId]=per[o.vendorId]||{c:0,p:0};k===cm?r.c+=o.total:r.p+=o.total;});
+  const rows=Object.keys(per).map(id=>{const a=S.accounts.find(x=>x.id===+id);return{a,c:per[id].c,p:per[id].p,g:pc(per[id].c,per[id].p)};}).filter(r=>r.a).sort((x,y)=>y.c-x.c);
+  const falling=rows.filter(r=>r.p>0&&r.g!==null&&r.g<=-30),
+    shopsHtml=rows.length?`<div class="${card}"><p class="text-xs font-bold text-white pb-1">🏪 Maduka: mwezi huu dhidi ya uliopita</p>${rows.slice(0,15).map(r=>`<div class="flex items-center justify-between gap-2 border-t border-slate-800 py-1.5 text-[11px]"><span class="min-w-0 truncate text-slate-200">${esc(r.a.shopName||r.a.name)}</span><span class="whitespace-nowrap text-slate-300">${sh(r.c)} <b class="${r.g===null?'text-sky-300':r.g>=0?'text-emerald-400':'text-red-400'}">${r.g===null?'mpya':(r.g>=0?'▲':'▼')+Math.abs(r.g)+'%'}</b></span></div>`).join('')}</div>`:'';
+  if(falling.length)al.push({l:'amber',t:`Maduka ${falling.length} yameshuka mauzo kwa 30% au zaidi: ${falling.slice(0,4).map(r=>esc(r.a.shopName||r.a.name)).join(', ')}. Wasiliana nao uone kama wanahitaji msaada.`});
+  const active=rows.filter(r=>r.c>0).length;
+  return `<div class="p-4 space-y-3 w-full max-w-md md:max-w-xl mx-auto pb-24">${head('📒 Hesabu za CTM','text-amber-400')}
+  <div class="rounded-2xl border p-4 ${COL[V.c]}"><p class="text-2xl leading-none">${V.ic}</p><p class="text-base font-black pt-1">${V.t}</p><p class="text-[11px] opacity-90 pt-1">${V.d}</p></div>
+  ${al.length?`<div class="space-y-1.5"><p class="text-xs font-bold text-white">⚠ Tahadhari (${al.length})</p>${al.map(a=>`<div class="rounded-xl border p-2.5 text-[11px] ${COL[a.l]}">${a.t}</div>`).join('')}</div>`:''}
+  ${chips()}
+  <div class="${card}">${chart(b,'Mapato ya CTM','Gharama')}</div>
+  <div class="grid grid-cols-2 gap-2">${stat('Mapato ya CTM (makato + ada)',fmt(tot.net),'text-emerald-400')}${stat('Gharama (Selcom, cashback, zako)','-'+fmt(tot.exp),'text-red-300')}${stat(tot.profit<0?'HASARA':'FAIDA',fmt(tot.profit),tot.profit<0?'text-red-400':'text-emerald-400')}${stat('Mauzo ya soko zima (GMV)',fmt(tot.sales))}${stat('Oda zilizokamilika',tot.n)}${stat('Maduka yenye mauzo mwezi huu',active)}</div>
+  ${table(b,[['Mauzo soko','sales'],['Mapato','net'],['Gharama','exp']])}
+  ${shopsHtml}
+  ${expForm(ACATS,'Andika gharama za uendeshaji wa CTM ambazo hazijaingia kwenye mfumo (seva, matangazo, mishahara...).')}
+  <p class="text-[10px] text-slate-500">Mapato ya CTM yanatoka kwenye kitabu cha Fedha (makato 5%, ada za maduka, makato ya kutoa pesa). Gharama za Selcom na cashback zinaingia zenyewe; nyingine unazirekodi hapa.</p></div>`;}
+/* ---- Vitendo ---- */
+const refresh=()=>{const mc=$('main-content');if(!mc||currentTab!=='books')return;const y=window.scrollY,m=mc.scrollTop,ca=$('bkc-p')&&$('bkc-p').value;mc.innerHTML=isAdm()?adminPage():vendorPage();window.scrollTo(0,y);mc.scrollTop=m;};
+window.ctmBkView=v=>{ST.view=v;refresh();};
+window.ctmBkAdd=()=>{const amt=Math.round(+$('bk-amt').value),dv=$('bk-date').value;if(!(amt>0))return toast('Weka kiasi sahihi cha gharama.');
+  let ts=dv?new Date(dv+'T12:00:00').getTime():Date.now();if(!isFinite(ts)||ts>Date.now()+864e5)ts=Date.now();
+  books().exp.push({id:C.nid(),ts,amt,cat:$('bk-cat').value,note:($('bk-note').value||'').replace(/[<>"'`]/g,'').slice(0,80)});
+  C.persist();C.hydrate();refresh();toast('Gharama imehifadhiwa ✔');};
+window.ctmBkDel=id=>{const b=books();b.exp=b.exp.filter(e=>e.id!==id);C.persist();C.hydrate();refresh();};
+window.ctmBkCost=(id,v)=>{const b=books(),n=Math.round(+v);if(n>0)b.cost[id]=n;else delete b.cost[id];C.persist();C.hydrate();refresh();};
+window.ctmBkPick=()=>{const id=+$('bkc-p').value,p=C.S.products.find(x=>x.id===id);if(!p)return;$('bkc-price').value=p.price;$('bkc-cost').value=books().cost[p.id]||'';ctmBkCalc();};
+window.ctmBkCalc=()=>{const pr=+$('bkc-price').value,co=+$('bkc-cost').value,pt=+$('bkc-pct').value||0,o=$('bkc-out');if(!o)return;
+  if(!(pr>0)||!(co>=0)||$('bkc-cost').value==='')return o.innerHTML='<span class="text-slate-400">Jaza bei ya kuuza na bei ya kununua kuona matokeo.</span>';
+  const fee=pr*FEE,com=pr*pt/100,prof=pr-co-fee-com,safe=Math.max(0,Math.floor((pr-co-fee)/pr*1000)/10),ok=prof>=0,thin=ok&&prof<pr*.05;
+  o.innerHTML=`<div class="rounded-xl border p-2.5 space-y-1 ${ok?(thin?COL.amber:COL.emerald):COL.red}"><p class="text-xs font-black">${ok?(thin?'⚠ Faida ni ndogo sana':'✅ Una faida'):'🔴 Utapata HASARA'} - ${fmt(prof)} kwa kila mauzo</p>
+    <p class="text-[10px]">Bei ${fmt(pr)} - ununuzi ${fmt(co)} - CTM 5% (${fmt(fee)}) - dalali ${pt}% (${fmt(com)}) = <b>${fmt(prof)}</b></p>
+    <p class="text-[10px]">${safe>0?`Asilimia ya juu ya dalali isiyokupa hasara: <b>${safe}%</b>${safe<pt?' - umeipita!':''}.`:'Hata bila dalali, bei hii haikuachii faida baada ya makato - pandisha bei.'}${safe>1?` Pendekezo salama (ukibaki na faida nzuri): <b>${Math.max(0,Math.floor(safe/2*10)/10)}%</b>.`:''}</p></div>`;};
+/* Dalali: onyo wakati wa kuweka asilimia */
+document.addEventListener('input',e=>{if(!e.target||e.target.id!=='bf-pct'||!C.me||C.me.role!=='vendor')return;let h=$('bf-risk');if(!h){h=document.createElement('div');h.id='bf-risk';h.className='text-[10px]';e.target.insertAdjacentElement('afterend',h);}
+  const pct=+e.target.value;if(!(pct>0)){h.innerHTML='';return;}const r=risk(C.me,pct);
+  h.innerHTML=r.loss.length?`<span class="text-red-300">🔴 Kwa ${pct}%, bidhaa ${r.loss.length} zitakupa HASARA (mf. ${esc(r.loss[0].p.name)}: ${fmt(r.loss[0].profit)} kwa mauzo). Tumia Hesabu → Kikokotoo.</span>`:(r.noCost?`<span class="text-amber-300">⚠ Bidhaa ${r.noCost} hazina bei ya kununua - weka kwenye "Hesabu" ili nikuonye kuhusu hasara.</span>`:'<span class="text-emerald-300">✅ Kwa asilimia hii bidhaa zako zote zina faida.</span>');});
+const _bs=window.ctmBrokerSave;
+if(_bs)window.ctmBrokerSave=function(){const pct=+(($('bf-pct')||{}).value);const r=pct>0&&C.me?risk(C.me,pct):{loss:[]};
+  if(r.loss.length&&window.ctmAsk)return ctmAsk(`Onyo: kwa ${pct}%, bidhaa ${r.loss.length} zitakupa hasara (mf. ${r.loss[0].p.name}). Endelea kumwalika dalali?`,()=>_bs());return _bs();};
+/* ---- Njia ya ukurasa ---- */
+const _rc=window.renderCurrentTab;
+window.renderCurrentTab=function(){if(currentTab==='books'&&!(C.me&&(C.me.role==='vendor'||C.me.role==='admin')))currentTab='soko';
+  const r=_rc.apply(this,arguments);
+  if(currentTab==='books'){const mc=$('main-content');if(mc){mc.innerHTML=isAdm()?adminPage():vendorPage();}}
+  return r;};
+/* ---- Vitufe vya kuingia ---- */
+const addBtn=()=>{const me=C.me;if(!me||currentTab!=='akaunti'&&currentTab!=='admin_account')return;const mc=$('main-content');if(!mc||mc.querySelector('[data-bk]'))return;
+  if(me.role==='admin'){const f=[...mc.querySelectorAll('button')].find(b=>/Fedha za CTM/.test(b.textContent));if(f){const b=document.createElement('button');b.setAttribute('data-bk','1');b.className='w-full bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs';b.textContent='📒 Hesabu za CTM (Faida / Hasara)';b.onclick=()=>switchTab('books');f.insertAdjacentElement('afterend',b);}}
+  else if(me.role==='vendor'){const f=[...mc.querySelectorAll('button')].find(b=>/Subshops/.test(b.textContent)&&b.className.includes('rounded-2xl'));if(f){const b=document.createElement('button');b.setAttribute('data-bk','1');b.className=f.className;b.innerHTML='<div class="p-2 bg-amber-500/10 text-amber-400 rounded-xl text-lg leading-none">📒</div><span class="text-xs font-bold text-slate-200">Hesabu</span>';b.onclick=()=>switchTab('books');f.insertAdjacentElement('beforebegin',b);}}};
+new MutationObserver(addBtn).observe($('main-content')||document.body,{childList:true});setInterval(addBtn,1500);
+})();
+</script>
 </body>
 </html>
