@@ -3821,7 +3821,8 @@ const listen=user=>{unsubs.forEach(u=>u());unsubs=[];reelEnd=false;reelBusy=fals
     /* Punguza usomaji: pakua vilivyo vipya tu (reels 60, offers 60, reviews 300) na ujumbe wa live wa saa 6 zilizopita. */
     if(user&&c==='accounts'){q=query(collection(db,'accounts'),where('role','in',['vendor','dalali']));unsubs.push(onSnapshot(doc(db,'accounts',user.uid),s=>{if(s.exists()){const d=s.data();maps.accounts[user.uid]=d;last.accounts[user.uid]=ss(d);}schedule();},e=>console.warn('own acc',e.code)));}
     if(c==='stories')q=query(q,where('ts','>',Date.now()-864e5));
-    if(LIMS[c])q=query(q,orderBy('ts','desc'),limit(LIMS[c]));else if(c==='liveMsgs')q=query(q,where('ts','>',Date.now()-6*36e5));
+    if(LIMS[c])q=query(q,orderBy(c==='reels'?'id':'ts','desc'),limit(LIMS[c]));
+    if(c==='reels')setTimeout(()=>{if(!window.__feedSet.size&&window.__reelsFallback)window.__reelsFallback();},3500);else if(c==='liveMsgs')q=query(q,where('ts','>',Date.now()-6*36e5));
     unsubs.push(onSnapshot(q,s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps[c][id];delete last[c][id];}else{const d=ch.doc.data();maps[c][id]=d;last[c][id]=ss(d);if(c==='reels')window.__feedSet.add(d.id);}});schedule();},e=>console.warn('Firestore',c,e.code)));});};
 const adminEmail=async()=>{try{const c=await getDoc(doc(db,'config','admin'));if(c.exists())return norm(c.data().email);}catch(e){}return DEFAULT_ADMIN;};
 const ensureAdmin=async u=>{try{const ae=await adminEmail(),r=doc(db,'accounts',u.uid),s=await getDoc(r);if(!s.exists())return;const role=s.data().role,mine=norm(u.email)===ae;
@@ -3874,10 +3875,12 @@ const byIds=async ids=>{ids=[...new Set(ids.filter(x=>x!=null))];const have=new 
   for(let i=0;i<miss.length;i+=10){try{mergeAcc(await getDocs(query(collection(db,'accounts'),where('id','in',miss.slice(i,i+10)))));}catch(e){console.warn('byIds',e.code);}}
   if(miss.length)apply();};
 window.__ensureAcc=byIds;
-window.ctmMoreReels=async()=>{if(reelBusy||reelEnd||!auth)return;reelBusy=true;try{const arr=Object.values(maps.reels).filter(r=>r.ts&&window.__feedSet.has(r.id)).sort((a,b)=>a.ts-b.ts),old=arr[0];if(!old){reelBusy=false;return;}
-  const s=await getDocs(query(collection(db,'reels'),orderBy('ts','desc'),startAfter(old.ts),limit(12)));
+window.ctmMoreReels=async()=>{if(reelBusy||reelEnd||!auth)return;reelBusy=true;try{const arr=Object.values(maps.reels).filter(r=>typeof r.id==='number'&&window.__feedSet.has(r.id)).sort((a,b)=>a.id-b.id),old=arr[0];if(!old){reelBusy=false;return;}
+  const s=await getDocs(query(collection(db,'reels'),orderBy('id','desc'),startAfter(old.id),limit(12)));
   if(s.size<12)reelEnd=true;s.docs.forEach(d=>{const x=d.data();window.__feedSet.add(x.id);if(!maps.reels[d.id]){maps.reels[d.id]=x;last.reels[d.id]=ss(x);}});if(s.size)schedule();}catch(e){console.warn('more reels',e.code);}reelBusy=false;};
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='reel-sc'&&t.scrollTop+t.clientHeight*2>=t.scrollHeight-8)window.ctmMoreReels();},true);
+/* usalama: kama orodha ya reels iko tupu (mf. hati zisizo na uga unaotakiwa), pakua kwa njia rahisi */
+window.__reelsFallback=async()=>{try{const s=await getDocs(query(collection(db,'reels'),limit(24)));s.docs.forEach(d=>{const x=d.data();window.__feedSet.add(x.id);if(!maps.reels[d.id]){maps.reels[d.id]=x;last.reels[d.id]=ss(x);}});if(s.size)schedule();}catch(e){console.warn('reels fallback',e.code);}};
 window.__afterApply=a=>{
   if(!a)return;
   /* chat partners: pakua akaunti zao tu */
