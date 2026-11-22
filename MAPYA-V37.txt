@@ -68,3 +68,8 @@ V47 - SMS ya malipo bila app ya forwarder
  - Admin: Akaunti > SMS Forwarder > "🚀 Njia rahisi": bandika SMS ya pesa iliyoingia kwenye simu yako, chagua mtandao, bonyeza "Thibitisha malipo". Seva inaisoma na kuthibitisha dai la mteja papo hapo (njia /api/sms-paste, admin tu, haihitaji SMS_SECRET).
  - /api/sms-in sasa inakubali pia GET yenye text= (link moja: /api/sms-in?secret=SIRI&from=%from%&text=%text%) kwa app zinazotumia URL pekee.
  - Admin ana kisanduku cha kutengeneza link hiyo (siri haihifadhiwi).
+
+V48 - REELS ZA WOTE + STORY
+ - Reels: feed inaonyesha reels za maduka YOTE (kurasa za 12), si za mtumiaji tu. Reels za zamani za mwenye duka mwenyewe (zilizopakuliwa kwa usimamizi) hazijazi tena feed.
+ - Mpangilio wa reels hauchanganyiki tena reels mpya zikipakuliwa: mpya zinaongezwa mwishoni, ulipo hapohapo.
+ - Story: zinapakuliwa za masaa 24 yaliyopita tu (zamani zote). Zinaonekana kwa mwenyewe, wanaomfuata, na za admin (kama awali).

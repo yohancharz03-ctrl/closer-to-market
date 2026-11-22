@@ -2744,7 +2744,9 @@ window.processCheckoutPayment=function(){
 let reelPos=0,reelOrder=null;
 window.renderReels=function(){
   hideFloatingWidgetOnOtherPages();
-  const S=C.S,me=C.me;if(!reelOrder||reelOrder.length!==S.reels.length)reelOrder=S.reels.slice().sort(()=>Math.random()-.5);
+  const S=C.S,me=C.me;{const rnd=()=>Math.random()-.5,fs=window.__feedSet,inFeed=x=>!fs||fs.has(x.id);
+    if(!reelOrder)reelOrder=S.reels.filter(inFeed).sort(rnd);
+    else{const all=new Map(S.reels.map(x=>[x.id,x])),have=new Set(reelOrder.map(x=>x.id));reelOrder=reelOrder.filter(x=>all.has(x.id)).map(x=>all.get(x.id));S.reels.filter(x=>!have.has(x.id)&&inFeed(x)).sort(rnd).forEach(x=>reelOrder.push(x));}}
   setTimeout(()=>{const sc=$('reel-sc');if(!sc)return;sc.scrollTop=reelPos;sc.onscroll=()=>reelPos=sc.scrollTop;
     const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;e.isIntersecting?(v.currentTime=+v.dataset.s||0,v.muted=!window.__reelSound,v.play().catch(()=>{})):v.pause();}),{root:sc,threshold:.7});sc.querySelectorAll('[data-reel]').forEach(x=>io.observe(x));},50);
   const ic=(i,c)=>`<i data-lucide="${i}" class="w-6 h-6 ${c}"></i>`,b='flex flex-col items-center text-white text-[10px]';
@@ -3813,13 +3815,14 @@ const listenPrivate=u=>{priv.forEach(f=>f());priv=[];Object.keys(secrets).forEac
   on(query(collection(db,'notifs'),where('toUid','==',u.uid)),ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps.notifs[id];delete last.notifs[id];}else{maps.notifs[id]=ch.doc.data();last.notifs[id]=ss(ch.doc.data());}});
   on(query(collection(db,'orderSecrets'),where('customerUid','==',u.uid)),ch=>{secrets[ch.doc.id]=ch.doc.data();});};
 const LIMS={reels:12,offers:60,reviews:300};
-let reelBusy=false,reelEnd=false;
-const listen=user=>{unsubs.forEach(u=>u());unsubs=[];reelEnd=false;reelBusy=false;
+let reelBusy=false,reelEnd=false;window.__feedSet=new Set();
+const listen=user=>{unsubs.forEach(u=>u());unsubs=[];reelEnd=false;reelBusy=false;window.__feedSet=new Set();
   COLS.forEach(c=>{if(USE_FN&&(c==='orders'||c==='notifs'))return;let q=collection(db,c);if(USE_FN&&user){if(['chats','messages','requests','invites'].includes(c))q=query(q,where('members','array-contains',user.uid));else if(c==='verifications')q=query(q,where('vendorUid','==',user.uid));else if(['ledger','security','complaints','private','feedback'].includes(c))return;}if(!user){if(c==='accounts')q=query(q,where('role','in',['vendor','dalali']));else if(!PUB.includes(c))return;}
     /* Punguza usomaji: pakua vilivyo vipya tu (reels 60, offers 60, reviews 300) na ujumbe wa live wa saa 6 zilizopita. */
     if(user&&c==='accounts'){q=query(collection(db,'accounts'),where('role','in',['vendor','dalali']));unsubs.push(onSnapshot(doc(db,'accounts',user.uid),s=>{if(s.exists()){const d=s.data();maps.accounts[user.uid]=d;last.accounts[user.uid]=ss(d);}schedule();},e=>console.warn('own acc',e.code)));}
+    if(c==='stories')q=query(q,where('ts','>',Date.now()-864e5));
     if(LIMS[c])q=query(q,orderBy('ts','desc'),limit(LIMS[c]));else if(c==='liveMsgs')q=query(q,where('ts','>',Date.now()-6*36e5));
-    unsubs.push(onSnapshot(q,s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps[c][id];delete last[c][id];}else{const d=ch.doc.data();maps[c][id]=d;last[c][id]=ss(d);}});schedule();},e=>console.warn('Firestore',c,e.code)));});};
+    unsubs.push(onSnapshot(q,s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps[c][id];delete last[c][id];}else{const d=ch.doc.data();maps[c][id]=d;last[c][id]=ss(d);if(c==='reels')window.__feedSet.add(d.id);}});schedule();},e=>console.warn('Firestore',c,e.code)));});};
 const adminEmail=async()=>{try{const c=await getDoc(doc(db,'config','admin'));if(c.exists())return norm(c.data().email);}catch(e){}return DEFAULT_ADMIN;};
 const ensureAdmin=async u=>{try{const ae=await adminEmail(),r=doc(db,'accounts',u.uid),s=await getDoc(r);if(!s.exists())return;const role=s.data().role,mine=norm(u.email)===ae;
   if(mine&&role!=='admin')await setDoc(r,{role:'admin',isApproved:true},{merge:true});else if(!mine&&role==='admin')await setDoc(r,{role:'customer'},{merge:true});}catch(e){console.warn('admin',e.code);}};
@@ -3871,9 +3874,9 @@ const byIds=async ids=>{ids=[...new Set(ids.filter(x=>x!=null))];const have=new 
   for(let i=0;i<miss.length;i+=10){try{mergeAcc(await getDocs(query(collection(db,'accounts'),where('id','in',miss.slice(i,i+10)))));}catch(e){console.warn('byIds',e.code);}}
   if(miss.length)apply();};
 window.__ensureAcc=byIds;
-window.ctmMoreReels=async()=>{if(reelBusy||reelEnd||!auth)return;reelBusy=true;try{const arr=Object.values(maps.reels).filter(r=>r.ts).sort((a,b)=>a.ts-b.ts),old=arr[0];if(!old){reelBusy=false;return;}
+window.ctmMoreReels=async()=>{if(reelBusy||reelEnd||!auth)return;reelBusy=true;try{const arr=Object.values(maps.reels).filter(r=>r.ts&&window.__feedSet.has(r.id)).sort((a,b)=>a.ts-b.ts),old=arr[0];if(!old){reelBusy=false;return;}
   const s=await getDocs(query(collection(db,'reels'),orderBy('ts','desc'),startAfter(old.ts),limit(12)));
-  if(s.size<12)reelEnd=true;s.docs.forEach(d=>{const x=d.data();if(!maps.reels[d.id]){maps.reels[d.id]=x;last.reels[d.id]=ss(x);}});if(s.size)schedule();}catch(e){console.warn('more reels',e.code);}reelBusy=false;};
+  if(s.size<12)reelEnd=true;s.docs.forEach(d=>{const x=d.data();window.__feedSet.add(x.id);if(!maps.reels[d.id]){maps.reels[d.id]=x;last.reels[d.id]=ss(x);}});if(s.size)schedule();}catch(e){console.warn('more reels',e.code);}reelBusy=false;};
 document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='reel-sc'&&t.scrollTop+t.clientHeight*2>=t.scrollHeight-8)window.ctmMoreReels();},true);
 window.__afterApply=a=>{
   if(!a)return;
