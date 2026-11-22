@@ -18,7 +18,7 @@ async function sendTo(db,admin,uid,data){
   if(bad.length)await ref.update({fcmTokens:admin.firestore.FieldValue.arrayRemove(...bad)}).catch(()=>{});
   return{tokens:tokens.length,sent:r.successCount,failed:r.failureCount,errors};}
 
-async function sweep(db,admin,windowMs){let sent=0;const since=Date.now()-(windowMs||15*60*1000),uidOf={},accs={};
+async function sweep(db,admin,windowMs){let sent=0;const since=Date.now()-(windowMs||5*60*1000),uidOf={},accs={};
   const claim=async id=>{if(done.has(id))return false;done.add(id);if(done.size>5000)done.clear();try{await db.doc('pushLog/'+id).create({ts:Date.now()});return true;}catch(e){return false;}};
   // 1) notifs
   const s=await db.collection('notifs').where('ts','>',since).orderBy('ts','desc').limit(60).get();

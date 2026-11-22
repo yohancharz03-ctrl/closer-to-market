@@ -37,15 +37,16 @@ function readBody(ev){let raw=ev.body||'';if(ev.isBase64Encoded)raw=Buffer.from(
   if(tx)return{text:tx[1],from:fr?fr[1]:''};return raw.trim()?{text:raw}:{};}
 const safeEq=(a,b)=>{a=Buffer.from(String(a||''));b=Buffer.from(String(b||''));return a.length===b.length&&require('crypto').timingSafeEqual(a,b);};
 /* Njia ya SMS Forwarder: POST au GET /api/sms-in (siri: header x-secret, Authorization: Bearer, au ?secret=). Inakubali JSON, form au maandishi matupu. */
-async function smsIn(ev){
-  const sec=process.env.SMS_SECRET;if(!sec)return R(500,{error:'SMS_SECRET haijawekwa kwenye Netlify'});
+async function smsIn(ev,trusted){
+  const sec=process.env.SMS_SECRET;if(!sec&&!trusted)return R(500,{error:'SMS_SECRET haijawekwa kwenye Netlify'});
   const h=Object.fromEntries(Object.entries(ev.headers||{}).map(([k,v])=>[k.toLowerCase(),v])),q=ev.queryStringParameters||{},b=ev.httpMethod==='POST'?readBody(ev):{};
   const got=h['x-secret']||h['x-api-key']||String(h.authorization||'').replace(/^Bearer\s+/i,'')||q.secret||q.key||q.token||b.secret||b.key||'';
-  if(!safeEq(got,sec))return R(403,{error:'no'});
+  if(!trusted&&!safeEq(got,sec))return R(403,{error:'no'});
   const st=db.doc('smsStatus/main');
-  if(ev.httpMethod!=='POST'){await st.set({pingAt:Date.now()},{merge:true});return R(200,{ok:true,message:'CTM SMS endpoint tayari. Tuma SMS kwa POST.'});}
+  /* GET yenye text= pia inakubaliwa (app zinazotumia link pekee, mf. ?secret=..&from=%from%&text=%text%) */
   const from=pickF(Object.assign({},q,b),['from','sender','address','number','originatingAddress','originating_address','source','sms_from','phone']).slice(0,40),
         text=pickF(Object.assign({},q,b),['text','message','msg','body','content','sms','sms_body','smsBody','messageBody']).slice(0,1000);
+  if(ev.httpMethod!=='POST'&&!text.trim()){await st.set({pingAt:Date.now()},{merge:true});return R(200,{ok:true,message:'CTM SMS endpoint tayari. Tuma SMS kwa POST au GET (text=...).'});}
   if(!text.trim())return R(400,{error:'Hakuna maandishi ya SMS (text/message/body/content)'});
   const p=parse(text),dir=direction(text),now=Date.now();let reason=null;
   if(!okSender(from))reason='sender';else if(dir!=='in')reason=dir==='out'?'outgoing':dir==='mixed'?'ambiguous':'not-incoming';else if(!p.txId||!p.amount)reason='unparsed';
@@ -114,6 +115,24 @@ const handler0=async ev=>{
   if(ev.httpMethod!=='POST')return R(405,{error:'POST tu'});
   let u;try{u=await admin.auth().verifyIdToken(String((ev.headers.authorization||'').replace('Bearer ','')));}catch(e){return R(401,{error:'Ingia kwanza'});}
   const me=(await db.doc('accounts/'+u.uid).get()).data();if(!me)return R(403,{error:'Akaunti haipo'});
+  if(me.frozen&&me.role!=='admin')return R(423,{error:'Akaunti yako imezuiwa kwa uchunguzi wa usalama. Wasiliana na CTM.'});
+  if(route==='sec-act'){if(me.role!=='admin')return R(403,{error:'Admin tu'});
+    const op=String(body.op||''),id=String(body.id||'').replace(/\W/g,''),sref=id?db.doc('security/'+id):null,s=sref?((await sref.get()).data()||null):null,now=Date.now();
+    if(op==='ok'){if(!s)return R(404,{error:'Tukio halipo'});await sref.update({status:'ok',by:u.uid,at:now});return R(200,{ok:true});}
+    if(op!=='freeze'&&op!=='unfreeze')return R(400,{error:'op?'});
+    const uid=String((s&&s.uid)||body.uid||'').replace(/[^\w-]/g,'');if(!uid)return R(400,{error:'Mtumiaji hajulikani'});
+    if(uid===u.uid)return R(400,{error:'Huwezi kujizuia'});
+    const tref=db.doc('accounts/'+uid),t=(await tref.get()).data();if(!t)return R(404,{error:'Akaunti haipo'});if(t.role==='admin')return R(400,{error:'Admin hawezi kuzuiwa'});
+    const on=op==='freeze',F=admin.firestore.FieldValue;
+    await tref.update(on?{frozen:true,frozenAt:now,frozenBy:u.uid,frozenReason:String(body.reason||(s&&s.kind)||'usalama').slice(0,120)}:{frozen:F.delete(),frozenAt:F.delete(),frozenBy:F.delete(),frozenReason:F.delete()});
+    if(on)try{await admin.auth().revokeRefreshTokens(uid);}catch(e){}
+    if(sref)await sref.update({status:on?'frozen':'ok',by:u.uid,at:now});
+    const nid=String(now)+Math.floor(Math.random()*1e4);await db.doc('notifs/'+nid).set({id:nid,toId:t.id,toUid:uid,title:on?'Akaunti Imezuiwa 🧊':'Akaunti Imerudishwa ✅',category:'Usalama',details:on?'Akaunti yako imezuiwa kwa muda kwa uchunguzi wa usalama. Wasiliana na CTM.':'Uchunguzi umekamilika, akaunti yako inafanya kazi tena.',read:false,ts:now});
+    return R(200,{ok:true,frozen:on});}
+  if(route==='sms-paste'){if(me.role!=='admin')return R(403,{error:'Admin tu'});
+    const tx=String(body.text||'').slice(0,1000);if(!tx.trim())return R(400,{error:'Bandika SMS kwanza'});
+    const fr={MPESA:'MPESA',TIGOPESA:'TIGOPESA',AIRTELMONEY:'AirtelMoney',HALOPESA:'HALOPESA'}[String(body.from||'MPESA').toUpperCase()]||'MPESA';
+    return smsIn({httpMethod:'POST',headers:{},queryStringParameters:{},body:JSON.stringify({from:fr,text:tx})},true);}
   if(route==='sms-status'||route==='sms-test'){if(me.role!=='admin')return R(403,{error:'Admin tu'});
     if(route==='sms-test'){const tx=String(body.text||'').slice(0,1000),fr=String(body.from||'').slice(0,40),p=parse(tx),dir=direction(tx),sOk=okSender(fr);
       const reason=!sOk?'sender':dir!=='in'?(dir==='out'?'outgoing':dir==='mixed'?'ambiguous':'not-incoming'):(!p.txId||!p.amount)?'unparsed':'';return R(200,{parsed:p,dir,senderOk:sOk,accepted:!reason,reason});}

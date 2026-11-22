@@ -2,7 +2,7 @@ rules_version = '2';
 // RULES ZA PRODUCTION (zinahitaji USE_FN=true na Cloud Functions). Pesa, OTP, idhini na makato vinaandikwa na server tu.
 service cloud.firestore { match /databases/{db}/documents {
   function signed() { return request.auth != null; }
-  function hasAcc() { return signed() && exists(/databases/$(db)/documents/accounts/$(request.auth.uid)); }
+  function hasAcc() { return signed() && exists(/databases/$(db)/documents/accounts/$(request.auth.uid)) && !get(/databases/$(db)/documents/accounts/$(request.auth.uid)).data.get('frozen', false); } /* akaunti iliyozuiwa na admin haiwezi kuandika chochote */
   function acc() { return get(/databases/$(db)/documents/accounts/$(request.auth.uid)); }
   function myId() { return acc().data.id; }
   function isAdm() { return hasAcc() && acc().data.role == 'admin'; }
@@ -12,6 +12,8 @@ service cloud.firestore { match /databases/{db}/documents {
   function txt(s) { return s is string && s.size() <= 300 && s.matches('[^<>"\']*'); }
   function changed() { return request.resource.data.diff(resource.data).affectedKeys(); }
   function only(k) { return changed().hasOnly(k); }
+  /* likes: mtu anaweza kuongeza AU kuondoa like ya kwake tu (si kufuta za wengine) */
+  function likeOk() { let o = resource.data.get('likes', []); let n = request.resource.data.get('likes', []); return (n.size() == o.size() + 1 && n.hasAll(o) && n.hasAll([myId()]) && !o.hasAny([myId()])) || (n.size() == o.size() - 1 && o.hasAll(n) && o.hasAll([myId()]) && !n.hasAny([myId()])); }
   function none(k) { return !changed().hasAny(k); }
 
   match /accounts/{uid} {
@@ -20,7 +22,7 @@ service cloud.firestore { match /databases/{db}/documents {
       && txt(request.resource.data.get('name','')) && txt(request.resource.data.get('shopName',''))
       && request.resource.data.get('verified', false) == false
       && request.resource.data.get('needsPlan', true) == true
-      && !request.resource.data.keys().hasAny(['paymentStatus','registrationDebt','totalPaidTowardDebt','feePlan','giftNo','monthLoan','loanTotal','loanAt','autoLoan','loanOfferAt','loanWarnAt'])
+      && !request.resource.data.keys().hasAny(['frozen','frozenAt','frozenBy','frozenReason','paymentStatus','registrationDebt','totalPaidTowardDebt','feePlan','giftNo','monthLoan','loanTotal','loanAt','autoLoan','loanOfferAt','loanWarnAt'])
       && request.resource.data.get('paidUntil', 0) <= request.time.toMillis() + (request.resource.data.role == 'dalali' ? 91 : 1) * 86400000
       && (request.resource.data.role != 'dalali' || (request.resource.data.get('inviteCode', '') is string && request.resource.data.get('inviteCode', '') != ''
           && exists(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode))
@@ -29,7 +31,7 @@ service cloud.firestore { match /databases/{db}/documents {
           && get(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.pct == request.resource.data.pct
           && request.resource.data.get('isApproved', false) == false));
     allow create: if signed() && request.auth.uid == uid && isAdminEmail() && request.resource.data.role == 'admin';
-    allow update: if signed() && request.auth.uid == uid && none(['role','uid','id','pct','parentId','isApproved','suspended','paidUntil','verified','paymentStatus','registrationDebt','totalPaidTowardDebt','feePlan','giftNo','needsPlan','monthLoan','loanTotal','loanAt','autoLoan','loanOfferAt','loanWarnAt'])
+    allow update: if signed() && request.auth.uid == uid && !resource.data.get('frozen', false) && none(['frozen','frozenAt','frozenBy','frozenReason','role','uid','id','pct','parentId','isApproved','suspended','paidUntil','verified','paymentStatus','registrationDebt','totalPaidTowardDebt','feePlan','giftNo','needsPlan','monthLoan','loanTotal','loanAt','autoLoan','loanOfferAt','loanWarnAt'])
       && txt(request.resource.data.get('name','')) && txt(request.resource.data.get('shopName','')) && txt(request.resource.data.get('bio',''));
     allow update: if signed() && request.auth.uid == uid && isAdminEmail() && only(['role','isApproved']);
     allow update: if signed() && request.auth.uid == uid && resource.data.role == 'admin' && only(['role']);
@@ -54,13 +56,13 @@ service cloud.firestore { match /databases/{db}/documents {
   match /reels/{id} {
     allow read: if true;
     allow create: if ver() && hasAcc() && request.resource.data.vendorId == myId() && txt(request.resource.data.get('title',''));
-    allow update: if hasAcc() && (resource.data.vendorId == myId() || only(['likes']));
+    allow update: if hasAcc() && (resource.data.vendorId == myId() || (only(['likes']) && likeOk()));
     allow delete: if hasAcc() && resource.data.vendorId == myId();
   }
   match /stories/{id} {
     allow read: if true;
     allow create: if ver() && hasAcc() && request.resource.data.ownerId == myId();
-    allow update: if hasAcc() && (resource.data.ownerId == myId() || only(['likes']));
+    allow update: if hasAcc() && (resource.data.ownerId == myId() || (only(['likes']) && likeOk()));
     allow delete: if hasAcc() && resource.data.ownerId == myId();
   }
   match /offers/{id} {
@@ -101,7 +103,7 @@ service cloud.firestore { match /databases/{db}/documents {
   match /orderSecrets/{id} { allow read: if signed() && resource.data.customerUid == request.auth.uid; allow write: if false; }
   match /notifs/{id} {
     allow read: if signed() && resource.data.toUid == request.auth.uid;
-    allow create: if signed() && request.resource.data.toUid is string;
+    allow create: if hasAcc() && request.resource.data.toUid is string && request.resource.data.get('fromUid','') == request.auth.uid && request.resource.data.get('details','').size() <= 600; /* fromUid inazuia kujifanya mtu mwingine */
     allow update: if signed() && resource.data.toUid == request.auth.uid && only(['read']);
     allow delete: if signed() && resource.data.toUid == request.auth.uid;
   }

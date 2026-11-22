@@ -43,9 +43,15 @@ async function inviteBroker(db,admin,uid,b){const inc=admin.firestore.FieldValue
     return {ok:true,code,debt:left};});}
 
 /* Sweep (kila dakika kupitia push-sweep): ofa ya mkopo kwa duka linalokaribia kuisha muda (siku 3) au lililoisha, mara moja kwa siku 20 */
-async function sweep(db){let n=0;const now=Date.now(),gate=db.doc('config/loanSweep'),g=(await gate.get()).data()||{};if(now-(g.ts||0)<5*60*1000)return 0;await gate.set({ts:now},{merge:true});
-  const vs=await db.collection('accounts').where('role','==','vendor').get();
-  for(const d of vs.docs){const a=d.data();if(a.paymentStatus==='pending'&&!a.loanOfferAt){}else if((a.paidUntil||0)-now>3*DAY)continue;if((a.loanOfferAt||0)>now-20*DAY||(a.registrationDebt||0)+SHOP_FEE>CAP)continue;
+let lastRun=0;
+async function sweep(db){let n=0;const now=Date.now();
+  /* Punguza usomaji: kumbukumbu ya instance (saa 6) + lango la Firestore (saa 6), na soma maduka yanayokaribia kuisha tu (si yote). */
+  if(now-lastRun<6*3600*1000)return 0;lastRun=now;
+  const gate=db.doc('config/loanSweep'),g=(await gate.get()).data()||{};if(now-(g.ts||0)<6*3600*1000)return 0;await gate.set({ts:now},{merge:true});
+  const seen=new Map(),add=s=>s.docs.forEach(d=>{if(d.data().role==='vendor')seen.set(d.id,d);});
+  add(await db.collection('accounts').where('paidUntil','<',now+3*DAY).get());
+  add(await db.collection('accounts').where('paymentStatus','==','pending').get());
+  for(const d of seen.values()){const a=d.data();if(a.paymentStatus==='pending'&&!a.loanOfferAt){}else if((a.paidUntil||0)-now>3*DAY)continue;if((a.loanOfferAt||0)>now-20*DAY||(a.registrationDebt||0)+SHOP_FEE>CAP)continue;
     const id=rid(),left=Math.ceil(((a.paidUntil||0)-now)/DAY);
     await db.doc('notifs/'+id).set({id,toId:a.id,toUid:a.uid,title:'Ofa ya Mkopo wa Ada 🎁',category:'Usajili',details:(left>0?`Muda wa duka lako unaisha baada ya siku ${left}.`:'Duka lako halionekani sokoni (muda umeisha).')+' Pokea mkopo wa ada TZS 10,000 bila kulipa sasa: duka linaonekana siku 90, na 5% ya mauzo inalipa mkopo (pamoja na 5% ya CTM). Kichupo cha Oda > Pokea Mkopo.',read:false,ts:now});
     await d.ref.update({loanOfferAt:now});n++;}

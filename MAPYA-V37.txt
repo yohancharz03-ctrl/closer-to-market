@@ -40,3 +40,31 @@ V43 - HESABU (uhasibu): mwenye duka: Akaunti -> kitufe "📒 Hesabu". Admin: Aka
  - Kikokotoo cha asilimia ya dalali + onyo papo hapo kwenye fomu ya kumwalika dalali na kabla ya kuhifadhi.
  - Admin: faida/hasara ya CTM (makato+ada - Selcom/cashback/gharama zake), GMV, maduka yanayoshuka.
  - firestore.rules: sehemu ya private/{uid} sasa ni ya mwenyewe na admin tu. Pakia rules mpya (firebase deploy --only firestore:rules).
+
+V44 - KUPUNGUZA USOMAJI WA FIRESTORE (kwa watumiaji wengi, Spark quota ~50,000 usomaji/siku)
+ Imefanyika:
+ - netlify/lib/loan.js: ofa ya mkopo sasa inaendeshwa mara moja kila saa 6 (zamani kila dakika 5) na inasoma maduka yanayokaribia kuisha tu (zamani maduka YOTE).
+ - netlify/lib/push.js: dirisha la sweep 15 -> dakika 5 (soma hati chache kila dakika; kick ya baada ya POST bado inatuma papo hapo).
+ - index.html: reels (60 mpya), offers (60), reviews (300) zinapakuliwa zilizo mpya tu; ujumbe wa live wa saa 6 zilizopita tu (zamani wote).
+   KUMBUKA: hati za zamani zisizo na uga "ts" hazitaonekana tena kwenye reels/offers/reviews.
+ Bado (inahitaji kupimwa/kubuniwa): accounts zote kusomwa na kila mtumiaji (inahitaji kaunta ya followers), likes ndani ya reel (kaunta), wallet ya admin, bidhaa kwa kurasa, CDN ya orodha za umma, kugawa index.html.
+ Kupima: Firebase Console -> Firestore -> Usage (reads/siku) ÷ watumiaji wanaoingia kwa siku.
+
+V45 - USALAMA
+ - firestore.production.rules: (1) arifa (notifs) zinaundwa tu na mtumiaji mwenye akaunti na lazima ziwe na fromUid yake (huzuia kujifanya mtu mwingine); (2) likes: mtu anaongeza/anaondoa like ya kwake tu; (3) akaunti yenye frozen=true haiwezi kuandika chochote (hasAcc()), na mtumiaji hawezi kujiondolea frozen.
+   Pakia: firebase deploy --config firebase.production.json  (au bandika firestore-production-rules.txt kwenye Console -> Rules -> Publish).
+ - Admin: tahadhari ya sauti + bango jekundu tukio jipya la usalama likitokea, lenye vitufe "Zuia sasa" / "Ni sawa" / "Fungua". Ukurasa wa Usalama una vitufe hivyo kwa kila tukio na "Rudisha akaunti".
+ - Seva: /api/sec-act (admin tu): freeze | unfreeze | ok. Freeze inaweka accounts/{uid}.frozen, inafuta tokens, na API zote (ctm.js na fn.js) zinakataa akaunti hiyo (HTTP 423). Mtumiaji anaona skrini ya "Akaunti imezuiwa".
+
+V46 - KUPAKUA KIDOGO-KIDOGO (lazy loading)
+ - Reels: zinapakuliwa 12 za kwanza (live), na kurasa za 12 zinaongezeka mtumiaji akikaribia mwisho wa orodha (ctmMoreReels). Reels/reviews za mwenye duka mwenyewe zinapakuliwa zote (hadi 60/100).
+ - Akaunti: mtumiaji aliyeingia anapakua akaunti za maduka/madalali + yake + za anaochat nao + za wanaohitajika kwenye orodha (followers, walioona story, walio-like). HAPAKUI tena akaunti za wateja wote. Admin anaendelea kuona zote.
+ - Idadi ya followers na views za story zinahesabiwa na Firestore (count query, usomaji 1 kwa kila 1000) badala ya kupakua akaunti zote.
+ - Likes: updateDoc + arrayUnion/arrayRemove (si kuandika hati nzima) - likes za watu wawili wa wakati mmoja hazipotei tena.
+ - Chat: washiriki (members) hawapungui tena partner asipokuwa amepakuliwa.
+ Bado: bidhaa zote bado zinapakuliwa (zinahitaji kurasa kwa duka), likes bado ziko ndani ya hati ya reel (reel yenye likes nyingi sana kwa sekunde moja itahitaji kaunta zilizogawanywa).
+
+V47 - SMS ya malipo bila app ya forwarder
+ - Admin: Akaunti > SMS Forwarder > "🚀 Njia rahisi": bandika SMS ya pesa iliyoingia kwenye simu yako, chagua mtandao, bonyeza "Thibitisha malipo". Seva inaisoma na kuthibitisha dai la mteja papo hapo (njia /api/sms-paste, admin tu, haihitaji SMS_SECRET).
+ - /api/sms-in sasa inakubali pia GET yenye text= (link moja: /api/sms-in?secret=SIRI&from=%from%&text=%text%) kwa app zinazotumia URL pekee.
+ - Admin ana kisanduku cha kutengeneza link hiyo (siri haihifadhiwi).

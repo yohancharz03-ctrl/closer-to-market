@@ -2383,7 +2383,7 @@ function seed(){
 }
 function load(){if(window.CTM_CLOUD&&window.__ctmMem)return window.__ctmMem;try{const r=localStorage.getItem(KEY);if(r)return JSON.parse(r);}catch(e){}const s=window.CTM_CLOUD?{seq:1000,accounts:[],products:[],reels:[],stories:[],complaints:[],chats:[],msgs:{},notifs:[],orders:[]}:seed();S=s;persist();return s;}
 function persist(){try{if(window.ctmCloudPush)ctmCloudPush(S);}catch(e){console.warn('push',e);}if(window.CTM_CLOUD)return;try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!warned){warned=true;alert('Hifadhi imejaa (picha/video kubwa). Tumia Firebase Storage kwa media.');}}}
-function notify(toId,title,category,details){S.notifs.unshift({id:nid(),toId,toUid:(S.accounts.find(a=>a.id===toId)||{}).uid||null,title,category,details,read:false,ts:now(),time:'Sasa hivi'});}
+function notify(toId,title,category,details){S.notifs.unshift({id:nid(),fromUid:(me&&me.uid)||null,toId,toUid:(S.accounts.find(a=>a.id===toId)||{}).uid||null,title,category,details,read:false,ts:now(),time:'Sasa hivi'});}
 
 function buildChats(){
   chatConversations=[];chatMessagesMap={};
@@ -2400,7 +2400,7 @@ function hydrate(){
   S=load();
   me=S.accounts.find(a=>String(a.id)===sessionStorage.getItem(SKEY))||null;
   isUserSignedIn=!!me;
-  currentUser=me?Object.assign({likesCount:0},me,{walletBalance:me.walletBalance||0,followersCount:S.accounts.filter(a=>(a.following||[]).includes(me.id)).length})
+  currentUser=me?Object.assign({likesCount:0},me,{walletBalance:me.walletBalance||0,followersCount:(typeof window.__myFollowers==='number'?window.__myFollowers:S.accounts.filter(a=>(a.following||[]).includes(me.id)).length)})
     :{id:0,role:'guest',name:'Mgeni',shopName:'Mgeni (Guest)',email:'',phone:'',imgUrl:DEF,coverUrl:'',walletBalance:0,rewards:[],selectedRegions:[]};
   productsList=S.products;vendorReelsList=S.reels;storiesList=S.stories;complaintsList=S.complaints;
   productsList.forEach(p=>p.isWishlisted=!!(me&&(me.wishlist||[]).includes(p.id)));
@@ -2677,7 +2677,7 @@ function drawStory(){
   <div class="flex items-center justify-between px-3 text-white text-xs font-bold"><span>${ctmDot(s.ownerId)}${C.esc(s.name)} <span class="text-white/50 font-normal">${C.ago(s.ts)}</span></span><button onclick="ctmCloseStory()" class="text-2xl px-2">&times;</button></div>
   <div class="flex-1 relative flex items-center justify-center min-h-0" onpointerdown="ctmStoryHold(1)" onpointerup="ctmStoryHold(0)" onpointerleave="ctmStoryHold(0)" onclick="ctmStoryTap(event)">${s.type==='text'?`<div class="absolute inset-0 flex items-center justify-center p-8 text-center text-3xl font-bold break-words" style="background:${C.esc(s.bg)};color:${C.esc(s.color)};font-family:${C.esc(s.font)}">${ctmLinkify(s.text)}</div>`:s.type==='video'?`<video src="${s.mediaUrl}" autoplay playsinline class="max-h-full max-w-full" ${s.muted?'muted':''} onloadedmetadata="this.currentTime=${+s.trimStart||0}" ontimeupdate="if(this.currentTime>=${+s.trimEnd||((+s.trimStart||0)+60)})ctmStoryNext()" onended="ctmStoryNext()"></video>`:`<img src="${s.mediaUrl}" class="max-h-full max-w-full object-contain">`}
   <p class="absolute bottom-3 left-0 right-0 text-center text-white text-sm px-4 drop-shadow">${s.type==='text'?'':ctmLinkify(s.text||'')}</p>${s.music?`<audio src="${C.esc(s.music)}" autoplay onloadedmetadata="this.currentTime=${+s.musicStart||0}" onended="this.currentTime=${+s.musicStart||0};this.play()"></audio>`:''}</div>
-  <div class="p-3 flex items-center gap-2 bg-black/60 backdrop-blur">${own?`<button onclick="ctmShowPeople('viewers',${s.id})" class="text-white text-xs">👁 ${C.S.accounts.filter(a=>a.id!==s.ownerId&&(a.seen||[]).includes(s.id)).length} walioona</button><button onclick="ctmShowPeople('storylikes',${s.id})" class="text-white text-xs ml-3">❤ ${(s.likes||[]).length}</button><button onclick="ctmDelStory(${s.id})" class="text-red-400 text-xs ml-3">🗑 Futa</button>`:`<input id="story-reply" placeholder="Jibu story..." onfocus="ctmStoryHold(1,1)" oninput="ctmStoryHold(1,1)" onblur="ctmStoryHold(0,1)" class="flex-1 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-xs text-white focus:outline-none"><button onclick="ctmStoryReply()" class="text-white text-xs font-bold px-3">Tuma</button><button onclick="ctmStoryLike()" class="text-2xl ${liked?'':'grayscale opacity-70'}">❤️</button>`}</div>`;
+  <div class="p-3 flex items-center gap-2 bg-black/60 backdrop-blur">${own?`<button onclick="ctmShowPeople('viewers',${s.id})" class="text-white text-xs">👁 ${window.__storyViews&&window.__storyViews[s.id]!=null?window.__storyViews[s.id]:C.S.accounts.filter(a=>a.id!==s.ownerId&&(a.seen||[]).includes(s.id)).length} walioona</button><button onclick="ctmShowPeople('storylikes',${s.id})" class="text-white text-xs ml-3">❤ ${(s.likes||[]).length}</button><button onclick="ctmDelStory(${s.id})" class="text-red-400 text-xs ml-3">🗑 Futa</button>`:`<input id="story-reply" placeholder="Jibu story..." onfocus="ctmStoryHold(1,1)" oninput="ctmStoryHold(1,1)" onblur="ctmStoryHold(0,1)" class="flex-1 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-xs text-white focus:outline-none"><button onclick="ctmStoryReply()" class="text-white text-xs font-bold px-3">Tuma</button><button onclick="ctmStoryLike()" class="text-2xl ${liked?'':'grayscale opacity-70'}">❤️</button>`}</div>`;
   clearTimeout(sv.t);sv.start=Date.now();sv.rem=5000;sv.hold=0;if(s.type!=='video')sv.t=setTimeout(window.ctmStoryNext,5000);
 }
 window.ctmStoryHold=(on,typing)=>{if(!sv)return;const i=$('story-reply'),v=document.querySelector('#story-ov video');
@@ -2689,7 +2689,7 @@ window.ctmStoryNext=()=>{if(!sv)return;clearTimeout(sv.t);sv.i++;sv.i>=sv.list.l
 window.ctmCloseStory=closeStory;
 function closeStory(){if(sv)clearTimeout(sv.t);sv=null;const o=$('story-ov');if(o)o.remove();C.hydrate();renderCurrentTab();}
 window.ctmStoryLike=()=>{const s=C.S.stories.find(x=>x.id===sv.list[sv.i]),me=C.me;s.likes=s.likes||[];const k=s.likes.indexOf(me.id);k<0?s.likes.push(me.id):s.likes.splice(k,1);
-  if(k<0)C.notify(s.ownerId,'Story Yako Imependwa','Huduma',`${C.esc(me.role==='vendor'?me.shopName:me.name)} amependa story yako.`);C.persist();clearTimeout(sv.t);drawStory();};
+  if(k<0)C.notify(s.ownerId,'Story Yako Imependwa','Huduma',`${C.esc(me.role==='vendor'?me.shopName:me.name)} amependa story yako.`);window.__likeSync&&__likeSync('stories',s.id,k<0);C.persist();clearTimeout(sv.t);drawStory();};
 window.ctmStoryReply=()=>{const i=$('story-reply'),t=i.value.trim();if(!t)return;const s=C.S.stories.find(x=>x.id===sv.list[sv.i]),me=C.me,S=C.S;
   let c=S.chats.find(c=>(c.a===me.id&&c.b===s.ownerId)||(c.a===s.ownerId&&c.b===me.id));
   if(!c){c={id:C.nid(),a:me.id,b:s.ownerId,ts:Date.now(),read:{}};S.chats.push(c);S.msgs[c.id]=[];}
@@ -2770,7 +2770,7 @@ window.ctmLPcancel=()=>clearTimeout(lpT);
 window.ctmLPend=id=>{clearTimeout(lpT);if(lpDone)return;
   if(!C.me)return openSignInPage();const r=reel(id),me=C.me;r.likes=r.likes||[];const k=r.likes.indexOf(me.id);k<0?r.likes.push(me.id):r.likes.splice(k,1);
   if(k<0&&r.vendorId)C.notify(r.vendorId,'Reel Yako Imependwa','Huduma',`${C.esc(me.role==='vendor'?me.shopName:me.name)} amependa reel yako.`);
-  C.persist();const bt=document.querySelector(`[data-like="${id}"]`);if(bt){const s=bt.querySelector('svg,i');if(s){s.classList.toggle('text-red-500',k<0);s.classList.toggle('fill-red-500',k<0);s.classList.toggle('text-white',k>=0);}bt.querySelector('span').textContent=r.likes.length;}};
+  window.__likeSync&&__likeSync('reels',r.id,k<0);C.persist();const bt=document.querySelector(`[data-like="${id}"]`);if(bt){const s=bt.querySelector('svg,i');if(s){s.classList.toggle('text-red-500',k<0);s.classList.toggle('fill-red-500',k<0);s.classList.toggle('text-white',k>=0);}bt.querySelector('span').textContent=r.likes.length;}};
 window.ctmReelWish=id=>{if(!C.me)return openSignInPage();const r=reel(id),p=r&&productsList.find(x=>x.id===r.productId);if(!p)return alert('Reel hii haina bidhaa.');
   p.isWishlisted=!p.isWishlisted;saveToOfflineCache();alert(p.isWishlisted?'Imeongezwa kwenye Wishlist':'Imeondolewa kwenye Wishlist');
   const bt=document.querySelector(`[data-wish="${id}"] svg`);if(bt){bt.classList.toggle('text-amber-400',p.isWishlisted);bt.classList.toggle('fill-amber-400',p.isWishlisted);bt.classList.toggle('text-white',!p.isWishlisted);}};
@@ -3726,7 +3726,7 @@ import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmai
 import {getFunctions,httpsCallable} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
 import {getStorage,ref as sref,uploadString,uploadBytes,getDownloadURL} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 import {getMessaging,getToken,onMessage,isSupported} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging.js";
-import {getFirestore,collection,doc,setDoc,getDoc,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import {getFirestore,collection,doc,setDoc,getDoc,deleteDoc,onSnapshot,query,where,orderBy,limit,getDocs,startAfter,getCountFromServer,updateDoc,arrayUnion,arrayRemove} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 if (window.CTM_FIREBASE_CONFIG) {
 window.CTM_CLOUD=true;try{localStorage.removeItem('ctm_store_v14');}catch(e){}
@@ -3758,7 +3758,7 @@ const $=id=>document.getElementById(id);
 const err=m=>{const e=$('auth-error');if(e){e.innerText=m;e.classList.remove('hidden');}alert(m);};
 const emsg=e=>({'auth/invalid-credential':'Email au neno la siri si sahihi. Akaunti za matoleo ya zamani hazipo kwenye mfumo huu - jisajili upya, au bonyeza "Umesahau neno la siri?".','auth/user-not-found':'Akaunti haipo.','auth/wrong-password':'Neno la siri si sahihi.','auth/email-already-in-use':'Email hii tayari ina akaunti.','auth/weak-password':'Neno la siri liwe herufi 6+.','auth/network-request-failed':'Hakuna mtandao.','auth/too-many-requests':'Majaribio mengi, subiri kidogo.','auth/unauthorized-domain':'Domain hii haijaruhusiwa. Firebase Console > Authentication > Settings > Authorized domains > Add domain, weka domain ya link unayotumia (mf. 127.0.0.1 au jina.netlify.app).','auth/operation-not-allowed':'Washa Email/Password: Firebase Console > Authentication > Sign-in method.','permission-denied':'Rules za Firestore hazijawekwa. Firestore > Rules > bandika firestore-rules.txt > Publish.','auth/invalid-email':'Email si sahihi.','auth/popup-blocked':'Dirisha la Google limezuiwa na browser. Ruhusu popups.','auth/account-exists-with-different-credential':'Email hii ina akaunti kwa njia nyingine. Ingia kwa email na neno la siri.','auth/operation-not-allowed':'Washa njia hii: Firebase Console > Authentication > Sign-in method (Email/Password na Google).'}[e.code]||('Hitilafu: '+(e.code||e.message)));
 /* ---- S <-> Firestore ---- */
-const PRIV=['nida','businessLicense','tinNumber','email','walletBalance','tx','cart','cartNote','wishlist','cbPaid','wd','lowNote','fcmTokens','failN','lockUntil','payout'];
+const PRIV=['nida','businessLicense','tinNumber','email','walletBalance','tx','cart','cartNote','wishlist','cbPaid','wd','books','lowNote','fcmTokens','failN','lockUntil','payout'];
 const SK=['name','shopName','owner','location','bio','category','title','hostName','description','region','items','vendor','customerName','note','brokerName'],SC=['accounts','products','reels','stories','offers','lives','orders','requests'];
 const san=(c,x)=>{if(SC.includes(c))SK.forEach(k=>{if(typeof x[k]==='string'&&!/^(https?:|data:)/.test(x[k]))x[k]=x[k].replace(/[<>"'`\\]/g,'');});return x;};
 const splitAcc=a=>{const r=Object.assign({},a);delete r.pass;if(!USE_FN)return [r,null];const pub={},pri={uid:a.uid};Object.keys(r).forEach(k=>{((PRIV.includes(k)||(k==='phone'&&r.role!=='vendor'&&r.role!=='dalali'))?pri:pub)[k]=r[k];});return [pub,pri];};
@@ -3766,8 +3766,8 @@ const flat=S=>{const o={};COLS.forEach(c=>o[c]={});
   S.accounts.forEach(a=>{if(!a.uid)return;const [pu,pr]=splitAcc(a);o.accounts[a.uid]=san('accounts',pu);if(pr)o.private[a.uid]=pr;});
   ['products','reels','stories','orders','chats','notifs','requests','invites','complaints','lives','liveMsgs','ledger','offers','security','reviews','feedback','verifications'].forEach(c=>(S[c]||[]).forEach((x,i)=>{o[c][String(x.id??x.code??x.ts??i)]=san(c,JSON.parse(ss(x)));}));
   Object.entries(S.msgs||{}).forEach(([cid,l])=>l.forEach(m=>{o.messages[`${cid}_${m.ts}_${m.from}`]=Object.assign({chatId:+cid},m);}));
-  if(USE_FN){const U=id=>(S.accounts.find(x=>x.id===id)||{}).uid;Object.values(o.chats).forEach(c=>{c.members=[U(c.a),U(c.b)].filter(Boolean);});Object.values(o.requests).forEach(r=>{r.members=[U(r.brokerId),U(r.vendorId)].filter(Boolean);});Object.values(o.invites).forEach(i=>{i.members=[i.vendorUid].filter(Boolean);});
-    Object.entries(S.msgs||{}).forEach(([cid,l])=>{const c=S.chats.find(x=>x.id===+cid),mem=c?[U(c.a),U(c.b)].filter(Boolean):[];l.forEach(m=>{const d=o.messages[`${cid}_${m.ts}_${m.from}`];if(d)d.members=mem;});});}
+  if(USE_FN){const U=id=>(S.accounts.find(x=>x.id===id)||{}).uid;Object.values(o.chats).forEach(c=>{c.members=[...new Set([U(c.a),U(c.b),...(((maps.chats[String(c.id)]||{}).members)||[])].filter(Boolean))];});Object.values(o.requests).forEach(r=>{r.members=[U(r.brokerId),U(r.vendorId)].filter(Boolean);});Object.values(o.invites).forEach(i=>{i.members=[i.vendorUid].filter(Boolean);});
+    Object.entries(S.msgs||{}).forEach(([cid,l])=>{const c=S.chats.find(x=>x.id===+cid),mem=c?(o.chats[String(c.id)]||{}).members||[]:[];l.forEach(m=>{const d=o.messages[`${cid}_${m.ts}_${m.from}`];if(d)d.members=mem;});});}
   return o;};
 let applying=false,tm=null,adminOn=false;
 const apply=()=>{applying=true;
@@ -3777,10 +3777,11 @@ const apply=()=>{applying=true;
   ['chats','notifs','orders'].forEach(c=>S[c].sort((a,b)=>(b.ts||0)-(a.ts||0)));
   const u=auth.currentUser,a=u&&S.accounts.find(x=>x.uid===u.uid);
   if(a&&USE_FN){const pv=maps.private[a.uid];if(pv)Object.assign(a,pv);}
-  if(a&&USE_FN&&a.role==='admin'&&!adminOn){adminOn=true;['ledger','security','complaints','feedback','verifications'].forEach(c=>priv.push(onSnapshot(collection(db,c),s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed')delete maps[c][id];else maps[c][id]=ch.doc.data();});schedule();},e=>console.warn('adm',c,e.code))));}
+  if(a&&USE_FN&&a.role==='admin'&&!adminOn){adminOn=true;priv.push(onSnapshot(collection(db,'accounts'),s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps.accounts[id];delete last.accounts[id];}else{const d=ch.doc.data();maps.accounts[id]=d;last.accounts[id]=ss(d);}});schedule();},e=>console.warn('adm acc',e.code)));['ledger','security','complaints','feedback','verifications'].forEach(c=>priv.push(onSnapshot(collection(db,c),s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed')delete maps[c][id];else maps[c][id]=ch.doc.data();});schedule();},e=>console.warn('adm',c,e.code))));}
   a?sessionStorage.setItem(SKEY,String(a.id)):sessionStorage.removeItem(SKEY);
   S.orders.forEach(o=>{if(secrets[o.id])o.otpCode=secrets[o.id].otp;});
   window.__ctmMem=S;
+  try{window.__afterApply&&window.__afterApply(a);}catch(e){console.warn('afterApply',e);}
   window.dispatchEvent(new StorageEvent('storage',{key:KEY}));applying=false;};
 const schedule=()=>{clearTimeout(tm);tm=setTimeout(apply,120);};
 const mine=(c,o)=>{const m=C.me;if(!m||!o)return false;if(!USE_FN)return true;if(c==='orders'||c==='ledger'||c==='reviews')return false;if(c==='accounts'||c==='private')return o.uid===auth.currentUser.uid;if(c==='products')return o.vendorId===m.id;return true;};
@@ -3811,8 +3812,13 @@ const listenPrivate=u=>{priv.forEach(f=>f());priv=[];Object.keys(secrets).forEac
   ['customerUid','vendorUid','brokerUid'].forEach(f=>on(query(collection(db,'orders'),where(f,'==',u.uid)),oc));
   on(query(collection(db,'notifs'),where('toUid','==',u.uid)),ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps.notifs[id];delete last.notifs[id];}else{maps.notifs[id]=ch.doc.data();last.notifs[id]=ss(ch.doc.data());}});
   on(query(collection(db,'orderSecrets'),where('customerUid','==',u.uid)),ch=>{secrets[ch.doc.id]=ch.doc.data();});};
-const listen=user=>{unsubs.forEach(u=>u());unsubs=[];
+const LIMS={reels:12,offers:60,reviews:300};
+let reelBusy=false,reelEnd=false;
+const listen=user=>{unsubs.forEach(u=>u());unsubs=[];reelEnd=false;reelBusy=false;
   COLS.forEach(c=>{if(USE_FN&&(c==='orders'||c==='notifs'))return;let q=collection(db,c);if(USE_FN&&user){if(['chats','messages','requests','invites'].includes(c))q=query(q,where('members','array-contains',user.uid));else if(c==='verifications')q=query(q,where('vendorUid','==',user.uid));else if(['ledger','security','complaints','private','feedback'].includes(c))return;}if(!user){if(c==='accounts')q=query(q,where('role','in',['vendor','dalali']));else if(!PUB.includes(c))return;}
+    /* Punguza usomaji: pakua vilivyo vipya tu (reels 60, offers 60, reviews 300) na ujumbe wa live wa saa 6 zilizopita. */
+    if(user&&c==='accounts'){q=query(collection(db,'accounts'),where('role','in',['vendor','dalali']));unsubs.push(onSnapshot(doc(db,'accounts',user.uid),s=>{if(s.exists()){const d=s.data();maps.accounts[user.uid]=d;last.accounts[user.uid]=ss(d);}schedule();},e=>console.warn('own acc',e.code)));}
+    if(LIMS[c])q=query(q,orderBy('ts','desc'),limit(LIMS[c]));else if(c==='liveMsgs')q=query(q,where('ts','>',Date.now()-6*36e5));
     unsubs.push(onSnapshot(q,s=>{s.docChanges().forEach(ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps[c][id];delete last[c][id];}else{const d=ch.doc.data();maps[c][id]=d;last[c][id]=ss(d);}});schedule();},e=>console.warn('Firestore',c,e.code)));});};
 const adminEmail=async()=>{try{const c=await getDoc(doc(db,'config','admin'));if(c.exists())return norm(c.data().email);}catch(e){}return DEFAULT_ADMIN;};
 const ensureAdmin=async u=>{try{const ae=await adminEmail(),r=doc(db,'accounts',u.uid),s=await getDoc(r);if(!s.exists())return;const role=s.data().role,mine=norm(u.email)===ae;
@@ -3858,6 +3864,44 @@ window.ctmCheckVerified=async()=>{try{await auth.currentUser.reload();await auth
 const ensureProfile=async u=>{try{const r=doc(db,'accounts',u.uid),s=await getDoc(r);if(s.exists())return;if(window.__gPending===u.uid)return;const isA=norm(u.email)===await adminEmail();if(!isA&&(u.providerData||[]).some(p=>p.providerId==='google.com')){roleChooser(u);return;}
   await finish(newAcct(u.uid,isA?'admin':'customer',{name:isA?'Admin CTM':(u.email||'Mtumiaji').split('@')[0],phone:'',email:norm(u.email),isApproved:isA?true:undefined}));}catch(e){console.warn('profile',e.code);}};
 window.ctmReset=async()=>{return ctmPrompt('Weka email ya akaunti yako:','',async v=>{const em=norm(v||'');if(!em)return;try{await sendPasswordResetEmail(auth,em);alert('Tumetuma barua pepe ya kubadili neno la siri (angalia pia Spam).');}catch(e){alert(emsg(e));}});};
+/* ===== V46: kupakua kidogo-kidogo (lazy) - reels kurasa, akaunti za wateja kwa mahitaji, likes salama ===== */
+const mergeAcc=sn=>{let n=0;sn.docs.forEach(d=>{const x=d.data();if(!maps.accounts[d.id]){maps.accounts[d.id]=x;last.accounts[d.id]=ss(x);n++;}});return n;};
+const asked={},own={};
+const byIds=async ids=>{ids=[...new Set(ids.filter(x=>x!=null))];const have=new Set(Object.values(maps.accounts).map(a=>a.id)),miss=ids.filter(i=>!have.has(i));
+  for(let i=0;i<miss.length;i+=10){try{mergeAcc(await getDocs(query(collection(db,'accounts'),where('id','in',miss.slice(i,i+10)))));}catch(e){console.warn('byIds',e.code);}}
+  if(miss.length)apply();};
+window.__ensureAcc=byIds;
+window.ctmMoreReels=async()=>{if(reelBusy||reelEnd||!auth)return;reelBusy=true;try{const arr=Object.values(maps.reels).filter(r=>r.ts).sort((a,b)=>a.ts-b.ts),old=arr[0];if(!old){reelBusy=false;return;}
+  const s=await getDocs(query(collection(db,'reels'),orderBy('ts','desc'),startAfter(old.ts),limit(12)));
+  if(s.size<12)reelEnd=true;s.docs.forEach(d=>{const x=d.data();if(!maps.reels[d.id]){maps.reels[d.id]=x;last.reels[d.id]=ss(x);}});if(s.size)schedule();}catch(e){console.warn('more reels',e.code);}reelBusy=false;};
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.id==='reel-sc'&&t.scrollTop+t.clientHeight*2>=t.scrollHeight-8)window.ctmMoreReels();},true);
+window.__afterApply=a=>{
+  if(!a)return;
+  /* chat partners: pakua akaunti zao tu */
+  Object.values(maps.chats).forEach(c=>(c.members||[]).forEach(m=>{if(m&&!maps.accounts[m]&&!asked[m]){asked[m]=1;getDoc(doc(db,'accounts',m)).then(s=>{if(s.exists()){const d=s.data();maps.accounts[m]=d;last.accounts[m]=ss(d);schedule();}}).catch(()=>{});}}));
+  /* mwenye duka: reels/reviews zake za zamani + idadi ya followers + views za story */
+  if((a.role==='vendor'||a.role==='dalali')&&!own[a.uid]){own[a.uid]=1;
+    getDocs(query(collection(db,'reels'),where('vendorId','==',a.id),limit(60))).then(s=>{s.docs.forEach(d=>{if(!maps.reels[d.id]){const x=d.data();maps.reels[d.id]=x;last.reels[d.id]=ss(x);}});schedule();}).catch(()=>{});
+    getDocs(query(collection(db,'reviews'),where('vendorId','==',a.id),limit(100))).then(s=>{s.docs.forEach(d=>{if(!maps.reviews[d.id]){const x=d.data();maps.reviews[d.id]=x;last.reviews[d.id]=ss(x);}});schedule();}).catch(()=>{});}
+  if(a.role!=='admin'&&!window.__cntT){const run=async()=>{try{const me=Object.values(maps.accounts).find(x=>auth.currentUser&&x.uid===auth.currentUser.uid);if(!me)return;
+      window.__myFollowers=(await getCountFromServer(query(collection(db,'accounts'),where('following','array-contains',me.id)))).data().count;
+      const v=window.__storyViews=window.__storyViews||{};
+      for(const st of Object.values(maps.stories).filter(x=>x.ownerId===me.id&&Date.now()-x.ts<864e5).slice(0,8))v[st.id]=(await getCountFromServer(query(collection(db,'accounts'),where('seen','array-contains',st.id)))).data().count;}catch(e){console.warn('counts',e.code);}};
+    if(a.role==='vendor'||a.role==='dalali'){window.__cntT=setInterval(run,90000);run();}}
+};
+/* orodha za watu: pakua akaunti zinazohitajika kabla ya kuonyesha */
+window.__fetchPeople=async(kind,sid)=>{const me=Object.values(maps.accounts).find(x=>auth.currentUser&&x.uid===auth.currentUser.uid);if(!me)return;
+  if(kind==='followers')mergeAcc(await getDocs(query(collection(db,'accounts'),where('following','array-contains',me.id),limit(100))));
+  else if(kind==='viewers')mergeAcc(await getDocs(query(collection(db,'accounts'),where('seen','array-contains',sid),limit(100))));
+  else if(kind==='likes'){const ids=[];Object.values(maps.reels).filter(r=>r.vendorId===me.id).forEach(r=>(r.likes||[]).forEach(x=>ids.push(x)));await byIds(ids.slice(0,100));}
+  else{const st=Object.values(maps.stories).find(x=>x.id===sid);await byIds(((st&&st.likes)||[]).slice(0,100));}
+  apply();};
+const _sp=window.ctmShowPeople;if(_sp)window.ctmShowPeople=async function(kind,sid){try{await window.__fetchPeople(kind,sid);}catch(e){console.warn('people',e);}return _sp.call(this,kind,sid);};
+const _cw=window.ctmChatWith;if(_cw)window.ctmChatWith=async function(id){try{await byIds([id]);}catch(e){}return _cw.apply(this,arguments);};
+/* likes: updateDoc na arrayUnion/arrayRemove (si kuandika hati nzima) - likes za watu wawili wa wakati mmoja hazipotei */
+window.__likeSync=(col,id,on)=>{try{const u=auth.currentUser,me=u&&Object.values(maps.accounts).find(x=>x.uid===u.uid);if(!me)return;
+  const o=flat(C.S)[col][String(id)];if(o)last[col][String(id)]=ss(o);
+  updateDoc(doc(db,col,String(id)),{likes:on?arrayUnion(me.id):arrayRemove(me.id)}).catch(e=>console.warn('like',e.code));}catch(e){console.warn('likeSync',e);}};
 onAuthStateChanged(auth,u=>{verBar(u);if(u){ensureAdmin(u);setTimeout(()=>ensureProfile(u),4000);}COLS.forEach(c=>{maps[c]={};last[c]={};});listen(u);listenPrivate(u);if(!u){apply();}});
 /* ---- Auth ---- */
 window.handleUserSignIn=async e=>{e.preventDefault();const em=norm($('signin-user').value),pw=$('signin-pass').value;if(!em.includes('@'))return err('Ingia kwa email yako.');
@@ -4063,9 +4107,18 @@ window.ctmSmsSetup=async()=>{const o=ov('<p style="font-weight:800;font-size:15p
      '<p style="color:#94a3b8;margin-top:6px">Body (JSON):</p>'+box(E2('{"from":"%from%","text":"%text%","sentStamp":"%sentStamp%"}'))+cp('{"from":"%from%","text":"%text%","sentStamp":"%sentStamp%"}','Nakili Body')+
      '<p style="color:#94a3b8;margin-top:6px">Chuja: peleka SMS za M-PESA, TIGOPESA/MIXX, AirtelMoney, HALOPESA tu. Zima uboreshaji wa betri kwa app hiyo na iruhusiwe kufanya kazi nyuma. Namba za kawaida za simu hukataliwa kwa usalama.</p>'+
      '<p style="color:#94a3b8;margin-top:6px">Jaribio la haraka: fungua <b>'+E2(url)+'?secret=SIRI_YAKO</b> kwenye browser ya simu; ukiona "CTM SMS endpoint tayari" muunganisho ni mzuri.</p>'+
+     '<div style="border:1px solid #10b981;border-radius:10px;padding:8px;margin-top:10px"><p style="font-weight:800;color:#34d399">🚀 Njia rahisi: bila app ya forwarder</p><p style="color:#94a3b8">Mteja akilipa, SMS inafika kwenye simu yako. Nakili SMS hiyo na ubandike hapa. CTM inaisoma na kuthibitisha malipo ya mteja papo hapo (kama forwarder). Haihitaji SMS_SECRET wala app yoyote.</p><select id="sp-f" style="'+IN+'"><option value="MPESA">M-PESA</option><option value="TIGOPESA">Mixx by Yas / Tigo</option><option value="AIRTELMONEY">Airtel Money</option><option value="HALOPESA">HaloPesa</option></select><textarea id="sp-t" rows="3" style="'+IN+'" placeholder="Bandika SMS ya pesa iliyoingia hapa"></textarea><button id="sp-b" style="'+BT+'width:100%;background:#10b981;color:#020617">Thibitisha malipo</button><div id="sp-r" style="margin-top:6px"></div></div>'+
+     '<div style="border:1px solid #334155;border-radius:10px;padding:8px;margin-top:10px"><p style="font-weight:700">🔗 Tengeneza link moja (kwa app za URL pekee)</p><p style="color:#94a3b8">Weka SMS_SECRET yako (haihifadhiwi, inatumika hapa kutengeneza link tu):</p><input id="lk-s" style="'+IN+'" placeholder="SMS_SECRET"><div id="lk-o" style="margin-top:6px;color:#94a3b8">Andika siri ili uone link.</div></div>'+
      '<p style="margin-top:10px;font-weight:700">🧪 Jaribu kusoma SMS (haihifadhiwi)</p><input id="st-f" style="'+IN+'" value="MPESA" placeholder="Mtumaji (mf. MPESA)"><textarea id="st-t" rows="3" style="'+IN+'" placeholder="Bandika SMS halisi ya malipo hapa"></textarea><button id="st-b" style="'+BT+'width:100%;background:#10b981;color:#020617">Jaribu kusoma</button><div id="st-r" style="margin-top:6px"></div>'+
      '<p style="margin-top:10px;font-weight:700">SMS 10 za mwisho</p>'+((r.recent||[]).map(x=>{const p=x.parsed||{};return '<div style="border:1px solid #334155;border-radius:8px;padding:6px;margin:4px 0"><span style="color:#94a3b8">'+ago(x.ts)+' | '+E2(x.from)+(x.n>1?' | x'+x.n:'')+'</span><br><b>'+E2(RS[x.reason||'']||x.reason)+'</b>'+(p.amount?' | TZS '+p.amount.toLocaleString()+' | '+E2(p.txId||'?')+(p.name?' | '+E2(p.name):''):'')+'<br><span style="color:#64748b;font-size:11px">'+E2((x.text||'').slice(0,140))+'</span></div>';}).join('')||'<p>Hakuna bado.</p>');
     o.querySelectorAll('button[data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp);msg(o,'Imenakiliwa');}catch(e){msg(o,'Nakili kwa mkono');}});
+    q$(o,'#sp-b').onclick=async()=>{const t=q$(o,'#sp-t').value;if(!t.trim())return msg(o,'Bandika SMS kwanza.');q$(o,'#sp-b').disabled=true;
+      try{const x=await API('sms-paste',{from:q$(o,'#sp-f').value,text:t}),R=x.reason,p=x.parsed;
+        q$(o,'#sp-r').innerHTML=box(x.parsed===false?'<b style="color:#fbbf24">⚠ SMS imepokelewa lakini haikukubaliwa: '+E2(RS[R]||R)+'</b>':x.settled&&x.settled.status==='done'?'<b style="color:#34d399">✅ Malipo yamethibitishwa na oda/deposit imekamilika.</b>':'<b style="color:#34d399">✅ SMS imehifadhiwa'+(x.new?'':' (ilikuwa imeshaingia)')+'.</b><br>Mteja akibandika SMS yake kwenye app, malipo yatathibitishwa yenyewe'+(x.settled?' (hali: '+E2(x.settled.status)+')':'')+'.');
+        if(x.parsed!==false)q$(o,'#sp-t').value='';}catch(e){q$(o,'#sp-r').innerHTML=box('<b style="color:#f87171">'+E2(e.message)+'</b>');}q$(o,'#sp-b').disabled=false;};
+    q$(o,'#lk-s').oninput=()=>{const s=q$(o,'#lk-s').value.trim();if(!s){q$(o,'#lk-o').textContent='Andika siri ili uone link.';return;}const g=url+'?secret='+encodeURIComponent(s)+'&from=%from%&text=%text%';
+      q$(o,'#lk-o').innerHTML='<p>Link (GET) - weka kwenye app yoyote inayoruhusu URL; badilisha %from% na %text% kwa vigezo vya app hiyo:</p>'+box(E2(g))+cp(g,'Nakili link')+'<p style="margin-top:6px">Jaribio la muunganisho (fungua kwenye browser):</p>'+box(E2(url+'?secret='+encodeURIComponent(s)))+cp(url+'?secret='+encodeURIComponent(s),'Nakili');
+      q$(o,'#lk-o').querySelectorAll('button[data-cp]').forEach(b=>b.onclick=()=>{try{navigator.clipboard.writeText(b.dataset.cp);msg(o,'Imenakiliwa');}catch(e){msg(o,'Nakili kwa mkono');}});};
     q$(o,'#st-b').onclick=async()=>{const t=q$(o,'#st-t').value;if(!t.trim())return msg(o,'Bandika SMS kwanza.');try{const x=await API('sms-test',{from:q$(o,'#st-f').value,text:t}),p=x.parsed||{};
       q$(o,'#st-r').innerHTML=box((x.accepted?'<b style="color:#34d399">✅ Ingekubaliwa</b>':'<b style="color:#fbbf24">⛔ Isingekubaliwa: '+E2(RS[x.reason]||x.reason)+'</b>')+'<br>Aina: '+E2(x.dir)+' | mtumaji '+(x.senderOk?'sawa':'si sahihi')+'<br>ID: <b>'+E2(p.txId||'-')+'</b> | Kiasi: <b>'+(p.amount?'TZS '+p.amount.toLocaleString():'-')+'</b><br>Jina: '+E2(p.name||'-')+' | Simu: '+E2(p.phone||'-'));}catch(e){msg(o,e.message);}};
   }catch(e){q$(o,'#o-l').textContent=e.message;}};
@@ -4339,11 +4392,11 @@ window.ctmFareSave=()=>{const me=C.me;if(!me)return;const n=id=>Math.max(0,Math.
 const C=window.__ctm,$=id=>document.getElementById(id);
 /* ---- Story: idadi halisi ya walioona (watu tofauti) na likes, masaa 24 ---- */
 const DAY=864e5,mine=()=>{const me=C.me;return me&&C.S?(C.S.stories||[]).filter(s=>s.ownerId===me.id&&Date.now()-s.ts<DAY):[];};
-const viewersOf=(id,me)=>(C.S.accounts||[]).filter(a=>a.id!==me.id&&(a.seen||[]).includes(id)).length;
+const viewersOf=(id,me)=>window.__storyViews&&window.__storyViews[id]!=null?window.__storyViews[id]:(C.S.accounts||[]).filter(a=>a.id!==me.id&&(a.seen||[]).includes(id)).length;
 window.ctmStoryStatText=()=>{const me=C.me;if(!me||!C.S)return '';const ss=mine(),ids=new Set(ss.map(s=>s.id)),v=new Set();
   (C.S.accounts||[]).forEach(a=>{if(a.id!==me.id&&(a.seen||[]).some(x=>ids.has(x)))v.add(a.id);});
-  const l=ss.reduce((n,s)=>n+(s.likes||[]).length,0);
-  return ss.length?`<span class="text-emerald-300 font-bold">${v.size} walioona · ❤ ${l} · story ${ss.length}</span>`:'<span class="text-slate-400">Huna story ndani ya masaa 24</span>';};
+  const l=ss.reduce((n,s)=>n+(s.likes||[]).length,0),vc=Math.max(v.size,...ss.map(s=>(window.__storyViews&&window.__storyViews[s.id])||0));
+  return ss.length?`<span class="text-emerald-300 font-bold">${vc} walioona · ❤ ${l} · story ${ss.length}</span>`:'<span class="text-slate-400">Huna story ndani ya masaa 24</span>';};
 window.ctmStoryStats=()=>{const me=C.me;if(!me)return;const ss=mine().sort((a,b)=>b.ts-a.ts),ids=new Set(ss.map(s=>s.id)),v=new Set();
   (C.S.accounts||[]).forEach(a=>{if(a.id!==me.id&&(a.seen||[]).some(x=>ids.has(x)))v.add(a.id);});
   const likes=ss.reduce((n,s)=>n+(s.likes||[]).length,0);
@@ -4568,6 +4621,48 @@ const addBtn=()=>{const me=C.me;if(!me||currentTab!=='akaunti'&&currentTab!=='ad
   if(me.role==='admin'){const f=[...mc.querySelectorAll('button')].find(b=>/Fedha za CTM/.test(b.textContent));if(f){const b=document.createElement('button');b.setAttribute('data-bk','1');b.className='w-full bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs';b.textContent='📒 Hesabu za CTM (Faida / Hasara)';b.onclick=()=>switchTab('books');f.insertAdjacentElement('afterend',b);}}
   else if(me.role==='vendor'){const f=[...mc.querySelectorAll('button')].find(b=>/Subshops/.test(b.textContent)&&b.className.includes('rounded-2xl'));if(f){const b=document.createElement('button');b.setAttribute('data-bk','1');b.className=f.className;b.innerHTML='<div class="p-2 bg-amber-500/10 text-amber-400 rounded-xl text-lg leading-none">📒</div><span class="text-xs font-bold text-slate-200">Hesabu</span>';b.onclick=()=>switchTab('books');f.insertAdjacentElement('beforebegin',b);}}};
 new MutationObserver(addBtn).observe($('main-content')||document.body,{childList:true});setInterval(addBtn,1500);
+})();
+</script>
+<script>
+/* ===== CTM V45: Tahadhari za usalama kwa admin + kuzuia akaunti papo hapo ===== */
+(function(){
+const C=window.__ctm,esc=C.esc,$=id=>document.getElementById(id);
+const LBL={'write-denied':'Jaribio la kuandika data bila ruhusa','admin-access-denied':'Jaribio la kuingia ukurasa wa Admin','frozen-attempt':'Akaunti iliyozuiwa imejaribu kuendelea'};
+const call=(body)=>(window.__api?window.__api('sec-act',body):Promise.reject(new Error('Mfumo wa seva haupo')));
+const msg=m=>{let t=$('sec-toast');if(!t){t=document.createElement('div');t.id='sec-toast';t.className='fixed top-16 left-1/2 -translate-x-1/2 z-[400] bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg';document.body.appendChild(t);}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2500);};
+const isAdm=()=>C.me&&C.me.role==='admin';
+const list=()=>(C.S.security||[]).slice().sort((a,b)=>b.ts-a.ts);
+const acct=x=>C.S.accounts.find(a=>a.uid&&a.uid===x.uid);
+const isFrozen=x=>{const a=acct(x);return !!(a&&a.frozen);};
+/* ---- vitendo ---- */
+window.ctmSecAct=async(id,op)=>{const x=(C.S.security||[]).find(s=>String(s.id)===String(id));
+  const go=async()=>{try{await call({id,op,uid:x&&x.uid});if(x){x.status=op==='ok'?'ok':op==='freeze'?'frozen':'ok';}msg(op==='freeze'?'🧊 Akaunti imezuiwa papo hapo':op==='unfreeze'?'✅ Akaunti imerudishwa':'✅ Imethibitishwa');try{C.persist&&0;}catch(e){}check();if(currentTab==='security')renderCurrentTab();}catch(e){msg('Imeshindwa: '+e.message);}};
+  if(op==='freeze'&&window.ctmAsk)return ctmAsk('Zuia akaunti ya '+(x&&x.email||'huyu mtumiaji')+' SASA? Hataweza kuendelea na kitendo chochote mpaka umrudishe.',go);return go();};
+/* ---- ukurasa wa matukio (umebadilishwa: una vitufe) ---- */
+window.renderSecurity=function(){hideFloatingWidgetOnOtherPages();const L=list();
+  const chip=x=>x.status==='frozen'||isFrozen(x)?'<span class="text-[10px] bg-red-500/20 text-red-300 rounded px-1.5 py-0.5">🧊 Imezuiwa</span>':x.status==='ok'?'<span class="text-[10px] bg-emerald-500/20 text-emerald-300 rounded px-1.5 py-0.5">✅ Imethibitishwa</span>':'<span class="text-[10px] bg-amber-500/20 text-amber-300 rounded px-1.5 py-0.5">⏳ Inasubiri uamuzi</span>';
+  return `<div class="p-4 space-y-3 w-full max-w-md md:max-w-xl mx-auto pb-24"><div class="flex items-center gap-2 border-b border-slate-800 pb-3"><button onclick="ctmBack(()=>{switchTab('akaunti')})" class="p-1.5 bg-slate-800 rounded-lg text-slate-300">←</button><h3 class="font-bold text-sm text-red-400">🛡 Matukio ya Usalama (${L.length})</h3>${L.length?'<button onclick="ctmSecClear()" class="ml-auto text-[11px] text-red-400 font-bold">Futa zote</button>':''}</div>
+  ${L.slice(0,100).map(x=>{const fz=x.status==='frozen'||isFrozen(x),pend=!x.status;return `<div class="bg-slate-900 border ${pend?'border-red-500/50':'border-slate-800'} rounded-xl p-2.5 text-[11px] space-y-1"><div class="flex justify-between gap-2"><p class="text-red-300 font-bold">${esc(LBL[x.kind]||x.kind)}</p>${chip(x)}</div><p class="text-slate-300">${esc(x.email||'?')} (${esc(x.role||'-')}) - ${esc(x.ref)}</p><p class="text-[10px] text-slate-500">${new Date(x.ts).toLocaleString('en-GB')} - ${esc(x.ua)}</p>
+   <div class="flex gap-2 pt-1">${fz?`<button onclick="ctmSecAct('${x.id}','unfreeze')" class="flex-1 bg-slate-700 text-white font-bold py-2 rounded-lg">Rudisha akaunti</button>`:`<button onclick="ctmSecAct('${x.id}','freeze')" class="flex-1 bg-red-600 text-white font-bold py-2 rounded-lg">🧊 Zuia sasa</button>`}${x.status?'':`<button onclick="ctmSecAct('${x.id}','ok')" class="flex-1 bg-emerald-600 text-white font-bold py-2 rounded-lg">✅ Ni sawa</button>`}</div></div>`;}).join('')||'<p class="text-xs text-slate-400 text-center py-8">Hakuna matukio. Mambo ni salama kwa sasa.</p>'}</div>`;};
+/* ---- bango la tahadhari + sauti ---- */
+let beeped={},ac;
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(ac.destination);o.start();setTimeout(()=>{o.frequency.value=660;},180);setTimeout(()=>o.stop(),420);}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}}
+function check(){const old=$('sec-alert');
+  if(!isAdm()){if(old)old.remove();return;}
+  const p=list().filter(x=>!x.status&&Date.now()-x.ts<864e5);
+  if(!p.length){if(old)old.remove();return;}
+  const x=p[0];if(!beeped[x.id]){beeped[x.id]=1;beep();}
+  const html=`<div class="flex items-start gap-2"><span class="text-xl leading-none">🚨</span><div class="min-w-0 flex-1"><p class="text-xs font-black">Tahadhari ya usalama${p.length>1?' ('+p.length+' zinasubiri)':''}</p><p class="text-[11px] break-words">${esc(LBL[x.kind]||x.kind)} - ${esc(x.email||'?')} (${esc(String(x.ref||'').slice(0,50))})</p></div></div>
+  <div class="flex gap-2 pt-2"><button onclick="ctmSecAct('${x.id}','freeze')" class="flex-1 bg-white text-red-700 font-black py-2 rounded-lg text-xs">🧊 Zuia sasa</button><button onclick="ctmSecAct('${x.id}','ok')" class="flex-1 bg-red-900 text-white font-bold py-2 rounded-lg text-xs">✅ Ni sawa</button><button onclick="switchTab('security')" class="px-3 bg-red-900 text-white rounded-lg text-xs">Fungua</button></div>`;
+  let b=old;if(!b){b=document.createElement('div');b.id='sec-alert';b.className='fixed top-2 left-2 right-2 max-w-md mx-auto z-[390] bg-red-600 text-white rounded-2xl p-3 shadow-2xl';document.body.appendChild(b);}
+  if(b.dataset.k!==x.id+'|'+p.length){b.dataset.k=x.id+'|'+p.length;b.innerHTML=html;}}
+setInterval(check,3000);
+/* ---- skrini ya akaunti iliyozuiwa (mtumiaji) ---- */
+function frozenGate(){const me=C.me,o=$('frozen-ov');
+  if(me&&me.frozen&&me.role!=='admin'){if(!o){const d=document.createElement('div');d.id='frozen-ov';d.className='fixed inset-0 z-[500] bg-slate-950 flex items-center justify-center p-6 text-center';d.innerHTML='<div class="max-w-sm space-y-3"><p class="text-5xl">🧊</p><p class="text-lg font-black text-red-400">Akaunti imezuiwa kwa muda</p><p class="text-xs text-slate-300">Tumeona shughuli isiyo ya kawaida kwenye akaunti yako, kwa hiyo tumeizuia kwa uchunguzi wa usalama. Pesa zako ziko salama. Wasiliana na CTM ili kuirudisha.</p><button onclick="userSignOut();this.closest(\'#frozen-ov\').remove()" class="w-full bg-slate-800 text-white font-bold py-3 rounded-xl text-xs">Toka</button></div>';document.body.appendChild(d);}}
+  else if(o)o.remove();}
+setInterval(frozenGate,2000);
+const _rc=window.renderCurrentTab;window.renderCurrentTab=function(){const r=_rc.apply(this,arguments);frozenGate();check();return r;};
 })();
 </script>
 </body>
