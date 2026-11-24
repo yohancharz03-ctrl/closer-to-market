@@ -68,6 +68,8 @@ const note=(t,a,title,details,cat)=>{const id=rid();t.set(db.doc('notifs/'+id),{
 const SHOP_FEE=10000,DAY=864e5,FEE_DAYS=90;
 async function notifyAdmins(title,details,cat){const q=await db.collection('accounts').where('role','==','admin').get(),b=db.batch();
   q.forEach(d=>{const a=d.data(),id=rid();b.set(db.doc('notifs/'+id),{id,toId:a.id,toUid:a.uid,title,category:cat||'Usajili',details,read:false,ts:Date.now()});});await b.commit();}
+const MODE_LBL={deposit:'Kuweka Pesa (Wallet)',order:'Malipo ya Oda',fee:'Ada ya Duka'};
+const claimNotify=async(uid,mode,id,am,why)=>{try{await notifyAdmins('💰 Dai la '+(MODE_LBL[mode]||'Malipo')+' linasubiri',`${await feeLabel(uid)} anadai amelipa TZS ${am.toLocaleString()} (Muamala ${id}). ${why} Fungua Akaunti > 💰 Maombi ya Fedha > Thibitisha.`,'Malipo');}catch(e){console.warn('claimNotify',e);}};
 const feeLabel=async uid=>{const a=(await db.doc('accounts/'+uid).get()).data()||{};return (a.shopName||a.name||'Duka')+' ('+(a.name||'')+')';};
 const led=(t,kind,amount,ref,n)=>{const id=rid();t.set(db.doc('ledger/'+id),{id,kind,amount,ref:String(ref||''),note:n||'',ts:Date.now()});};
 
@@ -172,16 +174,16 @@ const handler0=async ev=>{
     if(id.length<6||am<1)return R(400,{error:'Weka ID ya muamala na kiasi sahihi.'});const ref=db.doc('claims/'+id),ex=await ref.get();
     if(ex.exists&&(ex.data().uid!==u.uid||ex.data().status==='done'))return R(409,{error:'ID hii tayari imetumika.',status:'duplicate'});
     await ref.set({uid:u.uid,mode,orderIds:mode==='order'?(body.orderIds||[]).map(String).slice(0,20):[],claimedAmount:am,claimedName:'',fee:0,manual:true,status:'review',ts:Date.now()},{merge:true});
-    if(mode==='fee')await notifyAdmins('Dai la Malipo ya Ada ya Duka',`${await feeLabel(u.uid)} anadai amelipa TZS ${am.toLocaleString()} (Muamala ${id}). Fungua Akaunti > SMS & Madai ya Malipo > Idhinisha.`);
+    if(!ex.exists)await claimNotify(u.uid,mode,id,am,'Ameandika ID kwa mkono.');
     return R(200,{status:'review'});}
   if(route==='claim'){
     const p=parse(body.text);if(!p.txId||!p.amount)return R(400,{error:'Sijaelewa SMS. Bandika ujumbe mzima wa muamala.'});
     const mode=['order','fee'].includes(body.mode)?body.mode:'deposit',ref=db.doc('claims/'+p.txId);
-    try{await ref.create({uid:u.uid,mode,orderIds:mode==='order'?(body.orderIds||[]).map(String).slice(0,20):[],claimedAmount:p.amount,claimedName:p.name,fee:p.fee||0,status:'pending',ts:Date.now()});}
+    let created=false;try{await ref.create({uid:u.uid,mode,orderIds:mode==='order'?(body.orderIds||[]).map(String).slice(0,20):[],claimedAmount:p.amount,claimedName:p.name,fee:p.fee||0,status:'pending',ts:Date.now()});created=true;}
     catch(e){const ex=(await ref.get()).data();if(!ex||ex.uid!==u.uid||ex.status==='done')return R(409,{error:'ID hii tayari imetumika.',status:'duplicate'});
       if(['pending','short'].includes(ex.status))await ref.update({orderIds:mode==='order'?(body.orderIds||[]).map(String).slice(0,20):[],mode});}
     const r=await settle(p.txId,null);
-    if(mode==='fee'&&r&&r.status!=='done')await notifyAdmins('Dai la Malipo ya Ada ya Duka',`${await feeLabel(u.uid)} ametuma SMS ya muamala ${p.txId} (TZS ${p.amount.toLocaleString()}). Hali: ${r.status}. Hakiki kwenye SMS & Madai ya Malipo.`);
+    if(created&&!(r&&r.status==='done'))await claimNotify(u.uid,mode,p.txId,p.amount,r&&r.status==='waiting'?'SMS ya CTM HAIJAONEKANA kwenye mfumo (bado haijafika).':'Hali: '+(r&&r.status||'?')+'.');
     return R(200,r);}
   if(route==='admin'){
     if(me.role!=='admin')return R(403,{error:'Admin tu'});const id=String(body.txId||'').toUpperCase();

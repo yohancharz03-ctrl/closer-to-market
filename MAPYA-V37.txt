@@ -77,3 +77,10 @@ V48 - REELS ZA WOTE + STORY
 V49 - REELS ZA WOTE HAZIONEKANI (rekebisho)
  - Chanzo: orodha ya reels ilipangwa kwa uga "ts"; reels zisizo na uga huo hazikupakuliwa (ndiyo maana zilionekana kwa mwenye duka tu kupitia "Reels Zangu").
  - Sasa orodha inapangwa kwa "id" (kila reel ina) na kurasa za 12 zinafuata kwa "id". Pia kuna njia ya dharura: kama baada ya sekunde 3.5 orodha ni tupu, inapakuliwa reels 24 kwa njia rahisi.
+
+V50 - BIDHAA ZA DUKA, ICON YA VIDEO, MAOMBI YA FEDHA
+ - Scroll kwenye bidhaa za duka (simu) haipelekwi tena reels: chanzo ni swipe ya zamani (ontouchend) iliyovunjika nilipobadilisha swipe ya Soko (touchStartX haikusasishwa). Imeondolewa kwenye ukurasa wa bidhaa; kurasa nyingine zenye swipe zinatumia sasa kipimo sahihi (mlalo wazi >=90px tu).
+ - Icon ya video kwenye kadi ya bidhaa: inafungua reel ya bidhaa hiyo moja kwa moja (inaitafuta Firestore kama haijapakuliwa).
+ - Admin: Akaunti > "💰 Maombi ya Fedha (Thibitisha)": maombi ya kutoa pesa, madai ya kuweka pesa / kulipia oda / ada, kila moja na kitufe cha ✅ Thibitisha (na Kataa), pamoja na hali "SMS ya CTM imefika / haijaonekana".
+ - Mteja akibandika SMS/ID ambayo bado haijaonekana: dai linahifadhiwa, admin anapata arifa ya push papo hapo ("SMS HAIJAONEKANA"), mteja anaambiwa admin ameshaarifiwa. SMS Forwarder haujaguswa; SMS ikifika baadaye inathibitisha yenyewe.
+ - Push za Malipo/Usalama zinakaa kwenye simu hadi zibonyezwe (requireInteraction) na mtetemo mrefu.
