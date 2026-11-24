@@ -1913,6 +1913,7 @@ if (window.CTM_FIREBASE_CONFIG) {
                                     <span class="text-[10px] text-slate-400">${n.time} <button onclick="ctmDelNotif(${n.id})" class="text-red-400 ml-1">🗑</button></span>
                                 </div>
                                 <p class="text-xs text-slate-300">${ctmSafe(n.details)}</p>
+                                ${n.act&&currentUser&&currentUser.role==='admin'?`<div class="flex gap-2 pt-2"><button onclick="ctmNotifAct('${String(n.id).replace(/[^\w-]/g,'')}','ok')" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold py-2 rounded-lg text-xs">✅ Thibitisha</button><button onclick="ctmNotifAct('${String(n.id).replace(/[^\w-]/g,'')}','no')" class="flex-1 bg-red-700 text-white font-bold py-2 rounded-lg text-xs">Kataa</button></div>`:''}
                             </div>
                         `).join('')}
                     </div>
@@ -3963,7 +3964,7 @@ window.ctmPay=(mode,orderIds,done,amount,pay)=>{
   const s3=()=>{box.innerHTML=`<p style="font-weight:800;font-size:15px;margin-bottom:6px">🧾 Uhakiki wa mkono</p><p style="color:#94a3b8;font-size:11px">Weka Transaction ID ya muamala wako (mfano DK76G3FDV2) na kiasi ulichotuma. Admin atahakiki.</p><input id="p-i" style="${IN}" placeholder="Transaction ID"><input id="p-a" type="number" inputmode="numeric" value="${amount||''}" style="${IN}" placeholder="Kiasi (TZS)"><div style="display:flex;gap:8px;margin-top:8px"><button id="p-b" style="${B}flex:1;background:#334155;color:#fff">← Rudi</button><button id="p-y" style="${B}flex:2;background:#10b981;color:#020617">Tuma kwa Admin</button></div>`;
     q$(o,'#p-b').onclick=s2;q$(o,'#p-y').onclick=async()=>{msg(o,'Inatuma...');try{fin(await API('claim',{manual:true,txId:val(o,'#p-i'),amount:val(o,'#p-a'),mode,orderIds:await getIds()}));}catch(e){msg(o,e.message);}};};
   s1();cfgGet().then(c=>{window.__payInfo=c;if(c.pay){payTxt=c.pay;upd();}});
-  idsP.then(async r=>{ids=r;if(mode==='order'&&!r.length){o.remove();return;}if(mode==='order'){try{const pi=await API('pay-info',{orderIds:r});if(!amount)amount=pi.total||0;if(!payTxt&&pi.pay)payTxt=pi.pay;upd();}catch(e){}}}).catch(()=>o.remove());};
+  idsP.then(async r=>{ids=r;if(mode==='order'&&!r.length){o.remove();return;}if(mode==='order'){try{const pi=await API('pay-info',{orderIds:r});if(!amount)amount=(pi.toPay!=null?pi.toPay:pi.total)||0;if(!payTxt&&pi.pay)payTxt=pi.pay;upd();if(pi.wallet>0&&pi.toPay>0)msg(o,'Salio la Wallet yako (TZS '+pi.wallet.toLocaleString()+') litatumika pamoja na malipo haya.');if(pi.total>0&&pi.toPay===0&&confirm('Wallet yako (TZS '+pi.wallet.toLocaleString()+') inatosha kulipia oda hii (TZS '+pi.total.toLocaleString()+'). Lipa kwa Wallet sasa?')){msg(o,'Inalipa...');try{fin(await API('pay-wallet',{orderIds:r}));}catch(e){msg(o,e.message);}}}catch(e){}}}).catch(()=>o.remove());};
 window.ctmPasteSms=(mode,orderIds,done,info)=>{const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#000c;display:flex;align-items:center;justify-content:center;padding:16px';
   o.innerHTML='<div style="background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:16px;max-width:420px;width:100%;color:#fff;font-size:13px"><p style="font-weight:800;margin-bottom:8px">Bandika SMS ya muamala (M-Pesa)</p><textarea id="ps-t" rows="5" style="width:100%;background:#020617;color:#fff;border:1px solid #334155;border-radius:10px;padding:8px" placeholder="Bandika ujumbe mzima hapa"></textarea><p id="ps-m" style="margin:8px 0;color:#fbbf24"></p><div style="display:flex;gap:8px"><button id="ps-x" style="flex:1;padding:10px;border-radius:10px;background:#334155;color:#fff">Funga</button><button id="ps-y" style="flex:1;padding:10px;border-radius:10px;background:#10b981;color:#020617;font-weight:800">Thibitisha</button></div></div>';
   document.body.appendChild(o);o.querySelector('#ps-x').onclick=()=>o.remove();
@@ -4700,6 +4701,18 @@ const note=m=>{let t=document.getElementById('rp-toast');if(!t){t=document.creat
 window.openReelForProduct=async function(pid){pid=+pid;let r=C.S.reels.find(x=>x.productId===pid);
   if(!r&&window.__reelByProduct){note('Inatafuta reel...');try{r=await window.__reelByProduct(pid);}catch(e){console.warn('reelByProduct',e);}}
   if(r&&window.ctmOpenReel&&ctmOpenReel(r.id))return;note('Reel ya bidhaa hii haipatikani kwa sasa.');};
+})();
+</script>
+<script>
+/* V51: vitufe vya Thibitisha / Kataa ndani ya arifa ya admin (dai la malipo na ombi la kutoa pesa) */
+(function(){const C=window.__ctm;
+const note=m=>{let t=document.getElementById('na-toast');if(!t){t=document.createElement('div');t.id='na-toast';t.className='fixed top-16 left-1/2 -translate-x-1/2 z-[400] bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg max-w-[90%] text-center';document.body.appendChild(t);}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',3000);};
+window.ctmNotifAct=async(nid,op)=>{const n=C.S.notifs.find(x=>String(x.id)===String(nid));if(!n||!n.act||!window.__api)return;
+  const ok=op==='ok';let body,route;
+  if(n.act.k==='wd'){route='wd';let ref='',reason='';if(ok){const r=prompt('Kumbukumbu ya muamala uliotuma (hiari):','');if(r===null)return;ref=r;}else{const r=prompt('Sababu ya kukataa (mtumiaji ataona):','');if(r===null)return;reason=r;}body={op:ok?'paid':'reject',id:n.act.id,ref,reason};}
+  else{route='admin';if(ok&&!confirm('Thibitisha malipo haya? Pesa itawekwa kwenye akaunti/oda husika.'))return;body={action:ok?'approve':'reject',txId:n.act.id};}
+  try{const r=await window.__api(route,body);note(ok?(r.status==='done'||r.status==='paid'?'✅ Imethibitishwa, pesa imewekwa':'Matokeo: '+(r.status||'sawa')):'Imekataliwa');if(window.ctmDelNotif)ctmDelNotif(n.id);}
+  catch(e){note(e.message||'Imeshindwa');if(/shashughulikiwa|tayari/i.test(e.message||'')&&window.ctmDelNotif)ctmDelNotif(n.id);}};
 })();
 </script>
 </body>

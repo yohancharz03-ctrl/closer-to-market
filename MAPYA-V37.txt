@@ -84,3 +84,13 @@ V50 - BIDHAA ZA DUKA, ICON YA VIDEO, MAOMBI YA FEDHA
  - Admin: Akaunti > "💰 Maombi ya Fedha (Thibitisha)": maombi ya kutoa pesa, madai ya kuweka pesa / kulipia oda / ada, kila moja na kitufe cha ✅ Thibitisha (na Kataa), pamoja na hali "SMS ya CTM imefika / haijaonekana".
  - Mteja akibandika SMS/ID ambayo bado haijaonekana: dai linahifadhiwa, admin anapata arifa ya push papo hapo ("SMS HAIJAONEKANA"), mteja anaambiwa admin ameshaarifiwa. SMS Forwarder haujaguswa; SMS ikifika baadaye inathibitisha yenyewe.
  - Push za Malipo/Usalama zinakaa kwenye simu hadi zibonyezwe (requireInteraction) na mtetemo mrefu.
+
+V51 - VITUFE KWENYE ARIFA YA ADMIN + MALIPO PUNGUFU
+ - Arifa ya admin ya "Dai la ... linasubiri" na "Ombi la Kutoa Pesa" sasa ina vitufe ✅ Thibitisha / Kataa ndani ya kadi ya arifa yenyewe (Akaunti > Arifa). Notifs zina uga act:{k:'claim'|'wd', id}.
+ - Malipo pungufu ya oda: admin akithibitisha dai lililopungua (status short), kiasi kilicholipwa kinawekwa kwenye Wallet ya mteja (si kukwama), mteja anaarifiwa kuongeza tofauti. Malipo ya ziada (zaidi ya oda/ada) yanakwenda Wallet kama kawaida.
+
+V52 - MALIPO PUNGUFU YA ODA YAKAMILISHWE KWA WALLET
+ - Malipo ya oda yakipungua: dai linasubiri admin (kitufe Thibitisha). Admin akithibitisha, kiasi kinawekwa Wallet ya mteja na oda inabaki PENDING.
+ - Mteja akilipa tena (SMS/ID mpya) kiasi kilichosalia, mfumo unatumia salio la Wallet + malipo mapya kukamilisha oda (oda inakuwa imelipwa, mwenye duka anaarifiwa). Kwenye skrini ya kulipa, kiasi cha kulipa kinapunguzwa kwa salio la Wallet (pay-info: wallet, toPay).
+ - Wallet ikitosha yote: skrini inauliza "Lipa kwa Wallet" (route /api/pay-wallet).
+ - Imejaribiwa kwa simulation ya settle(): 30,000 kati ya 50,000 -> admin -> wallet 30,000 -> ongeza 20,000 -> oda imelipwa, wallet 0; ziada inaenda wallet.

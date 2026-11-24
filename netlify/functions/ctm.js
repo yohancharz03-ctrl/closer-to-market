@@ -66,10 +66,10 @@ async function smsIn(ev,trusted){
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z ]/g,'').split(' ').filter(x=>x.length>2);
 const note=(t,a,title,details,cat)=>{const id=rid();t.set(db.doc('notifs/'+id),{id,toId:a.id,toUid:a.uid,title,category:cat||'Oda & Malipo',details,read:false,ts:Date.now()});};
 const SHOP_FEE=10000,DAY=864e5,FEE_DAYS=90;
-async function notifyAdmins(title,details,cat){const q=await db.collection('accounts').where('role','==','admin').get(),b=db.batch();
-  q.forEach(d=>{const a=d.data(),id=rid();b.set(db.doc('notifs/'+id),{id,toId:a.id,toUid:a.uid,title,category:cat||'Usajili',details,read:false,ts:Date.now()});});await b.commit();}
+async function notifyAdmins(title,details,cat,act){const q=await db.collection('accounts').where('role','==','admin').get(),b=db.batch();
+  q.forEach(d=>{const a=d.data(),id=rid();b.set(db.doc('notifs/'+id),Object.assign({id,toId:a.id,toUid:a.uid,title,category:cat||'Usajili',details,read:false,ts:Date.now()},act?{act}:{}));});await b.commit();}
 const MODE_LBL={deposit:'Kuweka Pesa (Wallet)',order:'Malipo ya Oda',fee:'Ada ya Duka'};
-const claimNotify=async(uid,mode,id,am,why)=>{try{await notifyAdmins('💰 Dai la '+(MODE_LBL[mode]||'Malipo')+' linasubiri',`${await feeLabel(uid)} anadai amelipa TZS ${am.toLocaleString()} (Muamala ${id}). ${why} Fungua Akaunti > 💰 Maombi ya Fedha > Thibitisha.`,'Malipo');}catch(e){console.warn('claimNotify',e);}};
+const claimNotify=async(uid,mode,id,am,why)=>{try{await notifyAdmins('💰 Dai la '+(MODE_LBL[mode]||'Malipo')+' linasubiri',`${await feeLabel(uid)} anadai amelipa TZS ${am.toLocaleString()} (Muamala ${id}). ${why} Bonyeza Thibitisha au Kataa hapa chini.`,'Malipo',{k:'claim',id});}catch(e){console.warn('claimNotify',e);}};
 const feeLabel=async uid=>{const a=(await db.doc('accounts/'+uid).get()).data()||{};return (a.shopName||a.name||'Duka')+' ('+(a.name||'')+')';};
 const led=(t,kind,amount,ref,n)=>{const id=rid();t.set(db.doc('ledger/'+id),{id,kind,amount,ref:String(ref||''),note:n||'',ts:Date.now()});};
 
@@ -89,10 +89,13 @@ async function settle(txId,claim,force){
       const list=os.filter(s=>s.exists&&s.data().customerUid===cl.uid&&s.data().payStatus==='PENDING');
       const need=list.reduce((s,x)=>s+x.data().total,0);
       if(!list.length)return{status:'no_order'};
-      if(amt<need){t.set(cref,Object.assign({},cl,{status:'short',amount:amt,need}));return{status:'short',need,amount:amt};} // inabaki PENDING
-      list.forEach(s=>{const o=s.data();t.update(s.ref,{payStatus:'HELD_IN_ESCROW',status:'Inaandaliwa',stage:2,escrow:o.total,txId,paidAt:Date.now()});
+      /* Salio la Wallet (mf. kutoka malipo pungufu ya awali) linatumika pamoja na malipo mapya kukamilisha oda */
+      const ws=await t.get(P(cl.uid)),wal=Math.max(0,(ws.exists&&ws.data().walletBalance)||0),useW=amt<need&&wal>=need-amt?need-amt:0;
+      if(amt+useW<need&&!force){t.set(cref,Object.assign({},cl,{status:'short',amount:amt,need}));return{status:'short',need,amount:amt};} // inabaki PENDING hadi admin athibitishe
+      if(amt+useW<need){ex=amt;held.short=true;note(t,{id:acc.id,uid:cl.uid},'Malipo Pungufu - Yamewekwa Wallet',`Ulilipa TZS ${amt.toLocaleString()} kati ya TZS ${need.toLocaleString()} za oda. Kiasi hicho kimewekwa kwenye Wallet yako. Lipia oda tena kwa kiasi kilichosalia (TZS ${(need-amt).toLocaleString()}): salio la Wallet litatumika pamoja na malipo mapya na oda itakamilika.`,'Malipo');}
+      else{if(useW>0)t.set(P(cl.uid),{walletBalance:inc(-useW),tx:union({t:'Malipo ya oda (kutoka Wallet)',a:-useW,n:txId,ts:Date.now()})},{merge:true});list.forEach(s=>{const o=s.data();t.update(s.ref,{payStatus:'HELD_IN_ESCROW',status:'Inaandaliwa',stage:2,escrow:o.total,txId,paidAt:Date.now()});
         note(t,{id:o.vendorId,uid:o.vendorUid},'Oda Imelipiwa Kikamilifu',`Oda ${o.id} imelipiwa na kuhakikiwa na Ledger. Tafadhali anza kuandaa mzigo!`);held.push(o.id);});
-      ex=amt-need;led(t,'escrow_in',need,txId,'Escrow '+held.join(','));
+      ex=amt+useW-need;led(t,'escrow_in',need,txId,'Escrow '+held.join(','));}
     }
     if(cl.mode==='fee'){ // ADA YA DUKA: kwanza deni la mkopo (kama lipo), kisha ada ya miezi 3 (TZS 10,000 kila kipindi)
       const ads=await t.get(db.collection('accounts').where('role','==','admin')),debt=Math.max(0,acc.registrationDebt||0),aref=db.doc('accounts/'+cl.uid);
@@ -106,7 +109,7 @@ async function settle(txId,claim,force){
       note(t,{id:acc.id,uid:cl.uid},'Malipo ya Ada Yamekubaliwa ✅',msgV.trim(),'Usajili');
       ads.forEach(d=>note(t,d.data(),'Malipo ya Ada ya Duka Yamekubaliwa',`${acc.shopName||acc.name} amelipa TZS ${use.toLocaleString()} (Muamala ${txId}).${pd?' Deni la mkopo limesalia TZS '+left.toLocaleString()+'.':''}${per?' Muda umeongezwa siku '+FEE_DAYS*per+'.':''}`,'Usajili'));
       held.fee=use;}
-    if(ex>0){t.set(P(cl.uid),{walletBalance:inc(ex),tx:union({t:cl.mode==='order'?'Ziada ya oda':cl.mode==='fee'?'Ziada ya ada':'Deposit',a:ex,n:txId,ts:Date.now()})},{merge:true});led(t,'wallet_in',ex,txId,'Wallet '+cl.uid);}
+    if(ex>0){t.set(P(cl.uid),{walletBalance:inc(ex),tx:union({t:cl.mode==='order'?(held.short?'Malipo pungufu ya oda':'Ziada ya oda'):cl.mode==='fee'?'Ziada ya ada':'Deposit',a:ex,n:txId,ts:Date.now()})},{merge:true});led(t,'wallet_in',ex,txId,'Wallet '+cl.uid);}
     manualNew?t.set(bref,Object.assign({},bt,{txId,manual:true,ts:Date.now(),usedBy:cl.uid,usedAt:Date.now()})):t.update(bref,{usedBy:cl.uid,usedAt:Date.now()});t.set(cref,Object.assign({},cl,{status:'done',amount:amt,excess:ex}));
     return{status:'done',escrow:cl.mode==='order'?amt-ex:0,fee:held.fee||0,wallet:ex};});}
 
@@ -169,7 +172,12 @@ const handler0=async ev=>{
   if(route==='broker'){try{return R(200,await require('../lib/loan').inviteBroker(db,admin,u.uid,body));}catch(e){return R(e.status||500,{error:e.message});}}
   if(route==='pay-info'){let total=0;const ids=(body.orderIds||[]).map(String).slice(0,20);
     for(const id of ids){const o=(await db.doc('orders/'+id).get()).data();if(o&&o.customerUid===u.uid&&o.payStatus==='PENDING')total+=o.total;}
-    const cfg=(await db.doc('config/app').get()).data()||{};return R(200,{total,pay:cfg.pay||process.env.CTM_PAY||'',help:cfg.help||process.env.CTM_HELP||''});}
+    const cfg=(await db.doc('config/app').get()).data()||{},ws=(await db.doc('private/'+u.uid).get()).data()||{},wallet=Math.max(0,ws.walletBalance||0);return R(200,{total,wallet,toPay:Math.max(0,total-wallet),pay:cfg.pay||process.env.CTM_PAY||'',help:cfg.help||process.env.CTM_HELP||''});}
+  if(route==='pay-wallet'){ // lipia oda kwa salio la Wallet pekee
+    const ids=(body.orderIds||[]).map(String).slice(0,20);let total=0;for(const id of ids){const o=(await db.doc('orders/'+id).get()).data();if(o&&o.customerUid===u.uid&&o.payStatus==='PENDING')total+=o.total;}
+    const ws=(await db.doc('private/'+u.uid).get()).data()||{};if(!total)return R(400,{error:'Hakuna oda ya kulipia.'});if((ws.walletBalance||0)<total)return R(400,{error:'Salio la Wallet halitoshi (TZS '+(ws.walletBalance||0).toLocaleString()+' kati ya '+total.toLocaleString()+').'});
+    const cid='W'+Date.now()+Math.floor(Math.random()*1e4);await db.doc('claims/'+cid).set({uid:u.uid,mode:'order',orderIds:ids,claimedAmount:0,claimedName:'',fee:0,manual:true,wallet:true,status:'pending',ts:Date.now()});
+    return R(200,await settle(cid,null,true));}
   if(route==='claim'&&body.manual){const id=String(body.txId||'').toUpperCase().replace(/[^A-Z0-9.]/g,''),am=Math.round(+body.amount||0),mode=['order','fee'].includes(body.mode)?body.mode:'deposit';
     if(id.length<6||am<1)return R(400,{error:'Weka ID ya muamala na kiasi sahihi.'});const ref=db.doc('claims/'+id),ex=await ref.get();
     if(ex.exists&&(ex.data().uid!==u.uid||ex.data().status==='done'))return R(409,{error:'ID hii tayari imetumika.',status:'duplicate'});

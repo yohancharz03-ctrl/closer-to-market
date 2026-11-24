@@ -16,7 +16,7 @@ const deliveryFor=(boss,f,d,loc,goods)=>{
 const err=(c,m)=>new HttpsError(c,m),uidOf=r=>{if(!r.auth)throw err('unauthenticated','Ingia kwanza');const em=String(r.auth.token.email||'').toLowerCase();if(process.env.REQUIRE_VERIFIED_EMAIL!=='false'&&!r.auth.token.email_verified&&em!=='ctm2026@gmail.com')throw err('failed-precondition','Thibitisha email yako kwanza.');return r.auth.uid;};
 const rid=()=>Date.now()*1000+Math.floor(Math.random()*1000),P=uid=>db.doc('private/'+uid),mk=()=>new Date().toISOString().slice(0,7);
 const byId=(t,id)=>t.get(db.collection('accounts').where('id','==',+id).limit(1)).then(q=>{if(q.empty)throw err('not-found','Akaunti haipo');return q.docs[0];});
-const note=(t,a,title,details,cat)=>{const id=rid();t.set(db.doc('notifs/'+id),{id,toId:a.id,toUid:a.uid,title,category:cat||'Oda & Malipo',details,read:false,ts:Date.now()});};
+const note=(t,a,title,details,cat,x)=>{const id=rid();t.set(db.doc('notifs/'+id),Object.assign({id,toId:a.id,toUid:a.uid,title,category:cat||'Oda & Malipo',details,read:false,ts:Date.now()},x||{}));};
 const led=(t,kind,amount,ref,n)=>{const id=rid();t.set(db.doc('ledger/'+id),{id,kind,amount,ref:String(ref||''),note:n||'',ts:Date.now()});};
 const tx=(n,a)=>({t:n,a,n,ts:Date.now()});
 const me=async(t,uid)=>{const s=await t.get(db.doc('accounts/'+uid));if(!s.exists)throw err('not-found','Akaunti haipo');return s;};
@@ -104,7 +104,7 @@ exports.withdraw=onCall(async req=>{const uid=uidOf(req),a=Math.floor(+req.data.
     const id=rid();
     t.set(P(uid),{walletBalance:inc(-a),tx:union(tx('Withdraw',-a))},{merge:true});
     t.set(db.doc('withdrawals/'+id),{id,uid,accountId:m.id,role:m.role,name:m.name,shopName:m.shopName||'',phone:m.phone,amount:a,fee,payout:{network:w.payout.network,number:w.payout.number,name:w.payout.name},status:'pending',ts:Date.now()});
-    ad.forEach(x=>note(t,x.data(),'Ombi la Kutoa Pesa',`${m.shopName||m.name} (${m.name}) anaomba TZS ${a.toLocaleString()} atumiwe ${w.payout.network} ${w.payout.number} (${w.payout.name}). Fungua Akaunti > Maombi ya Kutoa Pesa.`,'Malipo'));
+    ad.forEach(x=>note(t,x.data(),'Ombi la Kutoa Pesa',`${m.shopName||m.name} (${m.name}) anaomba TZS ${a.toLocaleString()} atumiwe ${w.payout.network} ${w.payout.number} (${w.payout.name}). Bonyeza Thibitisha (baada ya kutuma pesa) au Kataa hapa chini.`,'Malipo',{act:{k:'wd',id}}));
     note(t,m,'Ombi la Kutoa Pesa Limepokelewa',`TZS ${a.toLocaleString()} itatumwa ${w.payout.network} ${w.payout.number}. Utapata taarifa ikitumwa.`,'Malipo');
     return {ok:true,fee};});});
 
