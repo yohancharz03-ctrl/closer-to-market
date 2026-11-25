@@ -1,0 +1,108 @@
+V37 - MABADILIKO
+1) LIVE: WebRTC imerekebishwa (signaling kupitia Firestore 'liveSig'). LiveKit haijaondolewa:
+   ukiweka LIVEKIT_URL/KEY/SECRET inatumika kwanza; isipopatikana, WebRTC inachukua nafasi yenyewe.
+   Kubadili: window.CTM_LIVE_ENGINE = 'auto' | 'livekit' | 'webrtc'. WebRTC ni bora hadi watazamaji ~8-10; zaidi ya hapo tumia LiveKit.
+   Kiungo cha live (?live=ID) sasa kinafanya kazi.
+2) VIUNGO: ?shop= ?product= ?reel= ?offer= ?live=. Kwenye chat, story, reel na live chat kiungo kinaonekana kama kitufe
+   (🏪 Duka: ..., 🛍 Bidhaa, 🎬 Reel...) na kikibonyezwa kinafungua sehemu husika.
+   Share (🔗) kwenye duka, bidhaa, reel, live: tuma kwa mtu, weka Status, WhatsApp, nakili; reel pia "video yenyewe".
+3) QR YA DUKA: sasa ina kiungo ?shop=ID - ukiscan inafungua bidhaa za duka. Soko lina kitufe "Scan QR ya Duka".
+4) NAULI: inahesabiwa kwa umbali (public/fare.js + functions/fare.js - lazima ziwe nakala sawa).
+   Piki piki / Gari / Basi (basi inaonyesha stendi inapotua). Seva ndiyo inayotoza (placeOrder).
+   Muuzaji: Akaunti > Nauli (bei zake), na Oda > ✏️ Badilisha nauli (kabla mteja hajalipa) -> jumla inabadilika (function setDeliveryFee).
+   Mteja anaweza kuchagua "kujadili nauli kabla ya kulipa"; analipa baadaye kutoka Oda Zangu.
+   Makato ya CTM 5% sasa yanahesabiwa kwenye bei ya bidhaa tu (si nauli).
+DEPLOY: pakia folda nzima; functions (netlify/functions/fn.js inatumia functions/index.js) zitachukua fare.js.
+
+V38 (nyongeza)
+- Ujumbe wa "Preview: Firebase is not configured": unaonekana kwa sababu tovuti haipati mipangilio ya Firebase.
+  Suluhisho (chagua moja): (a) Netlify > Site settings > Environment variables: weka FIREBASE_API_KEY, FIREBASE_AUTH_DOMAIN,
+  FIREBASE_PROJECT_ID, FIREBASE_STORAGE_BUCKET, FIREBASE_MESSAGING_SENDER_ID, FIREBASE_APP_ID, kisha deploy upya (folda NZIMA, si 'public' pekee,
+  la sivyo function ya firebase-config haipo); au (b) jaza public/firebase-config.static.js kwa thamani zako. Ujumbe sasa uko Kiswahili na unafungika (x).
+- Story Views & Likes (Akaunti ya muuzaji): inaonyesha idadi halisi ya watu tofauti walioona, likes na idadi ya story (masaa 24); ukibonyeza unaona kila story na orodha ya watu.
+- Soko: swipe kushoto/kulia sasa ukurasa unafuata kidole (Karibu <-> Mikoani), ukiachia mapema unarudi; kitufe cha Mikoani nacho kinateleza.
+
+V39 (marekebisho mawili)
+- Kitendo chochote kwenye kadi/ukurasa uleule (Follow Duka, kikapu, n.k.) hakirudishi tena ukurasa juu; scroll inabaki pale ulipo (soko, bidhaa za duka, wishlist, oda, kikapu).
+- Kitufe cha "Kikapu" ndani ya Reels sasa kinaweka bidhaa kikapuni bila kupakia upya reels (haikurudi tena kwenye reel ya kwanza); kinaonyesha ujumbe mdogo "Imewekwa kikapuni".
+
+V40: kitufe cha Share cha reel kinafungua moja kwa moja sehemu ya kushiriki ya simu (WhatsApp n.k.); menyu ya ndani ni mbadala kama simu haina.
+
+V41: hitilafu 'esc is not defined' kwenye menyu ya share ya reels imerekebishwa. Service worker (ctm-v41) sasa inapakia .js/.html mpya kwanza na app inajisasisha yenyewe toleo jipya likitoka (simu ilikuwa inatumia nakala ya zamani). Ukiona bado toleo la zamani: funga app kabisa na ufungue tena.
+
+V42 - Soko: kila soko (Karibu / Mikoani) linakumbuka nafasi yake ya scroll. Ukihama kwa swipe au kitufe kisha ukarudi, unarudi ulipoishia (si mwanzo). Ukurasa unaopita wakati wa swipe pia unaanzia nafasi hiyo. Follow hairudishi juu. Inajumuisha marekebisho ya V41 (esc, kapu la simu, SW).
+Kumbuka: funga app kabisa na uifungue tena mara moja ili toleo jipya lipakiwe.
+
+V43 - HESABU (uhasibu): mwenye duka: Akaunti -> kitufe "📒 Hesabu". Admin: Akaunti -> "📒 Hesabu za CTM".
+ - Hukumu ya duka (linakua / linashuka / hasara), grafu ya mapato-gharama-faida (miezi 6, 12 au miaka), jedwali lenye ▲▼%.
+ - Rekodi gharama (stock, pango, usafiri...), bei ya kununua ya kila bidhaa (siri, ndani ya me.books - ni sehemu ya PRIVATE).
+ - Tahadhari: hasara mwezi huu, gharama kubwa, mapato kushuka miezi 2, dalali anayekupa hasara.
+ - Kikokotoo cha asilimia ya dalali + onyo papo hapo kwenye fomu ya kumwalika dalali na kabla ya kuhifadhi.
+ - Admin: faida/hasara ya CTM (makato+ada - Selcom/cashback/gharama zake), GMV, maduka yanayoshuka.
+ - firestore.rules: sehemu ya private/{uid} sasa ni ya mwenyewe na admin tu. Pakia rules mpya (firebase deploy --only firestore:rules).
+
+V44 - KUPUNGUZA USOMAJI WA FIRESTORE (kwa watumiaji wengi, Spark quota ~50,000 usomaji/siku)
+ Imefanyika:
+ - netlify/lib/loan.js: ofa ya mkopo sasa inaendeshwa mara moja kila saa 6 (zamani kila dakika 5) na inasoma maduka yanayokaribia kuisha tu (zamani maduka YOTE).
+ - netlify/lib/push.js: dirisha la sweep 15 -> dakika 5 (soma hati chache kila dakika; kick ya baada ya POST bado inatuma papo hapo).
+ - index.html: reels (60 mpya), offers (60), reviews (300) zinapakuliwa zilizo mpya tu; ujumbe wa live wa saa 6 zilizopita tu (zamani wote).
+   KUMBUKA: hati za zamani zisizo na uga "ts" hazitaonekana tena kwenye reels/offers/reviews.
+ Bado (inahitaji kupimwa/kubuniwa): accounts zote kusomwa na kila mtumiaji (inahitaji kaunta ya followers), likes ndani ya reel (kaunta), wallet ya admin, bidhaa kwa kurasa, CDN ya orodha za umma, kugawa index.html.
+ Kupima: Firebase Console -> Firestore -> Usage (reads/siku) ÷ watumiaji wanaoingia kwa siku.
+
+V45 - USALAMA
+ - firestore.production.rules: (1) arifa (notifs) zinaundwa tu na mtumiaji mwenye akaunti na lazima ziwe na fromUid yake (huzuia kujifanya mtu mwingine); (2) likes: mtu anaongeza/anaondoa like ya kwake tu; (3) akaunti yenye frozen=true haiwezi kuandika chochote (hasAcc()), na mtumiaji hawezi kujiondolea frozen.
+   Pakia: firebase deploy --config firebase.production.json  (au bandika firestore-production-rules.txt kwenye Console -> Rules -> Publish).
+ - Admin: tahadhari ya sauti + bango jekundu tukio jipya la usalama likitokea, lenye vitufe "Zuia sasa" / "Ni sawa" / "Fungua". Ukurasa wa Usalama una vitufe hivyo kwa kila tukio na "Rudisha akaunti".
+ - Seva: /api/sec-act (admin tu): freeze | unfreeze | ok. Freeze inaweka accounts/{uid}.frozen, inafuta tokens, na API zote (ctm.js na fn.js) zinakataa akaunti hiyo (HTTP 423). Mtumiaji anaona skrini ya "Akaunti imezuiwa".
+
+V46 - KUPAKUA KIDOGO-KIDOGO (lazy loading)
+ - Reels: zinapakuliwa 12 za kwanza (live), na kurasa za 12 zinaongezeka mtumiaji akikaribia mwisho wa orodha (ctmMoreReels). Reels/reviews za mwenye duka mwenyewe zinapakuliwa zote (hadi 60/100).
+ - Akaunti: mtumiaji aliyeingia anapakua akaunti za maduka/madalali + yake + za anaochat nao + za wanaohitajika kwenye orodha (followers, walioona story, walio-like). HAPAKUI tena akaunti za wateja wote. Admin anaendelea kuona zote.
+ - Idadi ya followers na views za story zinahesabiwa na Firestore (count query, usomaji 1 kwa kila 1000) badala ya kupakua akaunti zote.
+ - Likes: updateDoc + arrayUnion/arrayRemove (si kuandika hati nzima) - likes za watu wawili wa wakati mmoja hazipotei tena.
+ - Chat: washiriki (members) hawapungui tena partner asipokuwa amepakuliwa.
+ Bado: bidhaa zote bado zinapakuliwa (zinahitaji kurasa kwa duka), likes bado ziko ndani ya hati ya reel (reel yenye likes nyingi sana kwa sekunde moja itahitaji kaunta zilizogawanywa).
+
+V47 - SMS ya malipo bila app ya forwarder
+ - Admin: Akaunti > SMS Forwarder > "🚀 Njia rahisi": bandika SMS ya pesa iliyoingia kwenye simu yako, chagua mtandao, bonyeza "Thibitisha malipo". Seva inaisoma na kuthibitisha dai la mteja papo hapo (njia /api/sms-paste, admin tu, haihitaji SMS_SECRET).
+ - /api/sms-in sasa inakubali pia GET yenye text= (link moja: /api/sms-in?secret=SIRI&from=%from%&text=%text%) kwa app zinazotumia URL pekee.
+ - Admin ana kisanduku cha kutengeneza link hiyo (siri haihifadhiwi).
+
+V48 - REELS ZA WOTE + STORY
+ - Reels: feed inaonyesha reels za maduka YOTE (kurasa za 12), si za mtumiaji tu. Reels za zamani za mwenye duka mwenyewe (zilizopakuliwa kwa usimamizi) hazijazi tena feed.
+ - Mpangilio wa reels hauchanganyiki tena reels mpya zikipakuliwa: mpya zinaongezwa mwishoni, ulipo hapohapo.
+ - Story: zinapakuliwa za masaa 24 yaliyopita tu (zamani zote). Zinaonekana kwa mwenyewe, wanaomfuata, na za admin (kama awali).
+
+V49 - REELS ZA WOTE HAZIONEKANI (rekebisho)
+ - Chanzo: orodha ya reels ilipangwa kwa uga "ts"; reels zisizo na uga huo hazikupakuliwa (ndiyo maana zilionekana kwa mwenye duka tu kupitia "Reels Zangu").
+ - Sasa orodha inapangwa kwa "id" (kila reel ina) na kurasa za 12 zinafuata kwa "id". Pia kuna njia ya dharura: kama baada ya sekunde 3.5 orodha ni tupu, inapakuliwa reels 24 kwa njia rahisi.
+
+V50 - BIDHAA ZA DUKA, ICON YA VIDEO, MAOMBI YA FEDHA
+ - Scroll kwenye bidhaa za duka (simu) haipelekwi tena reels: chanzo ni swipe ya zamani (ontouchend) iliyovunjika nilipobadilisha swipe ya Soko (touchStartX haikusasishwa). Imeondolewa kwenye ukurasa wa bidhaa; kurasa nyingine zenye swipe zinatumia sasa kipimo sahihi (mlalo wazi >=90px tu).
+ - Icon ya video kwenye kadi ya bidhaa: inafungua reel ya bidhaa hiyo moja kwa moja (inaitafuta Firestore kama haijapakuliwa).
+ - Admin: Akaunti > "💰 Maombi ya Fedha (Thibitisha)": maombi ya kutoa pesa, madai ya kuweka pesa / kulipia oda / ada, kila moja na kitufe cha ✅ Thibitisha (na Kataa), pamoja na hali "SMS ya CTM imefika / haijaonekana".
+ - Mteja akibandika SMS/ID ambayo bado haijaonekana: dai linahifadhiwa, admin anapata arifa ya push papo hapo ("SMS HAIJAONEKANA"), mteja anaambiwa admin ameshaarifiwa. SMS Forwarder haujaguswa; SMS ikifika baadaye inathibitisha yenyewe.
+ - Push za Malipo/Usalama zinakaa kwenye simu hadi zibonyezwe (requireInteraction) na mtetemo mrefu.
+
+V51 - VITUFE KWENYE ARIFA YA ADMIN + MALIPO PUNGUFU
+ - Arifa ya admin ya "Dai la ... linasubiri" na "Ombi la Kutoa Pesa" sasa ina vitufe ✅ Thibitisha / Kataa ndani ya kadi ya arifa yenyewe (Akaunti > Arifa). Notifs zina uga act:{k:'claim'|'wd', id}.
+ - Malipo pungufu ya oda: admin akithibitisha dai lililopungua (status short), kiasi kilicholipwa kinawekwa kwenye Wallet ya mteja (si kukwama), mteja anaarifiwa kuongeza tofauti. Malipo ya ziada (zaidi ya oda/ada) yanakwenda Wallet kama kawaida.
+
+V52 - MALIPO PUNGUFU YA ODA YAKAMILISHWE KWA WALLET
+ - Malipo ya oda yakipungua: dai linasubiri admin (kitufe Thibitisha). Admin akithibitisha, kiasi kinawekwa Wallet ya mteja na oda inabaki PENDING.
+ - Mteja akilipa tena (SMS/ID mpya) kiasi kilichosalia, mfumo unatumia salio la Wallet + malipo mapya kukamilisha oda (oda inakuwa imelipwa, mwenye duka anaarifiwa). Kwenye skrini ya kulipa, kiasi cha kulipa kinapunguzwa kwa salio la Wallet (pay-info: wallet, toPay).
+ - Wallet ikitosha yote: skrini inauliza "Lipa kwa Wallet" (route /api/pay-wallet).
+ - Imejaribiwa kwa simulation ya settle(): 30,000 kati ya 50,000 -> admin -> wallet 30,000 -> ongeza 20,000 -> oda imelipwa, wallet 0; ziada inaenda wallet.
+
+V53
+- Dalali: imerekebishwa hitilafu ya "ps not found" wakati wa kujisajili kwa msimbo (kosa la kodi). Sasa: inahakiki mwenye duka, inarudisha akaunti iliyokwama kutokana na jaribio la awali (email tayari ipo), na ujumbe wa makosa ni wazi.
+- CTM Assistance: maarifa yamesasishwa (dalali hatua kwa hatua, Hesabu, malipo ya mkono/SMS, malipo pungufu, usalama, upakiaji, PWA, share n.k.) na kulinganisha maneno kumeboreshwa.
+- Upakiaji: picha zinabanwa (max 1280px, JPEG 72%) kabla ya kupakiwa; video kubwa (>15MB, <=90s) zinabanwa kwa 720p ~1.4Mbps; video zinatolewa kwa Cloudinary q_auto + w_720 (MB chache kwa watazamaji).
+
+V54 (pesa za admin)
+- Ada ya duka na malipo ya mkopo yanayothibitishwa kupitia SMS/Netlify sasa yanaingia kwenye Wallet ya admin (awali yaliingia ledger tu). Makato 5% ya oda na malipo kwa wallet tayari yaliingia.
+- Cashback ya 4% kwa wateja sasa inapunguza Wallet ya admin.
+- Admin kutoa pesa: PIN ya wallet inahitajika, salio linapungua papo hapo, na ombi linarekodiwa kama 'paid' (halitumi arifa kwake mwenyewe).
+- Fedha za CTM: kadi mpya ya "Wallet ya Admin" na kitufe cha kutoa pesa.
+- DEPLOY: functions (firebase deploy --only functions) + Netlify.

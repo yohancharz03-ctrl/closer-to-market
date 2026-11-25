@@ -1,0 +1,13 @@
+/*
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=()
+/index.html
+  Cache-Control: no-cache
+/firebase-messaging-sw.js
+  Cache-Control: no-cache
+/fare.js
+  Cache-Control: no-cache
+/firebase-config.static.js
+  Cache-Control: no-cache
