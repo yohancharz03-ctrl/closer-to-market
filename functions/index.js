@@ -103,7 +103,8 @@ exports.withdraw=onCall(async req=>{const uid=uidOf(req),a=Math.floor(+req.data.
     if(!(a>=1000)||a+fee>(w.walletBalance||0))throw err('failed-precondition','Kiasi si sahihi au salio halitoshi (makato: TZS '+fee+')');
     const id=rid();
     t.set(P(uid),{walletBalance:inc(-a),tx:union(tx('Withdraw',-a))},{merge:true});
-    t.set(db.doc('withdrawals/'+id),{id,uid,accountId:m.id,role:m.role,name:m.name,shopName:m.shopName||'',phone:m.phone,amount:a,fee,payout:{network:w.payout.network,number:w.payout.number,name:w.payout.name},status:'pending',ts:Date.now()});
+    t.set(db.doc('withdrawals/'+id),{id,uid,accountId:m.id,role:m.role,name:m.name,shopName:m.shopName||'',phone:m.phone,amount:a,fee,payout:{network:w.payout.network,number:w.payout.number,name:w.payout.name},status:m.role==='admin'?'paid':'pending',...(m.role==='admin'?{paidAt:Date.now(),paidBy:uid}:{}),ts:Date.now()});
+    if(m.role==='admin')return {ok:true,fee,admin:true};
     ad.forEach(x=>note(t,x.data(),'Ombi la Kutoa Pesa',`${m.shopName||m.name} (${m.name}) anaomba TZS ${a.toLocaleString()} atumiwe ${w.payout.network} ${w.payout.number} (${w.payout.name}). Bonyeza Thibitisha (baada ya kutuma pesa) au Kataa hapa chini.`,'Malipo',{act:{k:'wd',id}}));
     note(t,m,'Ombi la Kutoa Pesa Limepokelewa',`TZS ${a.toLocaleString()} itatumwa ${w.payout.network} ${w.payout.number}. Utapata taarifa ikitumwa.`,'Malipo');
     return {ok:true,fee};});});
@@ -165,7 +166,7 @@ exports.monthlyCashback=onSchedule({schedule:'0 3 1 * *',timeZone:'Africa/Dar_es
   (await db.collection('orders').where('ts','>=',a.getTime()).where('ts','<',b.getTime()).get()).forEach(d=>{const o=d.data();if(o.credited)sums[o.customerUid]=(sums[o.customerUid]||0)+o.total;});
   for(const [uid,tot] of Object.entries(sums)){const amt=Math.round(tot*CASHBACK);if(amt<=0)continue;
     await db.runTransaction(async t=>{const d=db.doc('cashback/'+key+'_'+uid);if((await t.get(d)).exists)return;const s=await t.get(db.doc('accounts/'+uid));if(!s.exists)return;
-      t.set(d,{uid,amt,key});t.set(P(uid),{walletBalance:inc(amt),tx:union(tx('Cashback 4% ya '+key,amt))},{merge:true});led(t,'cashback',-amt,uid,'Cashback 4% ya '+key);note(t,s.data(),'Cashback Yako',`Umerudishiwa TZS ${amt.toLocaleString()} (4% ya manunuzi ya ${key}).`,'Malipo');});}});
+      const adq=await t.get(db.collection('accounts').where('role','==','admin').limit(1));t.set(d,{uid,amt,key});t.set(P(uid),{walletBalance:inc(amt),tx:union(tx('Cashback 4% ya '+key,amt))},{merge:true});if(!adq.empty)t.set(P(adq.docs[0].id),{walletBalance:inc(-amt),tx:union(tx('Cashback kwa mteja',-amt))},{merge:true});led(t,'cashback',-amt,uid,'Cashback 4% ya '+key);note(t,s.data(),'Cashback Yako',`Umerudishiwa TZS ${amt.toLocaleString()} (4% ya manunuzi ya ${key}).`,'Malipo');});}});
 
 exports.pushOnNotif=onDocumentCreated('notifs/{id}',async ev=>{const n=ev.data.data();if(!n.toUid)return;
   const a=(await P(n.toUid).get()).data(),tokens=(a&&a.fcmTokens)||[];if(!tokens.length)return;

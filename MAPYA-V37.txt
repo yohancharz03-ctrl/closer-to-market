@@ -94,3 +94,15 @@ V52 - MALIPO PUNGUFU YA ODA YAKAMILISHWE KWA WALLET
  - Mteja akilipa tena (SMS/ID mpya) kiasi kilichosalia, mfumo unatumia salio la Wallet + malipo mapya kukamilisha oda (oda inakuwa imelipwa, mwenye duka anaarifiwa). Kwenye skrini ya kulipa, kiasi cha kulipa kinapunguzwa kwa salio la Wallet (pay-info: wallet, toPay).
  - Wallet ikitosha yote: skrini inauliza "Lipa kwa Wallet" (route /api/pay-wallet).
  - Imejaribiwa kwa simulation ya settle(): 30,000 kati ya 50,000 -> admin -> wallet 30,000 -> ongeza 20,000 -> oda imelipwa, wallet 0; ziada inaenda wallet.
+
+V53
+- Dalali: imerekebishwa hitilafu ya "ps not found" wakati wa kujisajili kwa msimbo (kosa la kodi). Sasa: inahakiki mwenye duka, inarudisha akaunti iliyokwama kutokana na jaribio la awali (email tayari ipo), na ujumbe wa makosa ni wazi.
+- CTM Assistance: maarifa yamesasishwa (dalali hatua kwa hatua, Hesabu, malipo ya mkono/SMS, malipo pungufu, usalama, upakiaji, PWA, share n.k.) na kulinganisha maneno kumeboreshwa.
+- Upakiaji: picha zinabanwa (max 1280px, JPEG 72%) kabla ya kupakiwa; video kubwa (>15MB, <=90s) zinabanwa kwa 720p ~1.4Mbps; video zinatolewa kwa Cloudinary q_auto + w_720 (MB chache kwa watazamaji).
+
+V54 (pesa za admin)
+- Ada ya duka na malipo ya mkopo yanayothibitishwa kupitia SMS/Netlify sasa yanaingia kwenye Wallet ya admin (awali yaliingia ledger tu). Makato 5% ya oda na malipo kwa wallet tayari yaliingia.
+- Cashback ya 4% kwa wateja sasa inapunguza Wallet ya admin.
+- Admin kutoa pesa: PIN ya wallet inahitajika, salio linapungua papo hapo, na ombi linarekodiwa kama 'paid' (halitumi arifa kwake mwenyewe).
+- Fedha za CTM: kadi mpya ya "Wallet ya Admin" na kitufe cha kutoa pesa.
+- DEPLOY: functions (firebase deploy --only functions) + Netlify.

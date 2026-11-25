@@ -108,6 +108,7 @@ async function settle(txId,claim,force){
       const msgV=(pd?`Malipo ya mkopo TZS ${pd.toLocaleString()} yamekubaliwa. ${left>0?'Deni limesalia TZS '+left.toLocaleString()+'.':'Mkopo wako umekwisha.'} `:'')+(per?`Ada ya duka imekubaliwa: duka lako linaonekana sokoni kwa siku ${FEE_DAYS*per} zaidi.`:'');
       note(t,{id:acc.id,uid:cl.uid},'Malipo ya Ada Yamekubaliwa ✅',msgV.trim(),'Usajili');
       ads.forEach(d=>note(t,d.data(),'Malipo ya Ada ya Duka Yamekubaliwa',`${acc.shopName||acc.name} amelipa TZS ${use.toLocaleString()} (Muamala ${txId}).${pd?' Deni la mkopo limesalia TZS '+left.toLocaleString()+'.':''}${per?' Muda umeongezwa siku '+FEE_DAYS*per+'.':''}`,'Usajili'));
+      if(use>0&&!ads.empty)t.set(P(ads.docs[0].id),{walletBalance:inc(use),tx:union({t:(pd?'Malipo ya mkopo ':'Ada ya duka ')+sn,a:use,n:txId,ts:Date.now()})},{merge:true});
       held.fee=use;}
     if(ex>0){t.set(P(cl.uid),{walletBalance:inc(ex),tx:union({t:cl.mode==='order'?(held.short?'Malipo pungufu ya oda':'Ziada ya oda'):cl.mode==='fee'?'Ziada ya ada':'Deposit',a:ex,n:txId,ts:Date.now()})},{merge:true});led(t,'wallet_in',ex,txId,'Wallet '+cl.uid);}
     manualNew?t.set(bref,Object.assign({},bt,{txId,manual:true,ts:Date.now(),usedBy:cl.uid,usedAt:Date.now()})):t.update(bref,{usedBy:cl.uid,usedAt:Date.now()});t.set(cref,Object.assign({},cl,{status:'done',amount:amt,excess:ex}));
