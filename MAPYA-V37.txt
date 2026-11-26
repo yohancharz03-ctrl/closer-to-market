@@ -109,3 +109,6 @@ V54 (pesa za admin)
 
 V55
 - Navigation ya chini imehamia upande wa kushoto (nyembamba, 58px) na kishale (‹ ›) cha kuficha/kurudisha; hali inakumbukwa. Hakuna mabadiliko mengine.
+
+V56
+- Compression ya picha/video imeondolewa (ilipunguza ubora na kuchelewesha). Upakiaji sasa ni wa asili moja kwa moja kwa Cloudinary; utoaji wa video umerudi kama ulivyokuwa.

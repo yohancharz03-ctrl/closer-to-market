@@ -3450,7 +3450,7 @@ const KB=[
 [['sms','nimelipa','thibitisha malipo','malipo yamekwama','bandika sms','paste','muamala','transaction id','claim','dai'],'Malipo ya mkono: ukilipa nje ya app (M-Pesa/Tigo/Airtel/Halo), bonyeza "Nimelipa" kwenye oda, weka namba ya muamala (Transaction ID) au bandika SMS ya malipo. Mfumo unailinganisha na SMS za malipo; zikilingana oda inalipwa moja kwa moja. Isipopatikana, ombi linaenda kwa admin kuthibitisha kwa mkono (kitufe cha "Thibitisha" kwenye notification yake). Usifanye malipo kabla ya kupata namba sahihi ya malipo ndani ya app.'],
 [['pesa haitoshi','kiasi kidogo','nimelipa kidogo','pungufu','salio la ziada','wallet imeongezeka'],'Ukilipa kiasi kidogo kuliko oda: pesa halali hazipotei, zinaingia kwenye wallet yako na unaambiwa kuongeza kiasi kilichobaki. Ukishakamilisha (kwa kuongeza malipo au kutumia wallet), oda inaonekana imelipwa kwa mwenye duka. Ukilipa zaidi, ziada inabaki kwenye wallet.'],
 [['usalama','umefungwa','frozen','akaunti imefungwa','hack','tapeli','udanganyifu','imezuiwa'],'Usalama: mfumo unafuatilia vitendo vya kutiliwa shaka (malipo bandia, kujaribu kuingilia). Admin akipata tahadhari anaweza kufunga akaunti mara moja. Kama akaunti yako imefungwa, wasiliana na admin kupitia Msaada/Complaints. Usishiriki neno lako la siri na mtu yeyote.'],
-[['upakiaji','pakia','upload','compress','mb','bando','inachelewa','polepole','lag'],'Upakiaji: picha na video za story/reels/bidhaa zinabanwa kiotomatiki kabla ya kupakiwa ili kuokoa MB na kuwa haraka. Video ndefu sana (zaidi ya dakika 1) inaweza kuchukua muda kubanwa - usifunge ukurasa hadi ikamilike. Reels zinapakiwa kidogo kidogo unaposcroll, hivyo app ni nyepesi hata kukiwa na watu wengi.'],
+[['upakiaji','pakia','upload','compress','mb','bando','inachelewa','polepole','lag'],'Upakiaji: picha na video zinapakiwa katika ubora wa asili bila kubanwa. Usifunge ukurasa hadi upakiaji ukamilike (kuna upau wa maendeleo); mtandao imara unafanya iwe haraka. Reels zinapakiwa kidogo kidogo unaposcroll, hivyo app ni nyepesi hata kukiwa na watu wengi.'],
 [['pwa','install','simu','pakua app','home screen','ongeza kwenye skrini','notification ya simu','push'],'Kuweka app kwenye simu: fungua link kwenye Chrome, bonyeza menu (⋮) > "Add to Home screen/Install app". Ruhusu Notifications ili upate taarifa za oda na malipo hata app ikiwa imefungwa. App ikionekana ya zamani, ifunge kabisa na uifungue tena.'],
 [['inapatikana','haikupatikana','hakuna reels','reels tupu','refresh','sasisha'],'Kama kitu hakionekani (mf. reels): hakikisha una mtandao, vuta ukurasa chini kusasisha, au funga app kabisa na uifungue upya ili upate toleo jipya.'],
 [['nauli','delivery','usafirishaji','gharama ya kusafirisha','umbali'],'Gharama ya kusafirisha inategemea umbali kati ya duka na mteja (km) na ada ya msingi ya duka; inaonekana kwenye kikapu kabla ya kuagiza.'],
@@ -3482,7 +3482,7 @@ window.addEventListener('DOMContentLoaded',()=>{const b=document.createElement('
 const C=window.__ctm,$=id=>document.getElementById(id),esc=C.esc;
 const st0=document.createElement('style');st0.textContent='#live-ov .lvbig{position:fixed!important;inset:0!important;width:100%!important;height:100%!important;z-index:1;border-radius:0!important}';document.head.appendChild(st0);
 /* ---------- Reels: video kwa mipaka ya trim, anza upya, scrub ---------- */
-window.ctmVSrc=r=>{const u=r.videoUrl||'',s=+r.trimStart||0,e=+r.trimEnd||0,cl=/res\.cloudinary\.com\/.+\/video\/upload\//.test(u),q='q_auto:eco,w_720,c_limit/';if(e>s&&cl)return `src="${u.replace('/upload/','/upload/so_'+s.toFixed(1)+',eo_'+e.toFixed(1)+','+q)}"`;if(cl&&!/\/upload\/[a-z]{1,3}_/.test(u))return `src="${u.replace('/upload/','/upload/'+q)}" data-s="${s}" data-e="${e||''}"`;return `src="${u}" data-s="${s}" data-e="${e||''}"`;};
+window.ctmVSrc=r=>{const u=r.videoUrl||'',s=+r.trimStart||0,e=+r.trimEnd||0;if(e>s&&/res\.cloudinary\.com\/.+\/video\/upload\//.test(u))return `src="${u.replace('/upload/','/upload/so_'+s.toFixed(1)+',eo_'+e.toFixed(1)+'/')}"`;return `src="${u}" data-s="${s}" data-e="${e||''}"`;};
 window.ctmReelProg=v=>{const s=+v.dataset.s||0,e=+v.dataset.e||v.duration||0;if(e&&v.currentTime>=e){v.currentTime=s;return;}const b=v.nextElementSibling;if(!b)return;const p=Math.max(0,Math.min(100,(v.currentTime-s)/((e-s)||1)*100)),rp=b.querySelector('.rp'),rt=b.querySelector('.rt');if(rp)rp.style.width=p+'%';if(rt)rt.style.left='calc('+p+'% - 7px)';};
 window.ctmVMeta=v=>{v.currentTime=+v.dataset.s||0;};
 window.ctmScrub=(ev,el)=>{const v=el.previousElementSibling;if(!v)return;const s=+v.dataset.s||0,e=+v.dataset.e||v.duration||0,bar=el.firstElementChild,set=x=>{const r=bar.getBoundingClientRect(),f=Math.max(0,Math.min(1,(x-r.left)/r.width));v.currentTime=s+f*(e-s);};set(ev.clientX);el.setPointerCapture(ev.pointerId);el.onpointermove=m=>set(m.clientX);el.onpointerup=()=>{el.onpointermove=null;};};
@@ -3543,29 +3543,7 @@ window.ctmAdminReel=()=>{if(window.__ctm.me&&window.__ctm.me.role==='admin')ctmS
 window.ctmProg=(t,p)=>{let o=document.getElementById('ctm-prog');if(!o){o=document.createElement('div');o.id='ctm-prog';o.style.cssText='position:fixed;inset:0;z-index:99998;background:#020617f2;display:flex;align-items:center;justify-content:center;padding:24px';o.innerHTML='<div style="width:100%;max-width:320px;text-align:center;color:#fff"><div style="font-size:40px">⏳</div><p id="cp-t" style="font-weight:800;margin:8px 0"></p><div style="height:10px;border-radius:99px;background:#1e293b;overflow:hidden"><div id="cp-b" style="height:100%;width:0;background:linear-gradient(90deg,#34d399,#22d3ee);transition:width .3s"></div></div><p id="cp-p" style="color:#94a3b8;font-size:12px;margin-top:8px"></p><p style="color:#64748b;font-size:11px;margin-top:14px">Usifunge ukurasa hadi ikamilike</p></div>';document.body.appendChild(o);}
   document.getElementById('cp-t').textContent=t;if(p!=null){document.getElementById('cp-b').style.width=p+'%';document.getElementById('cp-p').textContent=Math.round(p)+'%';}else{document.getElementById('cp-p').textContent='';}};
 window.ctmProgOff=()=>{const o=document.getElementById('ctm-prog');if(o)o.remove();};
-window.ctmSquash=async(f,prog)=>{try{
-  const t=f.type||'';
-  if(/^image\/(jpeg|png|webp|heic|heif)/.test(t)&&f.size>150000){
-    const url=URL.createObjectURL(f);try{const im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('img'));i.src=url;});
-      const k=Math.min(1,1280/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);
-      const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);
-      const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.72));if(b&&b.size<f.size)return new File([b],(f.name||'img').replace(/\.\w+$/,'')+'.jpg',{type:'image/jpeg'});}finally{URL.revokeObjectURL(url);}
-    return f;}
-  if(t.startsWith('video/')&&f.size>15e6&&window.MediaRecorder&&HTMLVideoElement.prototype.captureStream){
-    const url=URL.createObjectURL(f),v=document.createElement('video');v.src=url;v.playsInline=true;v.preload='auto';v.volume=1;
-    try{await new Promise((r,j)=>{v.onloadedmetadata=r;v.onerror=()=>j(new Error('vid'));});
-      if(!(v.duration>0)||v.duration>90)return f;
-      const mt=['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x));if(!mt)return f;
-      await v.play();const st=v.captureStream(),rec=new MediaRecorder(st,{mimeType:mt,videoBitsPerSecond:1.4e6,audioBitsPerSecond:64000}),ch=[];
-      rec.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);const done=new Promise(r=>rec.onstop=r);
-      v.onended=()=>{try{rec.stop();}catch(e){}};rec.start(1000);
-      const tick=setInterval(()=>{if(prog)prog('Inabana video (kuokoa MB)...',Math.min(95,v.currentTime*100/v.duration));},400);
-      await Promise.race([done,new Promise(r=>setTimeout(r,(v.duration+8)*1000))]);clearInterval(tick);try{rec.stop();}catch(e){}
-      const b=new Blob(ch,{type:mt.split(';')[0]});
-      if(b.size>50000&&b.size<f.size*.8&&Math.abs((v.currentTime||v.duration)-v.duration)<2)return new File([b],'v.'+(mt.includes('mp4')?'mp4':'webm'),{type:b.type});
-    }finally{try{v.pause();}catch(e){}URL.revokeObjectURL(url);}
-  }}catch(e){console.warn('squash',e);}
-  return f;};
+window.ctmSquash=async f=>f; /* V56: hakuna kubana - ubora wa asili */
 window.ctmUpFile=async(f,b)=>{const c=window.CTM_CLOUD_CFG,vid=f.type.startsWith('video/');try{f=await ctmSquash(f,ctmProg);}catch(e){}
   if(window.CTM_CLOUD_MEDIA&&c){try{const lbl='Inapakia '+(vid?'video':'picha')+'...';ctmProg(lbl,0);
     const j=await new Promise((res,rej)=>{const x=new XMLHttpRequest(),fd=new FormData();fd.append('file',f);fd.append('upload_preset',c.preset);x.open('POST','https://api.cloudinary.com/v1_1/'+c.cloud+'/auto/upload');
