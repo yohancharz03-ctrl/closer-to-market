@@ -106,3 +106,6 @@ V54 (pesa za admin)
 - Admin kutoa pesa: PIN ya wallet inahitajika, salio linapungua papo hapo, na ombi linarekodiwa kama 'paid' (halitumi arifa kwake mwenyewe).
 - Fedha za CTM: kadi mpya ya "Wallet ya Admin" na kitufe cha kutoa pesa.
 - DEPLOY: functions (firebase deploy --only functions) + Netlify.
+
+V55
+- Navigation ya chini imehamia upande wa kushoto (nyembamba, 58px) na kishale (‹ ›) cha kuficha/kurudisha; hali inakumbukwa. Hakuna mabadiliko mengine.

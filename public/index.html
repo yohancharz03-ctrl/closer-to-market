@@ -4768,5 +4768,28 @@ window.ctmNotifAct=async(nid,op)=>{const n=C.S.notifs.find(x=>String(x.id)===Str
   catch(e){note(e.message||'Imeshindwa');if(/shashughulikiwa|tayari/i.test(e.message||'')&&window.ctmDelNotif)ctmDelNotif(n.id);}};
 })();
 </script>
+<style id="ctm-sidenav-css">
+body.ctm-side nav.fixed.bottom-0{top:56px!important;bottom:0!important;left:0!important;right:auto!important;width:58px!important;height:auto!important;max-width:58px!important;margin:0!important;padding:6px 0!important;flex-direction:column!important;justify-content:flex-start!important;gap:2px;border-top:0!important;border-right:1px solid #0f172a!important;background:rgba(2,6,23,.94)!important;overflow-y:auto;transition:transform .25s ease;z-index:50}
+body.ctm-side nav.fixed.bottom-0 button{width:100%!important;height:auto!important;padding:9px 0!important;flex:0 0 auto!important}
+body.ctm-side nav.fixed.bottom-0 button span{font-size:9px!important;margin-top:2px!important}
+body.ctm-side main#main-content{margin-bottom:0!important;padding-left:58px;transition:padding .25s ease}
+body.ctm-side #reel-sc{left:58px!important;bottom:0!important}
+body.ctm-side.ctm-nav-off nav.fixed.bottom-0{transform:translateX(-100%)}
+body.ctm-side.ctm-nav-off main#main-content{padding-left:0}
+body.ctm-side.ctm-nav-off #reel-sc{left:0!important}
+#ctm-nav-tog{position:fixed;left:58px;top:50%;z-index:51;width:20px;height:44px;margin-top:-22px;border:0;border-radius:0 12px 12px 0;background:rgba(15,23,42,.92);color:#34d399;font-size:13px;line-height:44px;padding:0;box-shadow:2px 0 8px rgba(0,0,0,.4);transition:left .25s ease;cursor:pointer}
+body.ctm-nav-off #ctm-nav-tog{left:0;opacity:.75}
+</style>
+<script>
+/* V55: navigation upande wa kushoto + kishale cha kuficha/kurudisha */
+(function(){
+var K='ctm_nav_off',b=document.body;
+function g(){try{return localStorage.getItem(K)==='1';}catch(e){return false;}}
+function set(off){b.classList.toggle('ctm-nav-off',off);var t=document.getElementById('ctm-nav-tog');if(t)t.textContent=off?'›':'‹';try{localStorage.setItem(K,off?'1':'0');}catch(e){}}
+b.classList.add('ctm-side');
+var t=document.createElement('button');t.id='ctm-nav-tog';t.setAttribute('aria-label','Ficha/Onyesha menu');t.onclick=function(){set(!b.classList.contains('ctm-nav-off'));};b.appendChild(t);
+set(g());
+})();
+</script>
 </body>
 </html>
