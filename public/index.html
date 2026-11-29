@@ -32,6 +32,8 @@ setTimeout(()=>{if(!window.__cloudReady)show('Firebase haijapakia. Angalia intan
         .live-pulse { animation: pulse-ring 2s infinite; }
         .story-ring { background: linear-gradient(45deg, #0ea5e9, #0284c7, #06b6d4); }
         .story-ring-seen { background: #64748b; }
+        .ctm-livering{background:linear-gradient(45deg,#ef4444,#f97316,#ef4444)!important;border-color:#ef4444!important;animation:ctmLR 1.1s ease-in-out infinite}@keyframes ctmLR{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.75)}50%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}.ctm-livebadge{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#dc2626;color:#fff;font:900 9px/1 system-ui,sans-serif;padding:3px 7px;border-radius:999px;border:2px solid #020617;letter-spacing:.5px;animation:ctmLB 1.1s ease-in-out infinite;white-space:nowrap}@keyframes ctmLB{0%,100%{opacity:1}50%{opacity:.55}}
+        .ctm-ract button{background:none!important;border:0!important;box-shadow:none!important;filter:drop-shadow(0 1px 3px rgba(0,0,0,.85))}.ctm-ract svg{stroke-width:2.3}.ctm-ract span{text-shadow:0 1px 3px rgba(0,0,0,.9);font-size:11px}
         .dynamic-map { height: 260px; width: 100%; border-radius: 1rem; z-index: 10; }
         .fade-stories { transition: opacity 0.3s ease; }
         .page-transition { animation: fadeIn 0.25s ease-in-out; }
@@ -1004,11 +1006,11 @@ if (window.CTM_FIREBASE_CONFIG) {
                                 </div>
                                 <div class="px-5 pb-5 space-y-4">
                                     <div class="flex items-end justify-between -mt-12 relative z-10">
-                                        <div class="relative">
-                                            <div class="w-20 h-20 rounded-2xl p-[2px] bg-slate-950 border-2 border-sky-500 shadow-xl overflow-hidden story-ring">
+                                        <div class="relative" ${(window.ctmLiveOf&&ctmLiveOf(vendor.id))?`onclick="ctmEnterLive(${ctmLiveOf(vendor.id).id})" style="cursor:pointer"`:''}>
+                                            <div class="w-20 h-20 rounded-2xl p-[2px] bg-slate-950 border-2 border-sky-500 shadow-xl overflow-hidden story-ring${(window.ctmLiveOf&&ctmLiveOf(vendor.id))?' ctm-livering':''}">
                                                 <img src="${vendor.imgUrl}" class="w-full h-full object-cover rounded-xl border-2 border-slate-950">
                                             </div>
-                                            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-sky-500 border-2 border-slate-950 rounded-full live-pulse"></span>
+                                            ${(window.ctmLiveOf&&ctmLiveOf(vendor.id))?'<span class="ctm-livebadge">● LIVE</span>':'<span class="absolute -bottom-1 -right-1 w-4 h-4 bg-sky-500 border-2 border-slate-950 rounded-full live-pulse"></span>'}
                                         </div>
                                         <div class="flex flex-col gap-1.5 items-end">
                                             <div class="flex items-center gap-2">
@@ -2750,12 +2752,12 @@ window.renderReels=function(){
     else{const all=new Map(S.reels.map(x=>[x.id,x])),have=new Set(reelOrder.map(x=>x.id));reelOrder=reelOrder.filter(x=>all.has(x.id)).map(x=>all.get(x.id));S.reels.filter(x=>!have.has(x.id)&&inFeed(x)).sort(rnd).forEach(x=>reelOrder.push(x));}}
   setTimeout(()=>{const sc=$('reel-sc');if(!sc)return;sc.scrollTop=reelPos;sc.onscroll=()=>reelPos=sc.scrollTop;
     const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target.querySelector('video');if(!v)return;e.isIntersecting?(v.currentTime=+v.dataset.s||0,v.muted=!window.__reelSound,v.play().catch(()=>{})):v.pause();}),{root:sc,threshold:.7});sc.querySelectorAll('[data-reel]').forEach(x=>io.observe(x));},50);
-  const ic=(i,c)=>`<i data-lucide="${i}" class="w-6 h-6 ${c}"></i>`,b='flex flex-col items-center text-white text-[10px]';
+  const ic=(i,c)=>`<i data-lucide="${i}" class="w-7 h-7 ${c}"></i>`,b='flex flex-col items-center text-white text-[10px]';
   return `<div id="reel-sc" class="fixed inset-x-0 top-0 bottom-16 z-30 md:static md:w-1/2 md:min-w-[420px] md:mx-auto md:h-[calc(100vh-9rem)] md:rounded-2xl overflow-y-auto snap-y snap-mandatory no-scrollbar bg-black">${reelOrder.length?reelOrder.map(r=>{
     const sh=S.accounts.find(a=>a.id===r.vendorId)||{},liked=me&&(r.likes||[]).includes(me.id),p=r.productId&&S.products.find(x=>x.id===r.productId),wl=p&&p.isWishlisted;
     return `<div data-reel class="snap-start snap-always h-full w-full relative bg-black"><video ${ctmVSrc(r)} poster="${r.thumbnail||''}" muted loop playsinline onclick="ctmReelTap(this)" onloadedmetadata="ctmVMeta(this)" ontimeupdate="ctmReelProg(this)" class="w-full h-full object-cover"></video><div class="absolute left-0 right-0 bottom-0 h-6 z-20 flex items-end touch-none" onpointerdown="ctmScrub(event,this)"><div class="relative w-full h-1.5 bg-white/25"><div class="rp h-full bg-emerald-400" style="width:0%"></div><div class="rt absolute -top-1 w-3.5 h-3.5 rounded-full bg-white shadow" style="left:0%"></div></div></div>
   <div onclick="openVendorProducts(${r.vendorId})" class="absolute top-3 left-3 z-20 bg-black/60 backdrop-blur-md pl-1 pr-3 py-1 rounded-full flex items-center gap-2 text-[11px] font-bold text-emerald-400 border border-white/10 cursor-pointer"><img src="${ctmAv(sh)}" class="w-7 h-7 rounded-full object-cover bg-slate-800">${ctmDot(r.vendorId)}${C.esc(sh.shopName||r.shopName)}</div>${me&&me.role==='vendor'?'<button onclick="ctmMyReels()" class="absolute top-3 right-3 z-20 bg-black/60 text-white text-[11px] font-bold px-3 py-1.5 rounded-full border border-white/10">🎬 Zangu</button>':''}
-  <div class="absolute right-3 bottom-24 z-30 flex flex-col items-center gap-3 bg-black/40 backdrop-blur-md p-2 rounded-2xl border border-white/10">
+  <div class="ctm-ract absolute right-2 bottom-24 z-30 flex flex-col items-center gap-4">
    <button onclick="openZoomModal('${r.thumbnail}')" class="${b}">${ic('image','text-emerald-400')}<span class="font-bold mt-0.5">Picha</span></button>
    <button data-like="${r.id}" onpointerdown="ctmLP(${r.id},event)" onpointerup="ctmLPend(${r.id})" onpointerleave="ctmLPcancel()" oncontextmenu="return false" class="${b} select-none" title="Gusa = Like, shikilia = Wishlist">${ic('heart',liked?'text-red-500 fill-red-500':'text-white')}<span class="font-bold mt-0.5">${(r.likes||[]).length}</span></button>
    ${p?`<button onclick="ctmReelWish(${r.id})" data-wish="${r.id}" class="${b}">${ic('bookmark',wl?'text-amber-400 fill-amber-400':'text-white')}<span class="font-bold mt-0.5">Wishlist</span></button>
@@ -2930,7 +2932,7 @@ window.ctmDeposit=()=>{const a=amt();if(!(a>=1000))return alert('Kiwango cha chi
   const l=document.createElement('a');l.href='tel:'+USSD.replace('#','%23');l.click(); /* fungua dialer ya USSD */
   /* JARIBIO: production lazima salio liongezwe na callback ya aggregator, si hapa */
   setTimeout(()=>{ctmAsk('Umekamilisha malipo kwa USSD? (hali ya majaribio)',()=>{C.me.walletBalance=(C.me.walletBalance||0)+a;tx('Deposit (USSD)',a,'Deposit (USSD)');C.persist();C.hydrate();renderCurrentTab();});},600);};
-window.ctmWithdraw=()=>{const me=C.me,a=amt();if(me.role!=='vendor'&&me.role!=='dalali')return alert('Mteja hawezi kutoa pesa.');
+window.ctmWithdraw=()=>{const me=C.me,a=amt();if(!['vendor','dalali','admin','rider'].includes(me.role))return alert('Mteja hawezi kutoa pesa.');
   if(!(a>=1000)||a>me.walletBalance)return alert('Kiasi si sahihi au salio halitoshi.');if(!pwOk())return;
   me.walletBalance-=a;tx('Withdraw',-a,'Withdraw (inasubiri malipo)');C.notify(me.id,'Ombi la Kutoa Pesa','Malipo',`${fmt(a)} inashughulikiwa.`);C.persist();C.hydrate();renderCurrentTab();alert('Ombi limepokelewa');};
 const _del=window.deleteStoreProduct;window.deleteStoreProduct=function(id){if(C.me&&C.me.role==='dalali')return alert('Dalali hawezi kufuta bidhaa.');_del(id);};
@@ -3115,6 +3117,7 @@ window.ctmCam=()=>{const st=myStream();if(!st)return;const t=st.getVideoTracks()
 window.ctmMic=()=>{const st=myStream();if(!st)return;const t=st.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;setState('mic',t.enabled);paintCtl();};
 window.ctmBig=el=>el.classList.toggle('lvbig');
 window.ctmLiveHost=()=>!!(room&&room.host);
+window.ctmLiveOf=id=>{try{return lives().find(l=>String(l.hostId)===String(id))||null;}catch(e){return null;}};
 window.ctmLiveRecover=()=>{if(!room)return false;try{if(room.host){if(!lk&&!lkP)lkStartHost();}else{const l=cur();if(l){const r=vpcs[l.hostId];if(r&&r._pc&&['failed','disconnected','closed'].includes(r._pc.connectionState)){try{r.close();}catch(e){}delete vpcs[l.hostId];}
 if(!vpcs[l.hostId])watch(l.hostId,'lv-rv');if(!lk&&!lkP&&ENGINE()!=='webrtc')lkConnect(false).catch(()=>{});}}}catch(e){console.warn('recover',e);}return true;};
 function reqToast(l){if(!room.host)return;room.rs=room.rs||new Set();L().liveMsgs.filter(m=>m.liveId===l.id&&m.kind==='req'&&Date.now()-m.ts<300000&&!(l.guests||[]).some(g=>g.id===m.from)).forEach(m=>{const k=m.from+'_'+m.ts;if(!room.rs.has(k)){room.rs.add(k);alert('✋ '+m.name+' anaomba kupandishwa. Bonyeza 🎤 kuona.');}});}
@@ -4115,7 +4118,7 @@ window.ctmPinMenu=async()=>{let st={has:false};try{st=await API('pin',{op:'statu
   if(st.has)q$(o,'#o-f').onclick=()=>{o.remove();const r=ov('<p style="font-weight:800">Weka PIN mpya</p><p style="color:#94a3b8">Swali: <b style="color:#fff">'+E2(st.q)+'</b></p>'+fld('r-a','Jibu lako')+fld('r-n','PIN mpya (4-6)','n')+'<p style="color:#94a3b8;font-size:11px">Hujui jibu? Wasiliana na CTM kupitia Msaada.</p>'+btn);q$(r,'#o-x').onclick=()=>r.remove();q$(r,'#o-y').onclick=async()=>{try{await API('pin',{op:'reset',a:val(r,'#r-a'),pin:val(r,'#r-n')});msg(r,'PIN mpya imewekwa');setTimeout(()=>r.remove(),900);}catch(e){msg(r,e.message);}};};};
 window.ctmWithdraw=async()=>{const a=Math.floor(+$('w-amt').value),me=C.me;if(!(a>=1000))return alert('Kiwango cha chini TZS 1,000.');if(USE_FN){if(!me.payout)return ctmPayoutMenu('Weka kwanza namba ya kupokea pesa (na mtandao wake) ili Admin akutumie pesa unazotoa.');const pin=($('w-pw')||{}).value;if(!pin)return alert('Weka PIN ya wallet kwenye kisanduku cha PIN.');return run(call('withdraw',{amount:a,pin}),'Ombi la kutoa pesa limepokelewa');}if(!(await reauth()))return;
   if(USE_FN){if(!me.payout)return ctmPayoutMenu('Weka kwanza namba ya kupokea pesa (na mtandao wake) ili Admin akutumie pesa unazotoa.');const pin=await ctmAskPin();if(!pin)return;return run(call('withdraw',{amount:a,pin}),'Ombi la kutoa pesa limepokelewa');}
-  if(me.role!=='vendor'&&me.role!=='dalali')return alert('Mteja hawezi kutoa pesa.');return ctmDoWithdraw(a);};
+  if(!['vendor','dalali','admin','rider'].includes(me.role))return alert('Mteja hawezi kutoa pesa.');return ctmDoWithdraw(a);};
 window.ctmDeposit=async()=>{const a=Math.floor(+$('w-amt').value);if(!(a>=1000))return alert('Kiwango cha chini TZS 1,000.');if(USE_FN&&!SIMULATE_MONEY){return ctmPay('deposit',[],()=>{},a);}if(!(await reauth()))return;
   const l=document.createElement('a');l.href='tel:*150*00%23';l.click();
   if(USE_FN){if(SIMULATE_MONEY){await run(call('testDeposit',{amount:a}),'Salio la majaribio limeongezwa (si pesa halisi).');return;}return ctmPasteSms('deposit',[],()=>{});}
@@ -4137,7 +4140,7 @@ window.ctmAdminPw=async()=>{const n=$('ad-new').value;if(n.length<6)return alert
 window.ctmAdminEmail=async()=>{const em=norm($('ad-email').value);if(!em.includes('@'))return alert('Weka email sahihi.');
   return ctmAsk('Admin mpya atakuwa '+em+'. Akaunti hii itapoteza Admin. Endelea?',async()=>{if(!(await adReauth()))return;
   try{await setDoc(doc(db,'config','admin'),{email:em});await setDoc(doc(db,'accounts',auth.currentUser.uid),{role:'customer'},{merge:true});alert('Imekamilika. Admin mpya: '+em+'. Mwambie ajisajili au aingie kwa email hiyo.');C.hydrate();switchTab('soko');}catch(e){alert('Imeshindwa: '+(e.code||e.message));}});};
-window.CTM_USE_FN=USE_FN;window.CTM_USE_STORAGE=USE_STORAGE;window.__upPrivate=async(f,path)=>{const r=sref(storage,path);await uploadBytes(r,f,{contentType:f.type});return path;};window.__privUrl=p=>getDownloadURL(sref(storage,p));window.__fs={db,collection,doc,setDoc,deleteDoc,onSnapshot,query,where};window.__presence={};
+window.CTM_USE_FN=USE_FN;window.CTM_USE_STORAGE=USE_STORAGE;window.__upPrivate=async(f,path)=>{const r=sref(storage,path);await uploadBytes(r,f,{contentType:f.type});return path;};window.__privUrl=p=>getDownloadURL(sref(storage,p));window.__fs=Object.assign(window.__fs||{},{db,auth,collection,doc,setDoc,deleteDoc,onSnapshot,query,where,limit,getDoc,getDocs});window.__presence={};
 onSnapshot(collection(db,'presence'),s=>s.docChanges().forEach(ch=>{window.__presence[ch.doc.id]=ch.doc.data().ts;}),()=>{});
 const hb=()=>{const m=C.me;if(m&&!document.hidden)setDoc(doc(db,'presence',String(m.id)),{id:m.id,ts:Date.now()}).catch(()=>{});};
 setInterval(hb,120000);document.addEventListener('visibilitychange',hb);setTimeout(hb,4000);
@@ -4843,7 +4846,7 @@ const me=()=>C.me,isR=()=>me()&&me().role==='rider',rt=n=>(n||0)>=50?.10:.05;
 let myPos=null;const locate=()=>{try{navigator.geolocation.getCurrentPosition(p=>{myPos={lat:p.coords.latitude,lng:p.coords.longitude};if(currentTab==='rider_home')rerender();},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});}catch(e){}};
 const rerender=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&$('main-content')&&$('main-content').contains(a))return;try{renderCurrentTab();}catch(e){}};
 /* ---------- Fomu ya usajili ---------- */
-window.ctmRiderForm=()=>{let o=$('rd-ov');if(o)o.remove();const u=window.__fs&&window.__fs.auth.currentUser,R=window.ctmRegions||['Arusha'];
+window.ctmRiderForm=()=>{let o=$('rd-ov');if(o)o.remove();const u=window.__fs&&window.__fs.auth&&window.__fs.auth.currentUser,R=window.ctmRegions||['Arusha'];
   o=document.createElement('div');o.id='rd-ov';o.style.cssText='position:fixed;inset:0;z-index:350;background:#020617;overflow-y:auto;padding:16px';
   o.innerHTML=`<div style="max-width:430px;margin:0 auto;color:#e2e8f0;font-size:13px"><p style="font-size:20px;font-weight:900;color:#38bdf8">🏍 Jisajili kama Boda</p><p style="color:#94a3b8;font-size:11px;margin:4px 0 10px">Utapokea kazi za kusafirisha oda kutoka maduka ya mkoa wako. Admin atahakiki kitambulisho chako kabla ya kuanza.</p>
   <input id="rd-name" placeholder="Jina kamili" style="${IN}"><input id="rd-phone" type="tel" placeholder="Namba ya simu (0712345678)" style="${IN}"><input id="rd-plate" placeholder="Namba ya pikipiki (mf. MC 123 ABC)" style="${IN}">

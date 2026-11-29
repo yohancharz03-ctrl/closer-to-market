@@ -158,3 +158,13 @@ V66
 - Kitufe cha chat sasa ni ikoni ya ndege ya karatasi.
 - Mduara wa profile ya duka ni bluu ya bahari (si pink).
 - Netlify tu.
+
+V67
+- Rekebisho: "f.limit is not a function" (Admin) na "reading currentUser" - window.__fs ilikuwa inafutwa na moduli nyingine; sasa inaunganishwa.
+- Reel: icons zinaonekana bila mandhari ya nyuma (kama TikTok).
+- Netlify tu.
+
+V68
+- Profile ya duka inadimu-dimu nyekundu + alama "LIVE" duka likiwa live (gusa kuingia live).
+- Admin/Boda sasa wanaweza kutoa pesa (kizuizi cha "Mteja hawezi kutoa pesa" kiliondolewa).
+- Netlify tu.
