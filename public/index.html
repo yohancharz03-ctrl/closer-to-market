@@ -1960,7 +1960,7 @@ if (window.CTM_FIREBASE_CONFIG) {
                                 Ingia Sasa
                             </button>
                             <div class="text-center pt-2">
-                                <button type="button" onclick="openRegisterPage()" class="text-xs text-emerald-400 font-bold hover:underline">Huna akaunti? Jisajili hapa</button><br><button type="button" onclick="ctmBrokerJoin()" class="text-xs text-amber-300 font-bold hover:underline mt-2">Nina msimbo wa Dalali</button><br><button type="button" onclick="ctmReset()" class="text-[11px] text-slate-400 hover:underline mt-2">Umesahau neno la siri?</button>
+                                <button type="button" onclick="openRegisterPage()" class="text-xs text-emerald-400 font-bold hover:underline">Huna akaunti? Jisajili hapa</button><br><button type="button" onclick="ctmBrokerJoin()" class="text-xs text-amber-300 font-bold hover:underline mt-2">Nina msimbo wa Dalali</button><br><button type="button" onclick="ctmRiderForm()" class="text-xs text-sky-300 font-bold hover:underline mt-2">🏍 Nataka kuwa Boda (Msafirishaji)</button><br><button type="button" onclick="ctmReset()" class="text-[11px] text-slate-400 hover:underline mt-2">Umesahau neno la siri?</button>
                             </div>
                         </form>
                     </div>
@@ -2920,7 +2920,7 @@ const pwOk=()=>{const me=C.me;if(me.lockUntil>Date.now()){alert('Wallet imefungw
   me.failN=(me.failN||0)+1;if(me.failN>=3){me.lockUntil=Date.now()+5*6e4;me.failN=0;}C.persist();alert('Neno la siri si sahihi.');return false;};
 const tx=(t,a,n)=>{const me=C.me;me.tx=me.tx||[];me.tx.unshift({t,a,n,ts:Date.now()});me.tx=me.tx.slice(0,30);};
 window.renderWallet=function(){
-  hideFloatingWidgetOnOtherPages();const me=C.me,canW=me.role==='vendor'||me.role==='dalali'||me.role==='admin';
+  hideFloatingWidgetOnOtherPages();const me=C.me,canW=me.role==='vendor'||me.role==='dalali'||me.role==='admin'||me.role==='rider';
   return `<div class="p-4 space-y-3 w-full max-w-md mx-auto pb-24"><div class="${card} text-center"><p class="text-[11px] text-slate-400">Salio la Wallet</p><p class="text-2xl font-black text-emerald-400">${fmt(me.walletBalance)}</p></div>
   <div class="${card}">${inp('w-amt','Kiasi (TZS)','number')}${inp('w-pw','PIN ya Wallet (4-6 namba)','password')}<div class="flex gap-2">${btn('bg-emerald-500 text-slate-950 flex-1','Weka Pesa (USSD)','ctmDeposit()')}${canW?btn('bg-slate-800 text-amber-400 flex-1','Toa Pesa','ctmWithdraw()'):''}</div>${canW&&window.ctmPayoutCard?ctmPayoutCard():''}${canW?'<p class="text-[10px] text-slate-500">Kutoa Hakuna kikomo cha kutoa. Makato ya mtandao wa simu yanakatwa na laini yako; CTM haihusiki.</p>':'<p class="text-[10px] text-slate-500">Akaunti ya mteja inaweza kuweka pesa tu, haiwezi kutoa. Unarudishiwa 1% ya manunuzi ya kila mwezi.</p>'}</div>
   ${(me.tx||[]).map(x=>`<div class="flex justify-between text-[11px] border-b border-slate-800 py-1.5"><span class="text-slate-300">${esc(x.n)}</span><span class="${x.a>0?'text-emerald-400':'text-red-400'} font-bold">${x.a>0?'+':''}${fmt(x.a)}</span></div>`).join('')}</div>`;
@@ -3220,12 +3220,13 @@ window.ctmRestock=id=>{const p=C.S.products.find(x=>x.id===id);if(!p||p.vendorId
 
 /* ---- Vigezo na Masharti + Kuhusu Sisi ---- */
 const TERMS=[
-['1. Utangulizi na Kukubali Masharti',['Kwa kusajili akaunti au kutumia programu ya Closer to Market (CTM), mtumiaji (Muuzaji, Mnunuzi, au Dalali) anakubali kufungwa na Vigezo na Masharti haya. Kama hakubaliani nayo, hapaswi kutumia mfumo huu.']],
+['1. Utangulizi na Kukubali Masharti',['Kwa kusajili akaunti au kutumia programu ya Closer to Market (CTM), mtumiaji (Muuzaji, Mnunuzi, Dalali, au Boda) anakubali kufungwa na Vigezo na Masharti haya. Kama hakubaliani nayo, hapaswi kutumia mfumo huu.']],
 ['2. Usajili wa Akaunti na Uhakiki (Ulinzi wa NIDA na Leseni)',['Taarifa Sahihi: Wauzaji wote wanatakiwa kutoa taarifa sahihi za biashara zao, ikiwemo namba halali ya NIDA na Leseni ya Biashara.','Uthibitishaji: CTM ina haki ya kusitisha akaunti yoyote itakayogundulika kutumia taarifa za uongo au za mtu mwingine bila idhini.']],
-['3. Mfumo wa Usajili na Ada ya Duka (Subscription)',['Gharama: Maduka 15 ya kwanza yanapata mwezi 1 bure (5% ya mauzo inakatwa kama kawaida). Baada ya hapo ada ni TZS 10,000 kwa miezi 3: lipa moja kwa moja, au lipia kwa mkopo (makato 5% ya CTM + 5% ya mkopo hadi deni liishe). Kila duka lina dalali 2 tu.','Kurejesha Pesa: Ada hii hairejeshwi (non-refundable) duka linapofungwa na muuzaji au linaposimamishwa kwa kukiuka masharti.']],
+['3. Mfumo wa Usajili na Ada ya Duka (Subscription)',['Gharama: Maduka 15 ya kwanza yanapata mwezi 1 bure (5% ya mauzo inakatwa kama kawaida). Baada ya hapo ada ni TZS 10,000 kwa miezi 3: lipa moja kwa moja, au lipia kwa mkopo (makato 5% ya CTM + 5% ya mkopo hadi deni liishe). Kila duka lina dalali 2 tu.','Cashback: wauzaji waliolipa ada wanarudishiwa 2% ya jumla ya pesa walizopokea kutokana na mauzo yaliyokamilika ya mzunguko wao wa mwezi (unaoanza siku walipojiunga). Maduka ya ofa ya bure hayastahili hadi walipe ada. CTM inaweza kubadilisha au kusimamisha cashback wakati wowote.','Kurejesha Pesa: Ada hii hairejeshwi (non-refundable) duka linapofungwa na muuzaji au linaposimamishwa kwa kukiuka masharti.']],
 ['4. Usimamizi wa Madalali na Sub-shops',['Wajibu wa Mmiliki: Wamiliki wa maduka wakuu wanawajibika kikamilifu kwa miamala na tabia za Madalali au Sub-shops walizowaajiri chini ya ofisi zao (Subshop Office & Control).','CTM haitahusika na migogoro ya ndani ya kimaslahi kati ya mmiliki wa duka na dalali wake.']],
 ['5. Usalama wa Pochi ya Kidijitali (Wallet na Namba ya Siri)',['Ulinzi wa Namba ya Siri: Mtumiaji anawajibika kulinda namba yake ya siri. CTM haitahusika na upotevu wa pesa unaotokana na uzembe wa mtumiaji kumpa mtu mwingine namba yake ya siri.','Miamala: Pesa zilizowekwa kwenye Wallet (Deposit) zitatumika tu kwa shughuli za ndani ya mfumo kulingana na miongozo ya soko.']],
-['6. Mwongozo wa Maudhui (Soko Reels na Stories)',['Ni marufuku kupakia picha au video (Reels/Stories) zenye maudhui ya kukiuka sheria za Tanzania, kama vile ukiukaji wa maadili, bidhaa haramu, au silaha.','CTM ina haki ya kufuta maudhui yoyote yanayokiuka maadili bila kutoa taarifa.']]
+['6. Madereva wa Boda (Wasafirishaji)',['Usajili: Boda anatoa jina, simu, namba ya pikipiki, mkoa, kituo na picha ya kitambulisho (NIDA/leseni). Anaweza kuanza kazi baada ya admin kumthibitisha; taarifa za uongo zinasababisha kufungiwa.','Makato ya CTM: 5% ya nauli kwa safari 50 za kwanza za boda, kisha 10% ya nauli kwa kila safari. Nauli iliyobaki inaingia kwenye Wallet ya boda OTP ya mteja ikithibitishwa.','Kiwango cha kuanzia: boda mwenye safari chini ya 5 anaruhusiwa oda zenye bidhaa hadi TZS 100,000 tu.','Uwajibikaji: boda anawajibika kwa mzigo kuanzia anapokabidhiwa na mwenye duka hadi anapothibitishwa kwa OTP ya mteja. Mteja akague mzigo kabla ya kutoa OTP.','Ada ya kujiunga: boda 50 wa kwanza wanajiunga bure. Wanaofuata wanalipa TZS 5,000 mara moja, inayokatwa nusu ya nauli yake ya kila safari (baada ya makato ya CTM) hadi ikamilike; hakuna ada ya kila mwezi.','Usalama: OTP ikikosewa mara 5 boda anazuiwa dakika 30. Eneo la boda linashirikiwa na mteja wakati wa safari tu. CTM inaweza kusitisha boda yeyote anayekiuka masharti.']],
+['7. Mwongozo wa Maudhui (Soko Reels na Stories)',['Ni marufuku kupakia picha au video (Reels/Stories) zenye maudhui ya kukiuka sheria za Tanzania, kama vile ukiukaji wa maadili, bidhaa haramu, au silaha.','CTM ina haki ya kufuta maudhui yoyote yanayokiuka maadili bila kutoa taarifa.']]
 ];
 const ABOUT=[
 ['Sisi ni nani',['Closer to Market (CTM) ni soko la mtandaoni linalokuunganisha na wauzaji walio karibu nawe, na pia wa mikoa mingine ya Tanzania. Lengo letu ni kuwarahisishia wafanyabiashara kuonyesha bidhaa zao na kuwafikia wateja wengi zaidi, na wateja kununua kwa uhakika kutoka kwa maduka wanayoyaamini.']],
@@ -3441,9 +3442,9 @@ const KB=[
 [['story','stori','status'],'Story zinaonekana kwa wanaofuata duka kwa saa 24. Bonyeza "+ Story yangu" uweke picha/video (hadi dakika 1, na muziki wa nyuma) au status ya maneno yenye font na rangi unazotaka.'],
 [['live','kuongea','kibox','boksi','kupandishwa'],'Live: Akaunti > Go Live, jaza mipangilio kisha Anza. Mwenye duka anaweza kufungua viboksi (🎤) ili watazamaji walioomba (✋) wapandishwe kuongea; wengine wanatuma maoni tu.'],
 [['offer','live offer'],'Live Offer: kwenye Go Live tengeneza offer (bidhaa, bei ya offer, muda wa kuisha, kwa wote au kwa kiungo) kisha shiriki 🔗. Mpokeaji anajaza jina, simu na eneo, na inaingia kikapuni kwa bei ya offer.'],
-[['oda','agiza','otp','mzigo','kununua','kikapu','cart'],'Kununua: weka bidhaa kikapuni (unaweza kuweka idadi na maelezo), kisha agiza. Utapata OTP; mzigo ukifika mpe muuzaji OTP ili athibitishe, ndipo malipo yanakamilika.'],
-[['wallet','pochi','kutoa pesa','withdraw','deposit','weka pesa','makato','selcom'],'Wallet: weka pesa kwa USSD, toa kwa neno la siri. Kutoa Hakuna kikomo cha kutoa. Makato ya mtandao wa simu yanakatwa na laini yako; CTM haihusiki. Mteja anaweza kuweka pesa tu.'],
-[['5%','asilimia','makato ya oda','commission'],'Kila oda iliyokamilika inakatwa 5% kwa CTM. Kama kuna dalali, commission yake inatolewa kwenye kiasi cha mwenye duka kisha salio linaingia wallet.'],
+[['oda','agiza','otp','mzigo','kununua','kikapu','cart'],'Kununua: weka bidhaa kikapuni (unaweza kuweka idadi na maelezo), kisha agiza. Utapata OTP; mzigo ukifika, ukiisha kuukagua, mpe OTP boda (kama oda ina boda) au muuzaji (kama anakuletea mwenyewe), ndipo malipo yanakamilika. Ukichagua Pickup huna nauli na unafuata dukani.'],
+[['wallet','pochi','kutoa pesa','withdraw','deposit','weka pesa','makato','selcom'],'Wallet: weka pesa kwa USSD, toa kwa PIN ya wallet (Akaunti > PIN) baada ya kuweka namba ya kupokea pesa. Wauzaji, madalali na boda wanaweza kutoa; admin pia. Kutoa Hakuna kikomo cha kutoa. Makato ya mtandao wa simu yanakatwa na laini yako; CTM haihusiki. Mteja anaweza kuweka pesa tu.'],
+[['5%','asilimia','makato ya oda','commission'],'Kila oda iliyokamilika inakatwa 5% ya bidhaa kwa CTM (duka lenye mkopo: 5% zaidi hadi deni liishe). Nauli ya boda ina makato yake: 5% kwa safari 50 za kwanza za boda, kisha 10%. Kama kuna dalali, commission yake inatolewa kwenye kiasi cha mwenye duka kisha salio linaingia wallet.'],
 [['dalali','sub shop','subshop','madalali','msimbo wa mwaliko','jiunge kama dalali','mwaliko','msimbo','code','ps not found'],'Dalali - Mwenye duka: Akaunti > Madalali > + , weka jina, simu, email ya dalali na asilimia ya commission (kiwango ni 2 dalali kwa duka). Mfumo unatoa msimbo na link ya WhatsApp. Dalali - Anayealikwa: fungua app, bonyeza "Jiunge kama Dalali", weka msimbo na tengeneza neno la siri (herufi 6+), kisha "Tuma Ombi". Mwenye duka atapata taarifa na kubonyeza "Thibitisha & Fungua Akaunti". Baada ya hapo dalali anaomba bidhaa kutoka dukani, mwenye duka akikubali zinahamia kwa dalali, na dalali anapata commission kwa kila oda iliyokamilika. Ukipata hitilafu: hakikisha msimbo ni ule ule ulioutumiwa na haujatumika, na email ni ile ya mwaliko; kama bado, mwenye duka atume mwaliko mpya.'],
 [['hesabu','daftari','mahesabu','faida','gharama','kitabu','books'],'Hesabu: kichupo cha "Hesabu" kinamsaidia mwenye duka kuandika mauzo na gharama zake, kuweka gharama ya bidhaa (cost) na kuona faida. Ukiweka asilimia ya dalali, app inakuonyesha hatari ya kupata hasara kama commission ni kubwa kuliko faida.'],
 [['omba pesa','maombi ya fedha','ombi la kutoa','toa pesa','withdrawal','kutoa fedha'],'Maombi ya Fedha: kwenye Wallet bonyeza kutoa pesa, weka kiasi na namba, thibitisha kwa neno la siri. Ombi linaenda kwa admin na linaonekana kwenye Notifications; likilipwa au kukataliwa unapata taarifa. Makato ya mtandao wa simu hayahusiani na CTM.'],
@@ -3455,13 +3456,20 @@ const KB=[
 [['inapatikana','haikupatikana','hakuna reels','reels tupu','refresh','sasisha'],'Kama kitu hakionekani (mf. reels): hakikisha una mtandao, vuta ukurasa chini kusasisha, au funga app kabisa na uifungue upya ili upate toleo jipya.'],
 [['nauli','delivery','usafirishaji','gharama ya kusafirisha','umbali'],'Gharama ya kusafirisha inategemea umbali kati ya duka na mteja (km) na ada ya msingi ya duka; inaonekana kwenye kikapu kabla ya kuagiza.'],
 [['shiriki','link','share','tuma link','kiungo'],'Kushiriki: bidhaa, duka, reel, na Live Offer vina kitufe cha 🔗 cha kutuma link (WhatsApp n.k.). Mpokeaji akibonyeza anafika moja kwa moja kwenye kitu hicho.'],
-[['cashback','4%','rudisha'],'Mteja anarudishiwa 4% ya manunuzi yaliyokamilika ya mwezi uliopita, mwanzoni mwa mwezi mpya, kwenye wallet yake.'],
 [['mkoa','mikoa','karibu','mikoani','eneo','ramani','njia'],'Soko la Karibu linaonyesha maduka ya mkoa wako; Mikoani linaonyesha ya mikoa mingine. Kwenye card ya duka bonyeza "Angalia Ramani Halisi" uone njia kutoka ulipo hadi dukani. Chagua mkoa wako Mipangilio > Mkoa wangu.'],
 [['ujumbe','chat','voice','picha','tiki','forward'],'Ujumbe: unaweza kutuma picha, faili, voice note (🎤), emoji na sticker. ✓ ni imetumwa, ✓✓ kijivu ni mpokeaji yuko online, ✓✓ bluu ni amesoma. Bonyeza ujumbe kwa muda kunakili, forward au kufuta.'],
 [['notification','arifa','taarifa','futa'],'Notifications ziko kwenye kengele ya juu. Unaweza kufuta moja moja au zote. Oda zilizokamilika zinaweza kufutwa baada ya mzigo kuthibitishwa.'],
 [['admin','finance','fedha'],'Admin: ingia kwa akaunti ya admin kuona Admin Panel na "Fedha za CTM" (makato, ada, gharama na historia), pamoja na kuthibitisha madai ya malipo na maombi ya kutoa pesa.'],
 [['vigezo','masharti','terms','kuhusu','about'],'Vigezo na Masharti pamoja na Kuhusu Sisi viko Akaunti > Mipangilio.'],
 [['lugha','theme','dark','light','kiingereza'],'Lugha na Theme (dark/light) viko Akaunti > Mipangilio.'],
+[['boda','bodaboda','msafirishaji','rider','kusafirisha','nauli ya boda','usafirishaji','delivery','kazi za boda'],'Boda: Kujisajili - bonyeza "Nataka kuwa Boda" kwenye ukurasa wa kuingia, jaza jina, simu, namba ya pikipiki, mkoa, kituo na pakia picha ya NIDA/leseni; admin akikuthibitisha unawasha Online na kupata kazi (safari 5 za kwanza: oda hadi TZS 100,000). Mwenye duka: oda ikilipwa bonyeza "Tafuta Boda" - chagua boda au acha wazi, boda wa kwanza kukubali ndiye anakuja; mkabidhi mzigo kisha bonyeza "Nimemkabidhi Mzigo". Mteja: unaona jina/namba ya boda na ramani live; mpe OTP baada ya kukagua mzigo. Boda akiweka OTP: nauli (ukitoa 5% ya CTM) inaingia Wallet yake na mauzo yanaingia kwa mwenye duka. Pickup = bila nauli. Makato ya CTM kwenye nauli ya boda: 5% kwa safari 50 za kwanza, baada ya hapo 10%. Ukiwa boda: Wallet yako inapokea nauli, na unaweza kutoa kwa PIN. Boda akikosea OTP mara 5 anazuiwa dakika 30. Ada ya kujiunga ya boda: boda 50 wa kwanza wanajiunga BURE; wanaofuata wanalipa TZS 5,000 mara moja, inakatwa nusu ya kila nauli wanayopata hadi ikamilike (hakuna ada ya kila mwezi).'],
+[['trusted','nida','leseni','uthibitisho','verify','alama ya kijani','thibitisha duka'],'Trusted: mwenye duka anaweza kuthibitisha NIDA na leseni ya biashara (Akaunti > Thibitisha Duka). Admin akikubali, duka linapata alama ya "✅ Trusted" ili wateja wakuamini zaidi.'],
+[['mkopo','deni','lipia kwa mkopo','registration debt','makato ya mkopo'],'Mkopo wa ada: unaweza kulipia ada ya duka (TZS 10,000) kwa mkopo; kila oda inakatwa 5% ya CTM na 5% ya mkopo hadi deni liishe, kisha unarudi kwenye 5% tu. Hali ya deni inaonekana kwenye kichupo cha Oda.'],
+[['cashback','zawadi','rudisha'],'Cashback ni kwa wenye maduka waliolipa ada tu: 2% ya JUMLA ya pesa ulizopokea kwenye wallet kutokana na mauzo yaliyokamilika ya mwezi uliopita (si kwa kila bidhaa), inaingia wallet. Kila duka lina mzunguko wake wa mwezi unaoanza siku lilipojiunga. Maduka yaliyo kwenye ofa ya mwezi 1 bure hayapati cashback; yakishamaliza ofa na kulipa ada yanaanza kupata. Mwezi usio na mauzo hauna cashback. Wateja na boda hawapati cashback kwa sasa.'],
+[['pickup','nifuate dukani','bila nauli','kufuata dukani'],'Pickup: unapochagua Pickup nauli ni 0 na unafuata mzigo dukani; mpe muuzaji OTP yako baada ya kukagua mzigo. Delivery: nauli inahesabiwa na mfumo kwa umbali (km) na aina ya usafiri (boda, gari au basi).'],
+[['kuchelewa','oda haijafika','mzigo haujafika','malalamiko','complaint','msaada'],'Oda ikichelewa: mpigie boda/muuzaji kwa simu au ujumbe kwenye Oda. Pesa zinabaki salama (escrow) hadi uthibitishe kwa OTP. Tatizo likiendelea tuma malalamiko kupitia Msaada/Complaints na admin atashughulikia.'],
+[['maoni','nyota','review','rating','tathmini'],'Maoni: unaweza kuacha nyota na maoni kwa duka ulilonunua. Yanaonekana kwenye wasifu wa duka (kitufe cha Maoni).'],
+[['ujumbe wa admin','kuwasiliana na ctm','wasiliana'],'Kuwasiliana na CTM: tumia Msaada/Complaints kwenye Akaunti, au ujumbe kwa admin kupitia ukurasa wa Ujumbe.'],
 [['pata dukani','follow','fuata','wafuasi','like','penda'],'Kufuata duka (Follow) kunakuwezesha kuona story zake; ❤️ like kwenye reels/story inahifadhiwa na kuhesabiwa kwa wote.']
 ];
 const ask=q=>{q=q.toLowerCase();let best=null,sc=0;KB.forEach(([k,a])=>{const s=k.reduce((n,w)=>n+(q.includes(w)?1+w.length/10:0),0);if(s>sc){sc=s;best=a;}});return best||'Samahani, sijaelewa vizuri. Jaribu maneno kama: ada, oda, wallet, kutoa pesa, nimelipa, dalali, hesabu, live, story, reels, upakiaji, usalama, mikoa, ujumbe.';};
@@ -3825,7 +3833,7 @@ let priv=[];
 const listenPrivate=u=>{priv.forEach(f=>f());priv=[];Object.keys(secrets).forEach(k=>delete secrets[k]);adminOn=false;if(!u||!USE_FN)return;priv.push(onSnapshot(doc(db,'private',u.uid),s=>{if(s.exists())maps.private[u.uid]=s.data();schedule();},e=>console.warn('priv',e.code)));
   const on=(q,fn)=>priv.push(onSnapshot(q,s=>{s.docChanges().forEach(ch=>fn(ch));schedule();},e=>console.warn('priv',e.code)));
   const oc=ch=>{const id=ch.doc.id;ch.type==='removed'?delete maps.orders[id]:maps.orders[id]=ch.doc.data();};
-  ['customerUid','vendorUid','brokerUid'].forEach(f=>on(query(collection(db,'orders'),where(f,'==',u.uid)),oc));
+  ['customerUid','vendorUid','brokerUid','riderUid'].forEach(f=>on(query(collection(db,'orders'),where(f,'==',u.uid)),oc));
   on(query(collection(db,'notifs'),where('toUid','==',u.uid)),ch=>{const id=ch.doc.id;if(ch.type==='removed'){delete maps.notifs[id];delete last.notifs[id];}else{maps.notifs[id]=ch.doc.data();last.notifs[id]=ss(ch.doc.data());}});
   on(query(collection(db,'orderSecrets'),where('customerUid','==',u.uid)),ch=>{secrets[ch.doc.id]=ch.doc.data();});};
 const LIMS={reels:12,offers:60,reviews:300};
@@ -3950,6 +3958,23 @@ window.completeAccountRegistration=async e=>{e.preventDefault();const g=i=>{cons
     localStorage.setItem('welcomed_closer_v10','true');setTimeout(()=>switchTab('akaunti'),300);
     if(role==='vendor')setTimeout(()=>window.ctmMarkLoc&&ctmMarkLoc(),1800);
   }catch(x){err(emsg(x));}};
+window.__fs={db,auth,collection,query,where,limit,onSnapshot,doc,getDoc,getDocs,setDoc};
+/* ===== Usajili wa Boda ===== */
+const rdShrink=f=>new Promise((res,rej)=>{const r=new FileReader();r.onerror=()=>rej(new Error('Picha haisomeki'));r.onload=()=>{const i=new Image();i.onerror=()=>rej(new Error('Picha si sahihi'));i.onload=()=>{const k=Math.min(1,1400/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.85));};i.src=r.result;};r.readAsDataURL(f);});
+window.ctmRiderSubmit=async()=>{const g=i=>String(($(i)||{}).value||'').replace(/[<>"'`]/g,'').trim(),er=m=>{const e=$('rd-err');if(e){e.textContent=m;e.classList.remove('hidden');}};
+  const name=g('rd-name'),phone=g('rd-phone').replace(/[\s-]/g,''),plate=g('rd-plate').toUpperCase(),region=g('rd-reg'),zone=g('rd-zone'),f=$('rd-nida')&&$('rd-nida').files[0],u0=auth.currentUser,needNew=!u0;
+  const email=norm(g('rd-email')),pw=$('rd-pw')?$('rd-pw').value:'';
+  if(u0&&maps.accounts[u0.uid])return er('Tayari umeingia kwa akaunti nyingine. Toka (logout) kisha jisajili kama boda kwa email mpya.');
+  if(!name)return er('Weka jina kamili.');if(!/^(\+?255|0)[67]\d{8}$/.test(phone))return er('Namba ya simu si sahihi (mf. 0712345678).');if(plate.length<4)return er('Weka namba ya pikipiki.');if(!zone)return er('Weka kituo/eneo lako kuu (mf. Njiro, Sakina).');if(!f)return er('Pakia picha ya kitambulisho (NIDA/leseni).');
+  if(needNew&&(!/^\S+@\S+\.\S+$/.test(email)||pw.length<6))return er('Weka email sahihi na neno la siri (herufi 6+).');if(!$('rd-t').checked)return er('Kubali Vigezo na Masharti.');
+  const b=$('rd-go');b.disabled=true;b.textContent='Inatuma...';
+  try{let u=u0;if(needNew){const cr=await createUserWithEmailAndPassword(auth,email,pw);u=cr.user;if(REQUIRE_VERIFIED_EMAIL)sendEmailVerification(u).catch(()=>{});}
+    const nida=await upOne(await rdShrink(f));if(!nida||String(nida).length<10)throw new Error('Picha ya kitambulisho haikupakiwa. Jaribu tena.');
+    const a=newAcct(u.uid,'rider',{name,phone,email:norm(u.email||email),plate,region,zone,isOnline:false,isVerified:false,completedTrips:0,riderStatus:'pending',nida});
+    await finish(a);window.__gPending=null;
+    try{await call('riderApplied',{});}catch(e){console.warn('riderApplied',e.message);}
+    const o=$('rd-ov');if(o)o.remove();localStorage.setItem('welcomed_closer_v10','true');alert('Ombi lako limetumwa. Admin atahakiki kitambulisho chako, utapata taarifa ukithibitishwa.');setTimeout(()=>{C.hydrate();switchTab('rider_home');},400);
+  }catch(e){er(emsg(e));b.disabled=false;b.textContent='Tuma Ombi';}};
 window.ctmBrokerSubmit=async()=>{const code=($('bj-code').value||'').trim().toUpperCase(),pw=$('bj-pw').value||'';
   if(!code)return alert('Weka msimbo wa mwaliko.');if(pw.length<6)return alert('Neno la siri liwe herufi 6+.');
   const btn=document.querySelector('#bj button[onclick*="ctmBrokerSubmit"]');if(btn)btn.disabled=true;
@@ -4767,6 +4792,164 @@ function set(off){b.classList.toggle('ctm-nav-off',off);var t=document.getElemen
 b.classList.add('ctm-side');
 var t=document.createElement('button');t.id='ctm-nav-tog';t.setAttribute('aria-label','Ficha/Onyesha menu');t.onclick=function(){set(!b.classList.contains('ctm-nav-off'));};b.appendChild(t);
 set(g());
+})();
+</script>
+<style id="ctm-ai-css">
+#ai-btn{width:46px!important;height:46px!important;font-size:0!important;border:0!important;padding:0;background:linear-gradient(135deg,#10b981 0%,#6366f1 100%)!important;box-shadow:0 0 0 3px rgba(99,102,241,.18),0 6px 18px rgba(16,185,129,.35)!important;transition:transform .25s ease,opacity .25s;display:flex;align-items:center;justify-content:center;animation:ctmAiGlow 3s ease-in-out infinite}
+#ai-btn svg{width:24px;height:24px}
+#ai-btn .ai-tag{position:absolute;right:-3px;bottom:-3px;background:#0f172a;color:#a7f3d0;font:800 8px/1 system-ui,sans-serif;padding:3px 4px;border-radius:8px;border:1px solid rgba(167,243,208,.5);letter-spacing:.4px}
+#ai-hide{position:fixed;right:5px;bottom:100px;z-index:291;width:20px;height:20px;border-radius:50%;border:0;background:rgba(15,23,42,.85);color:#94a3b8;font-size:11px;line-height:20px;padding:0;transition:opacity .25s,transform .25s}
+body.ctm-ai-off #ai-btn{transform:translateX(62px);opacity:0;pointer-events:none}
+body.ctm-ai-off #ai-hide{opacity:0;pointer-events:none}
+#ai-tab{position:fixed;right:0;bottom:84px;z-index:291;width:22px;height:40px;border:0;border-radius:12px 0 0 12px;background:linear-gradient(135deg,#10b981,#6366f1);box-shadow:-2px 0 8px rgba(0,0,0,.35);padding:0;display:none;align-items:center;justify-content:center;color:#fff;font-size:12px}
+body.ctm-ai-off #ai-tab{display:flex}
+@keyframes ctmAiGlow{0%,100%{box-shadow:0 0 0 3px rgba(99,102,241,.15),0 6px 18px rgba(16,185,129,.30)}50%{box-shadow:0 0 0 6px rgba(99,102,241,.08),0 6px 22px rgba(99,102,241,.45)}}
+</style>
+<script>
+/* V58: ikoni mpya ya AI (nyota ya AI + lebo), inaweza kufichwa ukingoni */
+(function(){
+var K='ctm_ai_off',SP='<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".85"/><path d="M5 15l.7 1.8 1.8.7-1.8.7L5 20l-.7-1.8-1.8-.7 1.8-.7z" opacity=".7"/></svg>';
+function g(){try{return localStorage.getItem(K)==='1';}catch(e){return false;}}
+function set(o){document.body.classList.toggle('ctm-ai-off',o);try{localStorage.setItem(K,o?'1':'0');}catch(e){}}
+function init(){var b=document.getElementById('ai-btn');if(!b||b.dataset.v58)return;b.dataset.v58='1';b.innerHTML=SP+'<span class="ai-tag">AI</span>';b.style.position='fixed';b.setAttribute('aria-label','CTM Assistance (AI)');
+ var h=document.createElement('button');h.id='ai-hide';h.setAttribute('aria-label','Ficha AI');h.textContent='›';h.onclick=function(){set(true);};document.body.appendChild(h);
+ var t=document.createElement('button');t.id='ai-tab';t.setAttribute('aria-label','Onyesha AI');t.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/></svg>';t.onclick=function(){set(false);};document.body.appendChild(t);set(g());}
+if(document.getElementById('ai-btn'))init();else window.addEventListener('DOMContentLoaded',function(){setTimeout(init,0);});
+})();
+</script>
+<script>
+/* ===== V59: BODA (usafirishaji) ===== */
+(function(){
+const C=window.__ctm,$=id=>document.getElementById(id),E=s=>String(s==null?'':s).replace(/[<>&"']/g,c=>'&#'+c.charCodeAt(0)+';'),M=n=>'TZS '+Math.round(+n||0).toLocaleString();
+const FS=()=>window.__fs,call=(n,d)=>window.__call(n,d);
+const IN='width:100%;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:12px;padding:11px;margin:4px 0;font-size:13px';
+const toast=m=>{let t=document.createElement('div');t.textContent=m;t.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid #10b981;padding:10px 16px;border-radius:14px;z-index:9999;font-size:12px;max-width:85vw;text-align:center';document.body.appendChild(t);setTimeout(()=>t.remove(),3200);};
+const hav=(a,b,c,d)=>{const R=6371,r=x=>x*Math.PI/180,x=r(c-a),y=r(d-b),h=Math.sin(x/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));};
+const dir=(lat,lng)=>`https://www.google.com/maps/dir/?api=1&destination=${+lat},${+lng}&travelmode=driving`;
+const me=()=>C.me,isR=()=>me()&&me().role==='rider',rt=n=>(n||0)>=50?.10:.05;
+let myPos=null;const locate=()=>{try{navigator.geolocation.getCurrentPosition(p=>{myPos={lat:p.coords.latitude,lng:p.coords.longitude};if(currentTab==='rider_home')rerender();},()=>{},{enableHighAccuracy:true,timeout:15000,maximumAge:60000});}catch(e){}};
+const rerender=()=>{const a=document.activeElement;if(a&&/INPUT|TEXTAREA/.test(a.tagName)&&$('main-content')&&$('main-content').contains(a))return;try{renderCurrentTab();}catch(e){}};
+/* ---------- Fomu ya usajili ---------- */
+window.ctmRiderForm=()=>{let o=$('rd-ov');if(o)o.remove();const u=window.__fs&&window.__fs.auth.currentUser,R=window.ctmRegions||['Arusha'];
+  o=document.createElement('div');o.id='rd-ov';o.style.cssText='position:fixed;inset:0;z-index:350;background:#020617;overflow-y:auto;padding:16px';
+  o.innerHTML=`<div style="max-width:430px;margin:0 auto;color:#e2e8f0;font-size:13px"><p style="font-size:20px;font-weight:900;color:#38bdf8">🏍 Jisajili kama Boda</p><p style="color:#94a3b8;font-size:11px;margin:4px 0 10px">Utapokea kazi za kusafirisha oda kutoka maduka ya mkoa wako. Admin atahakiki kitambulisho chako kabla ya kuanza.</p>
+  <input id="rd-name" placeholder="Jina kamili" style="${IN}"><input id="rd-phone" type="tel" placeholder="Namba ya simu (0712345678)" style="${IN}"><input id="rd-plate" placeholder="Namba ya pikipiki (mf. MC 123 ABC)" style="${IN}">
+  <select id="rd-reg" style="${IN}">${R.map(r=>`<option>${E(r)}</option>`).join('')}</select><input id="rd-zone" placeholder="Kituo / eneo kuu (mf. Njiro, Sakina)" style="${IN}">
+  ${u?`<p style="color:#6ee7b7;font-size:11px">Umeingia kama ${E(u.email||'')}</p>`:`<input id="rd-email" type="email" placeholder="Email" style="${IN}"><input id="rd-pw" type="password" placeholder="Neno la siri (herufi 6+)" style="${IN}">`}
+  <p style="font-size:11px;color:#94a3b8;margin-top:8px">Picha ya kitambulisho (NIDA au leseni) - inaonekana na admin tu:</p><input id="rd-nida" type="file" accept="image/*" style="${IN}">
+  <label style="display:flex;gap:8px;font-size:11px;margin:10px 0"><input type="checkbox" id="rd-t"><span>Nakubali Vigezo na Masharti. Kamisheni ya CTM ni 5% ya nauli kwa safari 50 za kwanza, kisha 10%. Boda 50 wa kwanza wanajiunga bure; wanaofuata TZS 5,000 mara moja, inakatwa nusu ya kila nauli hadi ikamilike. Nauli inaingia Wallet yako OTP ya mteja ikithibitishwa.</span></label>
+  <p id="rd-err" class="hidden" style="color:#fca5a5;font-size:12px;margin-bottom:6px"></p>
+  <button id="rd-go" onclick="ctmRiderSubmit()" style="width:100%;background:#38bdf8;color:#020617;font-weight:800;padding:13px;border-radius:12px">Tuma Ombi</button>
+  <button onclick="document.getElementById('rd-ov').remove()" style="width:100%;color:#94a3b8;padding:10px;font-size:12px">Funga</button></div>`;document.body.appendChild(o);};
+/* ---------- Kazi wazi (realtime) ---------- */
+let jobs=[],jobsUn=null,jobsFor='';
+const startJobs=()=>{const m=me();if(!m||!m.isVerified||!FS())return;const key=m.uid+'|'+m.region;if(jobsUn&&jobsFor===key)return;if(jobsUn)jobsUn();jobsFor=key;const f=FS();
+  jobsUn=f.onSnapshot(f.query(f.collection(f.db,'jobs'),f.where('state','==','open'),f.where('region','==',m.region),f.limit(30)),s=>{jobs=s.docs.map(d=>d.data());rerender();},e=>console.warn('jobs',e.code));};
+/* ---------- Eneo la boda (live) wakati wa safari ---------- */
+let watchId=null,lastSent=0;
+const syncShare=()=>{const m=me();if(!m||m.role!=='rider'||!FS())return;const act=(C.S.orders||[]).filter(o=>o.riderUid===m.uid&&o.stage===3);
+  if(!act.length){if(watchId!=null){try{navigator.geolocation.clearWatch(watchId);}catch(e){}watchId=null;}return;}
+  if(watchId!=null)return;try{watchId=navigator.geolocation.watchPosition(p=>{const now=Date.now();if(now-lastSent<20000)return;lastSent=now;const f=FS();
+    (C.S.orders||[]).filter(o=>o.riderUid===m.uid&&o.stage===3).forEach(o=>f.setDoc(f.doc(f.db,'riderLoc',o.id),{riderUid:m.uid,customerUid:o.customerUid,vendorUid:o.vendorUid,lat:p.coords.latitude,lng:p.coords.longitude,ts:now,acc:Math.round(p.coords.accuracy||0)}).catch(e=>console.warn('loc',e.code)));
+    },()=>{},{enableHighAccuracy:true,maximumAge:10000,timeout:30000});}catch(e){}};
+setInterval(syncShare,8000);
+/* ---------- Kitendo za boda ---------- */
+const run=async(p,ok)=>{try{const r=await p;if(ok)toast(ok);return r;}catch(e){alert(e.message||e.code);return null;}};
+window.ctmRiderOnline=async on=>{const m=me();if(!m)return;if(on&&!m.isVerified)return alert('Subiri admin akuthibitishe kwanza.');if(on)locate();
+  try{const f=FS();await f.setDoc(f.doc(f.db,'accounts',m.uid),{isOnline:!!on},{merge:true});m.isOnline=!!on;toast(on?'Uko Online - utapata kazi mpya':'Uko Offline');rerender();}catch(e){alert('Imeshindwa: '+(e.code||e.message));}};
+window.ctmRiderZone=async()=>{const m=me(),z=(prompt('Kituo / eneo lako kuu:',m.zone||'')||'').replace(/[<>"'`]/g,'').trim();if(!z)return;try{const f=FS();await f.setDoc(f.doc(f.db,'accounts',m.uid),{zone:z},{merge:true});m.zone=z;rerender();}catch(e){alert('Imeshindwa');}};
+window.ctmAcceptJob=async id=>{const r=await run(call('acceptJob',{orderId:id}),'Umepata kazi! Nenda dukani');if(r){setTimeout(()=>{try{C.hydrate();}catch(e){}rerender();},900);}};
+window.ctmRiderRelease=async id=>{if(!confirm('Achia oda hii?'))return;const r=await run(call('releaseRider',{orderId:id}),'Umeachia oda');if(r)setTimeout(()=>{try{C.hydrate();}catch(e){}rerender();},900);};
+window.ctmRiderConfirm=async id=>{const v=($('rh-otp-'+id)||{}).value||'';if(!/^\d{4}$/.test(v.trim()))return alert('Weka OTP ya tarakimu 4 aliyonayo mteja.');
+  const r=await run(call('confirmDelivery',{orderId:id,otp:v.trim()}));if(!r)return;if(r.ok===false)return alert(r.error||'OTP si sahihi');alert('Hongera! Oda imekamilika, nauli imeingia kwenye Wallet yako.');setTimeout(()=>{try{C.hydrate();}catch(e){}rerender();},900);};
+/* ---------- Ukurasa wa Boda ---------- */
+window.ctmRiderHtml=()=>{const m=me();if(!m)return '';const st=m.isVerified?'✅ Amethibitishwa':m.riderStatus==='rejected'?'❌ Ombi limekataliwa':'⏳ Anasubiri uhakiki wa admin';
+  const mine=(C.S.orders||[]).filter(o=>o.riderUid===m.uid).sort((a,b)=>b.ts-a.ts),act=mine.filter(o=>o.stage<4),done=mine.filter(o=>o.stage===4).slice(0,5);
+  const cut=(m.riderDebt>0?`<p style="font-size:11px;color:#fbbf24">Deni la kujiunga: ${M(m.riderDebt)} (inakatwa nusu ya kila nauli hadi ikamilike).</p>`:'')+`<p style="font-size:10px;color:#94a3b8">Makato ya CTM kwenye nauli: ${(m.completedTrips||0)>=50?'10%':'5% (safari 50 za kwanza, umefanya '+(m.completedTrips||0)+'), kisha 10%'}.</p>`,cap=cut+((m.completedTrips||0)<5?`<p style="font-size:10px;color:#fbbf24">Safari 5 za kwanza: oda hadi TZS 100,000 tu (umefanya ${m.completedTrips||0}).</p>`:'');
+  const jl=jobs.map(j=>({j,km:myPos&&j.locMarked?hav(myPos.lat,myPos.lng,j.shopLat,j.shopLng):null})).sort((a,b)=>(a.km==null)-(b.km==null)||a.km-b.km);
+  return `<div class="p-4 space-y-3 w-full max-w-md mx-auto pb-24">
+  <div class="bg-slate-900 border border-sky-500/40 rounded-2xl p-4 space-y-2"><div class="flex justify-between items-start"><div><p class="text-sm font-black text-sky-300">🏍 ${E(m.name)}</p><p class="text-[11px] text-slate-400">${E(m.plate||'')} · ${E(m.region||'')} - ${E(m.zone||'')} <button onclick="ctmRiderZone()" class="underline text-sky-300">badili</button></p><p class="text-[11px] text-slate-300">${st} · Safari: ${m.completedTrips||0}</p></div>
+  <button onclick="ctmRiderOnline(${!m.isOnline})" class="${m.isOnline?'bg-emerald-500 text-slate-950':'bg-slate-700 text-white'} font-extrabold text-xs px-4 py-2 rounded-full">${m.isOnline?'● Online':'○ Offline'}</button></div>${cap}
+  ${m.riderStatus==='rejected'&&m.riderNote?`<p class="text-[11px] text-red-300">Sababu: ${E(m.riderNote)}</p>`:''}
+  <div class="flex gap-2"><button onclick="switchTab('wallet')" class="flex-1 bg-slate-800 text-emerald-300 text-xs font-bold py-2 rounded-xl">💰 Wallet ${M(m.walletBalance||0)}</button></div></div>
+  <h4 class="text-xs font-bold text-emerald-400">Kazi Zangu (${act.length})</h4>
+  ${act.length?act.map(o=>{const sh=o.stage===2,cu=o.loc&&o.loc.lat;return `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"><div class="flex justify-between text-[11px]"><b class="text-white">${o.id} · ${E(o.vendor)}</b><span class="text-emerald-400">${M(o.riderPay||Math.round((o.deliveryFee||0)*(1-rt(m.completedTrips))))}</span></div>
+    <p class="text-[11px] text-slate-300">${E(o.items)}</p>
+    <p class="text-[11px] ${sh?'text-amber-300':'text-sky-300'} font-bold">${sh?'1) Nenda dukani uchukue mzigo (mwenye duka atabonyeza "Nimemkabidhi")':'2) Mzigo uko kwako - mfikishie mteja'}</p>
+    ${sh?`<p class="text-[10px] text-slate-400">Duka: ${E(o.vendor)}</p>`:`<p class="text-[11px] text-slate-300">Mteja: ${E(o.customerName)} ${o.customerPhone?`· <a class="text-sky-300 underline" href="tel:${E(o.customerPhone)}">📞 ${E(o.customerPhone)}</a>`:''}</p>${cu?`<a href="${dir(o.loc.lat,o.loc.lng)}" target="_blank" class="block text-center bg-sky-500 text-slate-950 font-extrabold text-xs py-2.5 rounded-xl">🗺 Fungua Ramani (njia ya kwenda kwa mteja)</a>`:'<p class="text-[10px] text-amber-300">Mteja hajaweka eneo - mpigie simu.</p>'}`}
+    ${sh?`<div class="flex gap-2"><a id="shopmap-${o.id}" class="flex-1 text-center bg-slate-800 text-sky-300 text-xs font-bold py-2 rounded-xl" href="#" onclick="ctmShopMap('${o.id}');return false">🗺 Ramani ya Duka</a><button onclick="ctmRiderRelease('${o.id}')" class="bg-slate-800 text-red-300 text-xs px-3 rounded-xl">Achia</button></div>`:
+    `<div class="flex gap-2"><input id="rh-otp-${o.id}" inputmode="numeric" maxlength="4" placeholder="OTP ya mteja" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl px-3 text-sm text-white"><button onclick="ctmRiderConfirm('${o.id}')" class="bg-emerald-500 text-slate-950 font-extrabold text-xs px-4 rounded-xl">Thibitisha</button></div><p class="text-[10px] text-slate-500">Mteja akague mzigo kwanza, kisha akupe OTP. Weka app wazi ili mteja akuone ramani.</p>`}</div>`;}).join(''):'<p class="text-[11px] text-slate-500 text-center py-3">Huna kazi sasa.</p>'}
+  ${m.isVerified?`<h4 class="text-xs font-bold text-emerald-400">Kazi Wazi Mkoa wa ${E(m.region||'')} (${jl.length})</h4>${!m.isOnline?'<p class="text-[11px] text-amber-300">Washa Online ili upate taarifa za kazi mpya.</p>':''}
+  ${jl.length?jl.map(({j,km})=>`<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-1.5"><div class="flex justify-between text-xs"><b class="text-white">🏪 ${E(j.shopName)}</b><b class="text-emerald-400">${M(Math.round((j.fee||0)*(1-rt(m.completedTrips))))}</b></div>
+    <p class="text-[11px] text-slate-300">📍 ${E(j.shopLoc||j.region)}${km!=null?` · <b class="text-sky-300">${km.toFixed(1)} km kutoka ulipo</b>`:''}${j.km?` · safari ~${j.km} km`:''}</p>
+    <div class="flex gap-2">${j.locMarked?`<a href="${dir(j.shopLat,j.shopLng)}" target="_blank" class="flex-1 text-center bg-slate-800 text-sky-300 text-xs font-bold py-2 rounded-xl">🗺 Ramani ya Duka</a>`:''}<button onclick="ctmAcceptJob('${E(j.orderId)}')" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold text-xs py-2 rounded-xl">Kubali Kazi</button></div></div>`).join(''):'<p class="text-[11px] text-slate-500 text-center py-3">Hakuna kazi wazi sasa. Zikiingia utapata taarifa.</p>'}`:'<p class="text-[11px] text-slate-400">Ukishathibitishwa utaona kazi hapa.</p>'}
+  ${done.length?`<h4 class="text-xs font-bold text-slate-400">Zilizokamilika karibuni</h4>${done.map(o=>`<p class="text-[11px] text-slate-400">✔ ${o.id} · ${E(o.vendor)} · ${M(o.riderPay||0)}</p>`).join('')}`:''}
+  <button onclick="switchTab('akaunti_std')" class="w-full text-center text-[11px] text-slate-400 underline pt-2">Mipangilio ya akaunti / Toka</button></div>`;};
+window.ctmShopMap=async id=>{const o=(C.S.orders||[]).find(x=>x.id===id);if(!o)return;const f=FS();try{const q=await f.getDocs(f.query(f.collection(f.db,'accounts'),f.where('id','==',o.vendorId),f.limit(1)));const v=q.docs[0]&&q.docs[0].data();if(v&&v.locMarked&&v.lat)window.open(dir(v.lat,v.lng),'_blank');else alert('Duka halijaweka eneo kwenye ramani. Mpigie mwenye duka.');}catch(e){alert('Imeshindwa kupata eneo la duka');}};
+/* ---------- Tabo mpya + akaunti ya boda ---------- */
+const _rc=window.renderCurrentTab;
+window.renderCurrentTab=function(){const c=$('main-content');
+  if(currentTab!=='akaunti'&&currentTab!=='akaunti_std')window.__stdAcc=0;
+  if(currentTab==='akaunti_std'){currentTab='akaunti';window.__stdAcc=1;}
+  if(isR()&&currentTab==='akaunti'&&!window.__stdAcc)currentTab='rider_home';
+  if(currentTab==='rider_home'&&isR()){if(c)c.innerHTML=ctmRiderHtml();startJobs();syncShare();if(!myPos)locate();try{lucide.createIcons();}catch(e){}return;}
+  if(currentTab==='rider_admin'&&me()&&me().role==='admin'){if(c)c.innerHTML='<div id="ra-box" class="p-4 space-y-3 w-full max-w-md mx-auto pb-24"><p class="text-xs text-slate-400">Inapakia...</p></div>';ctmRiderAdminLoad();return;}
+  _rc();
+  if(currentTab==='admin'&&me()&&me().role==='admin'&&c&&!c.querySelector('#ra-btn'))c.insertAdjacentHTML('afterbegin','<div id="ra-btn" class="w-full max-w-md mx-auto px-4 pt-3"><button onclick="switchTab(\'rider_admin\')" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">🏍 Boda - Uhakiki &amp; Orodha</button></div>');};
+/* ---------- Admin: uhakiki ---------- */
+window.ctmRiderAdminLoad=async()=>{const f=FS(),box=$('ra-box');if(!box)return;
+  try{const q=await f.getDocs(f.query(f.collection(f.db,'accounts'),f.where('role','==','rider'),f.limit(60)));const L=q.docs.map(d=>d.data()).sort((a,b)=>(a.isVerified?1:0)-(b.isVerified?1:0)||b.id-a.id);
+    const pv={};await Promise.all(L.filter(a=>!a.isVerified).map(async a=>{try{const s=await f.getDoc(f.doc(f.db,'private',a.uid));if(s.exists())pv[a.uid]=s.data();}catch(e){}}));
+    box.innerHTML=`<div class="flex items-center gap-2"><button onclick="switchTab('admin')" class="bg-slate-800 text-slate-200 px-3 py-1.5 rounded-lg text-xs">←</button><p class="text-sm font-black text-sky-300">🏍 Boda (${L.length})</p></div>`+(L.length?L.map(a=>{const p=pv[a.uid]||{};return `<div class="bg-slate-900 border ${a.isVerified?'border-slate-800':'border-amber-500/50'} rounded-2xl p-3 space-y-2"><div class="flex justify-between text-xs"><b class="text-white">${E(a.name)}</b><span class="${a.isVerified?'text-emerald-400':a.riderStatus==='rejected'?'text-red-400':'text-amber-300'}">${a.isVerified?'✅ Verified':a.riderStatus==='rejected'?'❌ Rejected':'⏳ Pending'}</span></div>
+      <p class="text-[11px] text-slate-300">🏍 ${E(a.plate||'')} · ${E(a.region||'')} - ${E(a.zone||'')} · safari ${a.completedTrips||0}${a.isOnline?' · <b class="text-emerald-400">online</b>':''}</p>${p.phone?`<p class="text-[11px] text-slate-300">📞 <a class="underline text-sky-300" href="tel:${E(p.phone)}">${E(p.phone)}</a> · ${E(p.email||'')}</p>`:''}
+      ${!a.isVerified&&p.nida?`<a href="${E(p.nida)}" target="_blank"><img src="${E(p.nida)}" class="w-full max-h-56 object-contain rounded-xl border border-slate-700 bg-black"></a>`:''}
+      <div class="flex gap-2">${a.isVerified?`<button onclick="ctmRiderVerify(${a.id},false)" class="flex-1 bg-slate-800 text-red-300 text-xs font-bold py-2 rounded-xl">Sitisha</button>`:`<button onclick="ctmRiderVerify(${a.id},true)" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold text-xs py-2 rounded-xl">Thibitisha</button><button onclick="ctmRiderVerify(${a.id},false)" class="flex-1 bg-red-500/90 text-white font-extrabold text-xs py-2 rounded-xl">Kataa</button>`}</div></div>`;}).join(''):'<p class="text-xs text-slate-400 text-center py-8">Hakuna boda bado.</p>');
+  }catch(e){box.innerHTML='<p class="text-xs text-red-300">Imeshindwa kupakia: '+E(e.code||e.message)+'</p>';}};
+window.ctmRiderVerify=async(id,ok)=>{let reason='';if(!ok){reason=prompt('Sababu (itaonekana kwa boda):','Kitambulisho hakisomeki')||'';if(!reason)return;}
+  const r=await run(call('verifyRider',{id,ok,reason}),ok?'Boda amethibitishwa':'Umekataa/Umesitisha');if(r)ctmRiderAdminLoad();};
+/* ---------- Mwenye duka: Tafuta Boda ---------- */
+window.ctmDispatch=async id=>{const o=(C.S.orders||[]).find(x=>x.id===id),m=me();if(!o||!m)return;const boss=m.role==='dalali'?((C.S.accounts||[]).find(a=>a.id===m.parentId)||m):m,region=boss.region||(boss.selectedRegions&&boss.selectedRegions[0])||'';
+  let ov=$('dp-ov');if(ov)ov.remove();ov=document.createElement('div');ov.id='dp-ov';ov.style.cssText='position:fixed;inset:0;z-index:340;background:rgba(0,0,0,.8);display:flex;align-items:flex-end;justify-content:center';
+  ov.innerHTML=`<div style="background:#0f172a;border-radius:20px 20px 0 0;width:100%;max-width:460px;max-height:80vh;overflow-y:auto;padding:16px;color:#e2e8f0"><div style="display:flex;justify-content:space-between"><b style="color:#38bdf8">🏍 Tafuta Boda - ${E(o.id)}</b><button onclick="document.getElementById('dp-ov').remove()">✕</button></div>
+  <p style="font-size:11px;color:#94a3b8;margin:6px 0">Nauli: ${M(o.deliveryFee)} (boda anapata nauli ukitoa makato ya CTM: 5% kwa safari 50 za kwanza za boda, kisha 10%). Mkoa: ${E(region)}</p>
+  <button onclick="ctmDispatchGo('${o.id}')" style="width:100%;background:#10b981;color:#022c22;font-weight:800;padding:12px;border-radius:12px;margin:6px 0">📢 Acha wazi - boda wa kwanza kukubali ndiye atakuja</button>
+  <p style="font-size:11px;color:#94a3b8;margin:8px 0 4px">Au chagua boda (waliothibitishwa na Online):</p><div id="dp-list" style="font-size:12px;color:#94a3b8">Inatafuta...</div></div>`;document.body.appendChild(ov);
+  try{const f=FS(),q=await f.getDocs(f.query(f.collection(f.db,'accounts'),f.where('role','==','rider'),f.where('region','==',region),f.where('isVerified','==',true),f.where('isOnline','==',true),f.limit(20)));
+    const loc=String(boss.location||'').toLowerCase(),L=q.docs.map(d=>d.data()).sort((a,b)=>(loc.includes(String(b.zone||'~').toLowerCase())?1:0)-(loc.includes(String(a.zone||'~').toLowerCase())?1:0));
+    const need=(o.goods||o.total)>100000;
+    $('dp-list').innerHTML=L.length?L.map(r=>{const nb=(r.completedTrips||0)<5&&need;return `<div style="display:flex;justify-content:space-between;align-items:center;background:#020617;border:1px solid #1e293b;border-radius:12px;padding:9px;margin:5px 0"><div><b style="color:#fff">${E(r.name)}</b>${loc.includes(String(r.zone||'~').toLowerCase())?' <span style="color:#34d399;font-size:10px">karibu nawe</span>':''}<br><span style="font-size:10px">${E(r.plate||'')} · ${E(r.zone||'')} · safari ${r.completedTrips||0}</span></div>${nb?'<span style="font-size:10px;color:#fbbf24">mpya: oda kubwa hairuhusiwi</span>':`<button onclick="ctmDispatchGo('${o.id}',${r.id})" style="background:#38bdf8;color:#020617;font-weight:800;font-size:11px;padding:7px 12px;border-radius:10px">Chagua</button>`}</div>`;}).join(''):'Hakuna boda Online sasa kwenye mkoa huu. Unaweza kuacha wazi - watakapowasha Online wataiona.';}catch(e){$('dp-list').textContent='Imeshindwa kupakia orodha: '+(e.code||e.message);}};
+window.ctmDispatchGo=async(id,rid)=>{const r=await run(call('dispatchOrder',rid?{orderId:id,riderId:rid}:{orderId:id,open:true}));if(!r)return;const ov=$('dp-ov');if(ov)ov.remove();toast(r.assigned?'Boda '+r.assigned+' amepewa oda':'Imetangazwa kwa boda ('+(r.notified||0)+' wamearifiwa)');setTimeout(()=>{try{C.hydrate();}catch(e){}rerender();},900);};
+window.ctmVendorRelease=async id=>{if(!confirm('Ondoa boda huyu kwenye oda?'))return;const r=await run(call('releaseRider',{orderId:id}),'Boda ameondolewa');if(r)setTimeout(()=>{try{C.hydrate();}catch(e){}rerender();},900);};
+const _rvo=window.renderVendorOrders;
+window.renderVendorOrders=function(){let h=_rvo.apply(this,arguments);const S=C.S;
+  h=h.replace(/<button onclick="ctmShipOrder\('([^']+)'\)"[^>]*>Tuma Mzigo<\/button>/g,(m0,id)=>{const o=S.orders.find(x=>x.id===id);if(!o||o.fulfillment!=='Delivery'||!['boda','legacy'].includes(o.deliveryMode||'legacy'))return m0;
+    if(o.riderUid)return `<div class="flex-1 space-y-1"><p class="text-[11px] text-sky-300 font-bold">🏍 ${E(o.riderName)} · ${E(o.riderPlate)} ${o.riderPhone?`<a href="tel:${E(o.riderPhone)}" class="underline">📞</a>`:''}</p><div class="flex gap-1"><button onclick="ctmShipOrder('${id}')" class="flex-1 bg-emerald-500 text-slate-950 font-extrabold py-2 rounded-xl text-xs">✅ Nimemkabidhi Mzigo</button><button onclick="ctmVendorRelease('${id}')" class="bg-slate-800 text-red-300 px-2 rounded-xl text-[11px]">Ondoa</button></div></div>`;
+    if(o.dispatch==='open')return `<div class="flex-1 space-y-1"><p class="text-[11px] text-amber-300">⏳ Inasubiri boda wa kukubali...</p><button onclick="ctmShipOrder('${id}')" class="w-full bg-slate-800 text-slate-200 font-bold py-1.5 rounded-xl text-[11px]">Tuma mwenyewe badala yake</button></div>`;
+    return `<button onclick="ctmDispatch('${id}')" class="flex-1 bg-sky-500 text-slate-950 font-extrabold py-2 rounded-xl text-xs">🏍 Tafuta Boda</button><button onclick="ctmShipOrder('${id}')" class="bg-slate-800 text-slate-200 font-bold px-3 rounded-xl text-[11px]">Tuma mwenyewe</button>`;});
+  h=h.replace(/<input id="vo-otp-([^"]+)"[^>]*><button onclick="ctmConfirmDelivery\('[^']+'\)"[^>]*>Thibitisha<\/button>/g,(m0,id)=>{const o=S.orders.find(x=>x.id===id);if(!o||!o.riderUid)return m0;
+    return `<div class="flex-1 space-y-1"><p class="text-[11px] text-sky-300">🏍 ${E(o.riderName)} yuko njiani. Mteja atampa boda OTP ukifika.</p><button onclick="ctmTrack('${id}')" class="w-full bg-slate-800 text-sky-300 font-bold py-1.5 rounded-xl text-[11px]">📍 Ona boda ramani</button></div>`;});
+  return h;};
+/* ---------- Mteja: taarifa za boda + ramani live ---------- */
+const _fl=window.ctmFareLine;
+window.ctmFareLine=function(o){let h=_fl?_fl(o):'';if(o.fulfillment!=='Delivery')return h;
+  if(o.dispatch==='open'&&o.stage===2)h+='<p class="text-[11px] text-amber-300">🔎 Inatafutwa boda wa kukuletea...</p>';
+  if(o.riderUid&&o.stage<4)h+=`<div class="mt-1 bg-sky-500/10 border border-sky-500/30 rounded-lg p-2 text-[11px]"><b class="text-sky-300">🏍 ${E(o.riderName)} · ${E(o.riderPlate)}</b> ${o.riderPhone?`<a href="tel:${E(o.riderPhone)}" class="underline text-sky-200">📞 Piga</a>`:''}<br><span class="text-slate-300">${o.stage===3?'Yuko njiani. Mpe OTP yako baada ya kukagua mzigo.':'Anakuja kuchukua mzigo dukani.'}</span><br><button onclick="ctmTrack('${o.id}')" class="mt-1 bg-sky-500 text-slate-950 font-extrabold px-3 py-1 rounded-lg">📍 Fuatilia ramani</button></div>`;
+  return h;};
+let trkUn=null;
+window.ctmTrack=id=>{const o=(C.S.orders||[]).find(x=>x.id===id),f=FS();if(!o||!f)return;let ov=$('trk-ov');if(ov)ov.remove();if(trkUn){trkUn();trkUn=null;}
+  ov=document.createElement('div');ov.id='trk-ov';ov.style.cssText='position:fixed;inset:0;z-index:345;background:#020617;display:flex;flex-direction:column';
+  ov.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;color:#fff"><b style="color:#38bdf8">📍 Boda - ${E(o.id)}</b><button id="trk-x" style="font-size:18px">✕</button></div><div id="trk-info" style="padding:0 14px 8px;font-size:12px;color:#94a3b8">Inasubiri eneo la boda (hutumwa akiwa njiani)...</div><iframe id="trk-map" style="flex:1;border:0;background:#0f172a" loading="lazy"></iframe><div id="trk-act" style="padding:10px 14px"></div>`;document.body.appendChild(ov);
+  $('trk-x').onclick=()=>{if(trkUn){trkUn();trkUn=null;}ov.remove();};
+  trkUn=f.onSnapshot(f.doc(f.db,'riderLoc',id),s=>{if(!s.exists())return;const d=s.data(),dest=o.loc&&o.loc.lat?o.loc:null,pts=[[d.lat,d.lng]].concat(dest?[[dest.lat,dest.lng]]:[]),la=pts.map(p=>p[0]),lo=pts.map(p=>p[1]),pad=.006,
+      bb=[Math.min(...lo)-pad,Math.min(...la)-pad,Math.max(...lo)+pad,Math.max(...la)+pad].join(',');
+    $('trk-map').src=`https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${d.lat},${d.lng}`;
+    const km=dest?hav(d.lat,d.lng,dest.lat,dest.lng):null,ago=Math.max(0,Math.round((Date.now()-d.ts)/1000));
+    $('trk-info').innerHTML=`🏍 ${E(o.riderName||'Boda')}: ${km!=null?`<b style="color:#34d399">${km.toFixed(1)} km</b> kutoka kwa mteja · `:''}imesasishwa sekunde ${ago} zilizopita (alama ya ramani = boda)`;
+    $('trk-act').innerHTML=`<a href="https://www.google.com/maps/search/?api=1&query=${d.lat},${d.lng}" target="_blank" style="display:block;text-align:center;background:#38bdf8;color:#020617;font-weight:800;padding:11px;border-radius:12px;font-size:13px">Fungua kwenye Google Maps</a>`;},e=>{$('trk-info').textContent='Huna ruhusa au safari haijaanza.';});};
+/* ---------- Bango la boda kwenye ukurasa wa Akaunti ya kawaida ---------- */
+const _rc2=window.renderCurrentTab;
+window.renderCurrentTab=function(){_rc2();const c=$('main-content');if(isR()&&currentTab==='akaunti'&&c&&!c.querySelector('#rd-bn'))c.insertAdjacentHTML('afterbegin','<div id="rd-bn" class="w-full max-w-md px-4 pt-3"><button onclick="switchTab(\'rider_home\')" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">🏍 Rudi kwenye Kazi za Boda</button></div>');};
+window.addEventListener('load',()=>setTimeout(()=>{if(isR()){startJobs();syncShare();}},3000));
 })();
 </script>
 </body>

@@ -10,7 +10,7 @@ const rid=()=>Date.now()*1000+Math.floor(Math.random()*1000),P=u=>db.doc('privat
 /* Msomaji wa SMS (mitandao yote). Kinachoshindikana kinaenda kwa admin. */
 function parse(t){t=String(t||'').replace(/\s+/g,' ');
   const tok=(t.match(/\b[A-Za-z0-9][A-Za-z0-9.]{7,24}[A-Za-z0-9]\b/g)||[]).find(x=>/[A-Za-z]/.test(x)&&/\d/.test(x)&&!/^(\+?255|0)\d+$/.test(x));
-  const LAB='(?:Transaction ID|Transaction No|Trans(?:action)? ?(?:ID|No)|Muamala ID|Muamala|Miamala|Reference(?: No)?|Kumbukumbu|Ref(?: No)?\\.?|TxnId|Txn ID|Trx ?ID|TID)';
+  const LAB='(?:TXN|Tnx|Txn|Transaction ID|Transaction No|Trans(?:action)? ?(?:ID|No)|Muamala ID|Muamala|Miamala|Reference(?: No)?|Kumbukumbu|Ref(?: No)?\\.?|TxnId|Txn ID|Trx ?ID|TID)';
   const id=(t.match(new RegExp(LAB+'[:.\\s#-]*(?:ID|No|namba|nambari|number)?[:.\\s#-]*([A-Za-z0-9][A-Za-z0-9.]{6,24}[A-Za-z0-9])','i'))||[])[1]||tok;
   const am=(t.match(/(?:TZS|Tshs?)\.?\s?([\d][\d,]*(?:\.\d+)?)/i)||t.match(/([\d][\d,]*(?:\.\d+)?)\s?(?:TZS|Tshs?)/i)||[])[1];
   const fr=(t.match(/(?:kutoka kwa|kutoka|from)\s+(.+?)(?=\s+(?:tarehe|mnamo|saa|on|at|Salio|Balance|New|Muamala|Kumbukumbu|Ref|Transaction|Trans|kwa|for|Lipa|malipo)\b|\s*\.\s|\s*\.\s*$|$)/i)||[])[1]||'';
@@ -22,7 +22,7 @@ function parse(t){t=String(t||'').replace(/\s+/g,' ');
   return{fee:fe?Math.round(parseFloat(fe.replace(/,/g,''))):0,txId:id&&id.toUpperCase(),amount:am?Math.round(parseFloat(am.replace(/,/g,''))):0,src,name:nm,phone:ph?ph.slice(-9):'',date:dt||''};}
 /* Pesa iliyoingia au iliyotoka? Pesa iliyotoka (umetuma, withdraw, umelipa...) HAIKUBALIWI kamwe kama malipo. */
 const IN_RE=/(received|umepokea|imepokelewa|umepokelewa|zimeingia|imeingia|umewekewa|credited|deposited|umetumiwa)/i,OUT_RE=/(\bsent to\b|umetuma|imetumwa kwa|umelipa|withdraw|umetoa|imetolewa|paid to|bill payment|airtime|umenunua)/i;
-const direction=t=>{const i=IN_RE.test(t),o=OUT_RE.test(t);return i&&!o?'in':o&&!i?'out':i&&o?'mixed':'unknown';};
+const direction=t=>{/* Halotel: 'IMETHIBITISHWA! TXN: ... imetumwa kwa <namba ya malipo>' = uthibitisho wa pesa iliyoingia kwa mpokeaji; 'IMEFANIKIWA! Tnx.. Umetuma.. Salio jipya' = taarifa ya mtumaji (haikubaliwi) */if(/imethibitishwa/i.test(t)&&/\b(?:TXN|Tnx)\b/i.test(t)&&!/umetuma|salio jipya|\bada\s*:/i.test(t))return 'in';const i=IN_RE.test(t),o=OUT_RE.test(t);return i&&!o?'in':o&&!i?'out':i&&o?'mixed':'unknown';};
 /* Mtumaji anayeruhusiwa: majina ya mitandao ya pesa/benki (mf. MPESA, TIGOPESA, AirtelMoney, HALOPESA). Namba za kawaida za simu ZINAKATALIWA
    (mtu angeweza kutuma SMS feki kwenye simu ya kupokea). Ongeza zaidi kwa env SMS_SENDERS="15200,JINA"; SMS_ALLOW_ANY=1 inazima ukaguzi (majaribio tu). */
 const SENDERS=/mpesa|m-pesa|vodacom|tigo|mixx|yas|airtel|halo|ttcl|t-pesa|tpesa|azam|selcom|crdb|nmb|nbc|equity|stanbic|exim|dtb|absa/i;

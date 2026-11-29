@@ -18,7 +18,8 @@ service cloud.firestore { match /databases/{db}/documents {
 
   match /accounts/{uid} {
     allow read: if signed() || resource.data.role in ['vendor','dalali'];
-    allow create: if signed() && request.auth.uid == uid && request.resource.data.role in ['customer','vendor','dalali']
+    allow create: if signed() && request.auth.uid == uid && request.resource.data.role in ['customer','vendor','dalali','rider']
+      && (request.resource.data.role != 'rider' || (request.resource.data.get('isVerified', false) == false && request.resource.data.get('completedTrips', 0) == 0 && request.resource.data.get('isOnline', false) == false && request.resource.data.get('riderStatus', 'pending') == 'pending' && txt(request.resource.data.get('plate', '')) && txt(request.resource.data.get('zone', '')) && txt(request.resource.data.get('region', ''))))
       && txt(request.resource.data.get('name','')) && txt(request.resource.data.get('shopName',''))
       && request.resource.data.get('verified', false) == false
       && request.resource.data.get('needsPlan', true) == true
@@ -31,7 +32,7 @@ service cloud.firestore { match /databases/{db}/documents {
           && get(/databases/$(db)/documents/invites/$(request.resource.data.inviteCode)).data.pct == request.resource.data.pct
           && request.resource.data.get('isApproved', false) == false));
     allow create: if signed() && request.auth.uid == uid && isAdminEmail() && request.resource.data.role == 'admin';
-    allow update: if signed() && request.auth.uid == uid && !resource.data.get('frozen', false) && none(['frozen','frozenAt','frozenBy','frozenReason','role','uid','id','pct','parentId','isApproved','suspended','paidUntil','verified','paymentStatus','registrationDebt','totalPaidTowardDebt','feePlan','giftNo','needsPlan','monthLoan','loanTotal','loanAt','autoLoan','loanOfferAt','loanWarnAt'])
+    allow update: if signed() && request.auth.uid == uid && !resource.data.get('frozen', false) && none(['frozen','frozenAt','frozenBy','frozenReason','riderNotified','riderDebt','slotGiven','isVerified','completedTrips','riderStatus','riderNote','role','uid','id','pct','parentId','isApproved','suspended','paidUntil','verified','paymentStatus','registrationDebt','totalPaidTowardDebt','feePlan','giftNo','needsPlan','monthLoan','loanTotal','loanAt','autoLoan','loanOfferAt','loanWarnAt'])
       && txt(request.resource.data.get('name','')) && txt(request.resource.data.get('shopName','')) && txt(request.resource.data.get('bio',''));
     allow update: if signed() && request.auth.uid == uid && isAdminEmail() && only(['role','isApproved']);
     allow update: if signed() && request.auth.uid == uid && resource.data.role == 'admin' && only(['role']);
@@ -99,7 +100,22 @@ service cloud.firestore { match /databases/{db}/documents {
     allow update: if false;
     allow delete: if hasAcc() && resource.data.from == myId();
   }
-  match /orders/{id} { allow read: if signed() && request.auth.uid in [resource.data.customerUid, resource.data.vendorUid, resource.data.get('brokerUid','')]; allow write: if false; }
+  match /orders/{id} { allow read: if signed() && request.auth.uid in [resource.data.customerUid, resource.data.vendorUid, resource.data.get('brokerUid',''), resource.data.get('riderUid','')]; allow write: if false; }
+  /* Kazi wazi za boda: zinaandikwa na server tu. Boda aliyethibitishwa anaziona zote (anachuja mkoa wake kwenye app); mwenye duka anaona zake. */
+  match /jobs/{id} { allow read: if hasAcc() && ((acc().data.role == 'rider' && acc().data.get('isVerified', false) == true) || resource.data.vendorUid == request.auth.uid); allow write: if false; }
+  /* Eneo la boda (live) wakati wa safari tu: boda aliyepewa oda ndiye anaandika; mteja, mwenye duka na admin wanasoma. */
+  match /riderLoc/{id} {
+    allow read: if hasAcc() && (request.auth.uid in [resource.data.riderUid, resource.data.customerUid, resource.data.vendorUid] || isAdm());
+    allow create, update: if hasAcc() && request.resource.data.riderUid == request.auth.uid
+      && exists(/databases/$(db)/documents/orders/$(id))
+      && get(/databases/$(db)/documents/orders/$(id)).data.get('riderUid', '') == request.auth.uid
+      && get(/databases/$(db)/documents/orders/$(id)).data.stage == 3
+      && request.resource.data.customerUid == get(/databases/$(db)/documents/orders/$(id)).data.customerUid
+      && request.resource.data.vendorUid == get(/databases/$(db)/documents/orders/$(id)).data.vendorUid
+      && request.resource.data.lat is number && request.resource.data.lng is number
+      && request.resource.data.keys().hasOnly(['riderUid','customerUid','vendorUid','lat','lng','ts','acc']);
+    allow delete: if false;
+  }
   match /orderSecrets/{id} { allow read: if signed() && resource.data.customerUid == request.auth.uid; allow write: if false; }
   match /notifs/{id} {
     allow read: if signed() && resource.data.toUid == request.auth.uid;

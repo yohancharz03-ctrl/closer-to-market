@@ -112,3 +112,37 @@ V55
 
 V56
 - Compression ya picha/video imeondolewa (ilipunguza ubora na kuchelewesha). Upakiaji sasa ni wa asili moja kwa moja kwa Cloudinary; utoaji wa video umerudi kama ulivyokuwa.
+
+V57
+- SMS Halotel: "IMETHIBITISHWA! TXN:" inatambuliwa kama pesa iliyoingia; "IMEFANIKIWA! Tnx ... Umetuma" (ya mtumaji) inapuuzwa. Labels TXN/Tnx zimeongezwa kwenye msomaji.
+
+V58
+- Ikoni mpya ya AI (nyota ya AI + lebo "AI", gradient) na kishale cha kuificha ukingoni (tab ndogo ya kurudisha); hali inakumbukwa.
+
+V59 (BODA - usafirishaji)
+- Akaunti ya Boda (role 'rider'): usajili kwenye ukurasa wa kuingia ("Nataka kuwa Boda"): jina, simu, pikipiki, mkoa, kituo, picha ya NIDA (private; admin tu). Admin anathibitisha (Admin > Boda). Boda anawasha Online/Offline.
+- Mwenye duka: oda ikilipwa (Delivery boda) -> "Tafuta Boda": chagua boda (mkoa sawa, verified, online, wa karibu juu) AU acha wazi (boda wa kwanza kukubali anapata, transaction). "Nimemkabidhi Mzigo" -> njiani.
+- Boda wapya (safari <5): oda hadi TZS 100,000 tu.
+- Boda anaona kazi wazi za mkoa wake (realtime), umbali kutoka alipo hadi dukani, ramani ya duka na ya mteja (Google Maps directions, bila ada), simu ya mteja baada ya kupewa oda.
+- Mteja: jina/namba ya boda, kupiga simu, ramani live (OpenStreetMap) eneo la boda linatumwa kila sekunde 20 wakati wa safari tu.
+- OTP: mteja anampa boda; boda anaingiza (majaribio 5 kisha kufungiwa dakika 30). Pesa: mwenye duka = mauzo - 5% (kama zamani), boda = nauli - 5% CTM, CTM = 5% mauzo + 5% nauli -> Wallet ya admin. Oda bila boda (mwenye duka anatuma mwenyewe) inabaki kama zamani.
+- Wallet/toa pesa/payout inafanya kazi kwa boda.
+- DEPLOY: firebase deploy --only functions + rules (firebase deploy --config firebase.production.json --only firestore:rules,functions) + Netlify.
+
+V60
+- Makato ya CTM kwenye nauli ya boda: 5% kwa safari 50 za kwanza za boda, kisha 10% (kila boda kwa idadi yake ya safari). Imeandikwa kwenye Vigezo na Masharti (kifungu cha Boda) na kwenye ukurasa wa boda.
+- CTM Assistance (AI): maarifa yameongezwa (boda, Trusted/NIDA, mkopo, cashback, pickup/delivery, oda kuchelewa, maoni, mawasiliano) na maelezo ya OTP/wallet/makato yamesasishwa.
+- KUMBUKA: cashback kwenye seva (functions/index.js CASHBACK) ni 1% ingawa maelezo yanasema 4% - amua asilimia sahihi.
+
+V61
+- Cashback ya kila mwezi (tarehe 1): mteja 2% ya manunuzi, mwenye duka 4% ya mauzo ya bidhaa, boda 2% ya nauli. Zinatoka Wallet ya admin. Hakuna ada ya kujiunga kwa boda.
+
+V62
+- Cashback: 1% kwa mteja (manunuzi), 1% kwa mwenye duka (mauzo ya bidhaa), 1% kwa boda (nauli); mzunguko wa mwezi wa kila mtu unaanza siku aliyojiunga; mwezi bila shughuli = sifuri. Function mpya dailyCashback (kila siku 03:00). monthlyCashback imeondolewa - firebase ikiuliza kuifuta, jibu Yes.
+- Boda: 50 wa kwanza (kuthibitishwa) wanajiunga bure; wanaofuata deni la TZS 5,000 linalokatwa nusu ya kila nauli (baada ya makato ya CTM) hadi liishe. Haiwezi kubadilishwa na boda mwenyewe (rules).
+
+V63
+- Cashback sasa ni kwa wenye maduka waliolipa ada tu: 2% ya mauzo ya bidhaa, mzunguko wa mwezi wa duka (tangu lilipojiunga). Maduka ya ofa ya bure (paymentStatus=gift) hayapati; yakilipa ada (paid) yanaanza. Mteja na boda hawapati (CB kwenye functions/index.js, rahisi kuwasha baadaye). Imeongezwa kwenye Vigezo na AI.
+
+V64
+- Cashback ya duka sasa ni 2% ya JUMLA ya pesa alizopokea (netToShop ya oda zilizokamilika za mzunguko), si kwa kila bidhaa.
