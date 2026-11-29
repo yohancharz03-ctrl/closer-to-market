@@ -30,7 +30,7 @@ setTimeout(()=>{if(!window.__cloudReady)show('Firebase haijapakia. Angalia intan
             100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
         }
         .live-pulse { animation: pulse-ring 2s infinite; }
-        .story-ring { background: linear-gradient(45deg, #f59e0b, #ec4899, #8b5cf6); }
+        .story-ring { background: linear-gradient(45deg, #0ea5e9, #0284c7, #06b6d4); }
         .story-ring-seen { background: #64748b; }
         .dynamic-map { height: 260px; width: 100%; border-radius: 1rem; z-index: 10; }
         .fade-stories { transition: opacity 0.3s ease; }
@@ -1005,10 +1005,10 @@ if (window.CTM_FIREBASE_CONFIG) {
                                 <div class="px-5 pb-5 space-y-4">
                                     <div class="flex items-end justify-between -mt-12 relative z-10">
                                         <div class="relative">
-                                            <div class="w-20 h-20 rounded-2xl p-[2px] bg-slate-950 border-2 border-pink-500 shadow-xl overflow-hidden story-ring">
+                                            <div class="w-20 h-20 rounded-2xl p-[2px] bg-slate-950 border-2 border-sky-500 shadow-xl overflow-hidden story-ring">
                                                 <img src="${vendor.imgUrl}" class="w-full h-full object-cover rounded-xl border-2 border-slate-950">
                                             </div>
-                                            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-pink-500 border-2 border-slate-950 rounded-full live-pulse"></span>
+                                            <span class="absolute -bottom-1 -right-1 w-4 h-4 bg-sky-500 border-2 border-slate-950 rounded-full live-pulse"></span>
                                         </div>
                                         <div class="flex flex-col gap-1.5 items-end">
                                             <div class="flex items-center gap-2">
@@ -1485,7 +1485,7 @@ if (window.CTM_FIREBASE_CONFIG) {
                         </div>
                         <form onsubmit="handleSendMessageInChat(event)" class="flex gap-2 pt-2">
                             <button type="button" onclick="ctmAttach()" class="bg-slate-800 text-emerald-400 font-black text-lg px-3 rounded-xl" title="Ambatisha">+</button><button type="button" onclick="ctmEmoji()" class="bg-slate-800 text-lg px-2.5 rounded-xl" title="Emoji">😊</button><button type="button" id="vn-btn" onclick="ctmVoice()" class="bg-slate-800 text-lg px-2.5 rounded-xl" title="Voice note">🎤</button><input type="text" id="chat-msg-input" placeholder="Andika ujumbe wako..." required class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 text-xs text-white focus:outline-none focus:border-emerald-500">
-                            <button type="submit" class="bg-emerald-500 text-slate-950 font-extrabold px-4 py-3 rounded-xl text-xs shadow">Tuma</button>
+                            <button type="submit" aria-label="Tuma" title="Tuma" class="bg-emerald-500 text-slate-950 font-extrabold px-3.5 py-3 rounded-xl text-xs shadow flex items-center justify-center"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.5 11.2 20.6 3.3c.8-.3 1.5.4 1.2 1.2L13.9 22c-.3.8-1.4.8-1.7 0l-2.4-6.1-6.1-2.4c-.8-.3-.8-1.4-.1-1.7zm7.9 2.3 1.5 3.7 5.3-11.6-9.9 6.2 3.1 1.7z"/></svg></button>
                         </form>
                     </div>
                 `;
@@ -3115,6 +3115,8 @@ window.ctmCam=()=>{const st=myStream();if(!st)return;const t=st.getVideoTracks()
 window.ctmMic=()=>{const st=myStream();if(!st)return;const t=st.getAudioTracks()[0];if(!t)return;t.enabled=!t.enabled;setState('mic',t.enabled);paintCtl();};
 window.ctmBig=el=>el.classList.toggle('lvbig');
 window.ctmLiveHost=()=>!!(room&&room.host);
+window.ctmLiveRecover=()=>{if(!room)return false;try{if(room.host){if(!lk&&!lkP)lkStartHost();}else{const l=cur();if(l){const r=vpcs[l.hostId];if(r&&r._pc&&['failed','disconnected','closed'].includes(r._pc.connectionState)){try{r.close();}catch(e){}delete vpcs[l.hostId];}
+if(!vpcs[l.hostId])watch(l.hostId,'lv-rv');if(!lk&&!lkP&&ENGINE()!=='webrtc')lkConnect(false).catch(()=>{});}}}catch(e){console.warn('recover',e);}return true;};
 function reqToast(l){if(!room.host)return;room.rs=room.rs||new Set();L().liveMsgs.filter(m=>m.liveId===l.id&&m.kind==='req'&&Date.now()-m.ts<300000&&!(l.guests||[]).some(g=>g.id===m.from)).forEach(m=>{const k=m.from+'_'+m.ts;if(!room.rs.has(k)){room.rs.add(k);alert('✋ '+m.name+' anaomba kupandishwa. Bonyeza 🎤 kuona.');}});}
 function close(){clearInterval(t1);clearInterval(t2);closeRtc();if(cam){cam.getTracks().forEach(t=>t.stop());cam=null;}const o=$('live-ov');if(o)o.remove();room=null;}
 window.ctmLeaveLive=()=>{const l=cur(),h=room&&room.host;if(h&&l){l.status='ended';const S=L();S.liveMsgs=S.liveMsgs.filter(m=>m.liveId!==l.id);C.persist();}close();if(h){C.hydrate();switchTab('akaunti');}};
@@ -4811,9 +4813,20 @@ body.ctm-ai-off #ai-tab{display:flex}
 var K='ctm_ai_off',SP='<svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/><path d="M19 14l.9 2.6 2.6.9-2.6.9L19 21l-.9-2.6-2.6-.9 2.6-.9z" opacity=".85"/><path d="M5 15l.7 1.8 1.8.7-1.8.7L5 20l-.7-1.8-1.8-.7 1.8-.7z" opacity=".7"/></svg>';
 function g(){try{return localStorage.getItem(K)==='1';}catch(e){return false;}}
 function set(o){document.body.classList.toggle('ctm-ai-off',o);try{localStorage.setItem(K,o?'1':'0');}catch(e){}}
+var PK='ctm_ai_pos';
+function drag(b,h){var sx,sy,ox,oy,mv=false,dn=false;
+ function place(x,y){var w=b.offsetWidth||46,H=b.offsetHeight||46;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-H-4,y));b.style.setProperty('left',x+'px','important');b.style.setProperty('top',y+'px','important');b.style.setProperty('right','auto','important');b.style.setProperty('bottom','auto','important');h.style.right='auto';h.style.bottom='auto';h.style.left=Math.min(innerWidth-24,x+w-8)+'px';h.style.top=Math.max(0,y-14)+'px';return[x,y];}
+ try{var q=JSON.parse(localStorage.getItem(PK)||'null');if(q)place(q[0],q[1]);}catch(e){}
+ b.style.touchAction='none';
+ b.addEventListener('pointerdown',function(e){var r=b.getBoundingClientRect();dn=true;mv=false;sx=e.clientX;sy=e.clientY;ox=r.left;oy=r.top;try{b.setPointerCapture(e.pointerId);}catch(x){}});
+ b.addEventListener('pointermove',function(e){if(!dn)return;var dx=e.clientX-sx,dy=e.clientY-sy;if(!mv&&Math.abs(dx)+Math.abs(dy)<8)return;mv=true;place(ox+dx,oy+dy);e.preventDefault();});
+ function up(){if(!dn)return;dn=false;if(mv){try{var r=b.getBoundingClientRect();localStorage.setItem(PK,JSON.stringify([Math.round(r.left),Math.round(r.top)]));}catch(e){}}}
+ b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
+ b.addEventListener('click',function(e){if(mv){e.stopImmediatePropagation();e.preventDefault();mv=false;}},true);
+ addEventListener('resize',function(){var r=b.getBoundingClientRect();place(r.left,r.top);});}
 function init(){var b=document.getElementById('ai-btn');if(!b||b.dataset.v58)return;b.dataset.v58='1';b.innerHTML=SP+'<span class="ai-tag">AI</span>';b.style.position='fixed';b.setAttribute('aria-label','CTM Assistance (AI)');
  var h=document.createElement('button');h.id='ai-hide';h.setAttribute('aria-label','Ficha AI');h.textContent='›';h.onclick=function(){set(true);};document.body.appendChild(h);
- var t=document.createElement('button');t.id='ai-tab';t.setAttribute('aria-label','Onyesha AI');t.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/></svg>';t.onclick=function(){set(false);};document.body.appendChild(t);set(g());}
+ var t=document.createElement('button');t.id='ai-tab';t.setAttribute('aria-label','Onyesha AI');t.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="#fff"><path d="M12 2l1.9 5.6L19.5 9.5l-5.6 1.9L12 17l-1.9-5.6L4.5 9.5l5.6-1.9z"/></svg>';t.onclick=function(){set(false);};document.body.appendChild(t);set(g());drag(b,h);}
 if(document.getElementById('ai-btn'))init();else window.addEventListener('DOMContentLoaded',function(){setTimeout(init,0);});
 })();
 </script>
@@ -4950,6 +4963,46 @@ window.ctmTrack=id=>{const o=(C.S.orders||[]).find(x=>x.id===id),f=FS();if(!o||!
 const _rc2=window.renderCurrentTab;
 window.renderCurrentTab=function(){_rc2();const c=$('main-content');if(isR()&&currentTab==='akaunti'&&c&&!c.querySelector('#rd-bn'))c.insertAdjacentHTML('afterbegin','<div id="rd-bn" class="w-full max-w-md px-4 pt-3"><button onclick="switchTab(\'rider_home\')" class="w-full bg-sky-500 text-slate-950 font-extrabold py-3 rounded-xl text-xs">🏍 Rudi kwenye Kazi za Boda</button></div>');};
 window.addEventListener('load',()=>setTimeout(()=>{if(isR()){startJobs();syncShare();}},3000));
+})();
+</script>
+<style id="ctm-net-css">
+#ctm-net{position:fixed;left:50%;top:8px;transform:translate(-50%,-140%);z-index:2147483000;max-width:92vw;padding:8px 14px;border-radius:999px;font:600 13px/1.3 system-ui,sans-serif;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.35);transition:transform .3s;pointer-events:none;text-align:center}
+#ctm-net.on{transform:translate(-50%,0)}
+#ctm-net.slow{background:#d97706}#ctm-net.off{background:#dc2626}#ctm-net.ok{background:#16a34a}
+</style>
+<script id="ctm-net-js">
+(function(){
+var el=document.createElement('div');el.id='ctm-net';document.body.appendChild(el);
+var st='ok',hideT=null,busy=false,fails=0,tick=0;
+function show(c,t,keep){el.className=c+' on';el.textContent=t;clearTimeout(hideT);if(keep)hideT=setTimeout(function(){el.className=c;},keep);}
+function live(){return !!document.getElementById('live-ov');}
+function recover(){try{if(window.ctmLiveRecover)ctmLiveRecover();}catch(e){}}
+function soft(){try{if(typeof window.renderCurrentTab!=='function')return;var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))return;if(live())return;renderCurrentTab();}catch(e){}}
+function set(n){
+  if(n===st){if(n!=='ok'&&live())recover();return;}
+  var prev=st;st=n;
+  if(n==='off')show('off',live()?'❌ Mtandao umekatika — live inajaribu kuunganisha tena...':'❌ Hakuna mtandao. Inajaribu tena kiotomatiki...');
+  else if(n==='slow')show('slow',live()?'📶 Mtandao ni dhaifu — live inaweza kusimama kidogo. Tunajaribu...':'📶 Mtandao ni dhaifu, inapakia taratibu...');
+  else{show('ok','✅ Mtandao umerudi',2500);recover();if(prev==='off')setTimeout(soft,800);}
+  if(n!=='ok'&&live())recover();
+}
+function ping(){
+  if(busy)return;
+  if(navigator.onLine===false){fails++;set('off');return;}
+  busy=true;var t0=Date.now(),ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){try{ctl&&ctl.abort();}catch(e){}},6000);
+  fetch('/firebase-messaging-sw.js?_n='+t0,{method:'HEAD',cache:'no-store',signal:ctl?ctl.signal:undefined}).then(function(){
+    clearTimeout(to);busy=false;var d=Date.now()-t0;fails=0;
+    var c=navigator.connection;var weak=d>2500||(c&&(c.effectiveType==='slow-2g'||c.effectiveType==='2g'));
+    set(weak?'slow':'ok');
+  }).catch(function(){clearTimeout(to);busy=false;fails++;set(fails>=2?'off':'slow');});
+}
+window.addEventListener('offline',function(){fails=2;set('off');});
+window.addEventListener('online',function(){fails=0;setTimeout(ping,300);});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(ping,300);});
+if(navigator.connection&&navigator.connection.addEventListener)navigator.connection.addEventListener('change',function(){setTimeout(ping,300);});
+setInterval(function(){tick++;if(live()||st!=='ok'||tick%4===0)ping();},3000);
+setTimeout(ping,2000);
+window.ctmNetState=function(){return st;};
 })();
 </script>
 </body>

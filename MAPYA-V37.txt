@@ -146,3 +146,15 @@ V63
 
 V64
 - Cashback ya duka sasa ni 2% ya JUMLA ya pesa alizopokea (netToShop ya oda zilizokamilika za mzunguko), si kwa kila bidhaa.
+
+V65 - HALI YA MTANDAO
+- Bango juu: "Mtandao ni dhaifu" (machungwa), "Hakuna mtandao" (nyekundu), "Mtandao umerudi" (kijani).
+- Ndani ya Live: ujumbe wa kuunganisha tena + kuunganisha upya kiotomatiki (mtazamaji na mwenye live) bila kufunga live.
+- Mtandao ukirudi baada ya kukatika, ukurasa unajifresh kwa upole (haufuti ulichoandika).
+- Hakuna mabadiliko ya functions/rules. Deploy Netlify tu.
+
+V66
+- Ikoni ya AI inaburutwa kwa kidole (nafasi inahifadhiwa).
+- Kitufe cha chat sasa ni ikoni ya ndege ya karatasi.
+- Mduara wa profile ya duka ni bluu ya bahari (si pink).
+- Netlify tu.
