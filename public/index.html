@@ -4450,10 +4450,10 @@ window.ctmPayOrder=id=>{const o=(C.S.orders||[]).find(x=>x.id===id);if(!o)return
 window.ctmFareRow=function(o){if(typeof o.goods!=='number'||o.fulfillment!=='Delivery')return '';
   let h=`<p class="text-[11px] text-slate-300">🚚 ${modeTxt(o)} ${fmt(o.deliveryFee||0)}${o.distanceKm?` · ${o.distanceKm} km`:''}${o.feeBy==='vendor'?' (umebadilisha)':''}</p>`;
   if(o.deliveryMode==='bus'&&o.stand)h+=`<p class="text-[10px] text-sky-300">🚌 Mteja anapokea: ${E(o.stand)}${o.destRegion?' ('+E(o.destRegion)+')':''}</p>`;
-  if(o.payStatus==='PENDING')h+=`${o.negotiate?'<p class="text-[11px] text-amber-300 font-bold">💬 Mteja anaomba kujadili nauli</p>':''}<button onclick="ctmEditFee('${o.id}')" class="mt-1 bg-amber-500 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-lg">✏️ Badilisha nauli</button> <span class="text-[10px] text-slate-500">(hadi mteja alipe)</span>`;
+  if(o.payStatus==='PENDING')h+=`${o.negotiate?'<p class="text-[11px] text-amber-300 font-bold">💬 Mteja anaomba kujadili nauli</p>':''}<button onclick="ctmEditFee('${o.id}')" class="mt-1 bg-amber-500 text-slate-950 font-extrabold text-[11px] px-3 py-1.5 rounded-lg">${o.deliveryMode==='bus'?'🚌 Weka / ongeza / futa nauli ya basi':'✏️ Badilisha nauli'}</button> <span class="text-[10px] text-slate-500">(hadi mteja alipe)</span>`;
   return h;};
 window.ctmEditFee=id=>{const o=(C.S.orders||[]).find(x=>x.id===id);if(!o)return;
-  ctmPrompt('Nauli mpya ya oda '+id+' (TZS). Weka 0 kama ni bure:',String(o.deliveryFee||0),async v=>{if(v==null)return;const n=Math.round(+String(v).replace(/[^\d.]/g,''));if(!(n>=0&&n<=500000))return alert('Weka nauli kati ya 0 na 500,000.');
+  ctmPrompt(o.deliveryMode==='bus'?'🚌 Nauli ya basi ya mzigo huu (TZS). Wewe ndiye unajua bei halisi ya kusafirisha: ongeza au punguza kulingana na ukubwa wa mzigo, au weka 0 kuifuta:':'Nauli mpya ya oda '+id+' (TZS). Weka 0 kama ni bure:',String(o.deliveryFee||0),async v=>{if(v==null)return;const n=Math.round(+String(v).replace(/[^\d.]/g,''));if(!(n>=0&&n<=500000))return alert('Weka nauli kati ya 0 na 500,000.');
     try{const r=await window.__call('setDeliveryFee',{orderId:id,fee:n});tst('Nauli imebadilishwa. Jumla mpya '+fmt(r.total));try{C.hydrate();renderCurrentTab();}catch(e){}}catch(e){alert(e.message||'Imeshindwa kubadilisha nauli');}});};
 /* Muuzaji: weka bei zake za nauli */
 window.ctmFareSettings=function(){const me=C.me;if(!me||me.role!=='vendor')return;const c=F.cfg(me),inp='w-full bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs text-white',on=k=>!(c.off&&c.off[k]);
@@ -5006,6 +5006,52 @@ if(navigator.connection&&navigator.connection.addEventListener)navigator.connect
 setInterval(function(){tick++;if(live()||st!=='ok'||tick%4===0)ping();},3000);
 setTimeout(ping,2000);
 window.ctmNetState=function(){return st;};
+})();
+</script>
+<style id="ctm-season-css">
+#ctm-sn{position:fixed;inset:0;z-index:45;pointer-events:none}
+#ctm-lights{position:fixed;top:0;left:0;right:0;height:22px;z-index:52;pointer-events:none;overflow:hidden}
+#ctm-lights i{position:absolute;top:2px;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:ctmBulb 1.6s ease-in-out infinite;box-shadow:0 0 6px 1px currentColor}
+#ctm-lights i::before{content:'';position:absolute;left:2px;top:-3px;width:3px;height:3px;background:#475569;border-radius:1px}
+#ctm-lights:before{content:'';position:absolute;left:-5%;right:-5%;top:-8px;height:16px;border-bottom:1.5px solid #475569;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.7}
+@keyframes ctmBulb{0%,100%{opacity:1}50%{opacity:.35}}
+.ctm-orn{position:fixed;top:44px;width:22px;z-index:52;pointer-events:none;transform-origin:50% -20px;animation:ctmSw 3.2s ease-in-out infinite}
+.ctm-orn:before{content:'';display:block;width:1px;height:18px;background:#94a3b8;margin:0 auto}
+.ctm-orn b{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto;box-shadow:inset -3px -3px 5px rgba(0,0,0,.3),inset 2px 2px 4px rgba(255,255,255,.5)}
+@keyframes ctmSw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+body.ctm-xm header.fixed{box-shadow:0 3px 0 0 rgba(255,255,255,.9),0 5px 8px rgba(186,230,253,.25)}
+body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky){position:relative}
+body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky)::after{content:'';position:absolute;left:10%;right:10%;top:-1px;height:6px;background:radial-gradient(circle at 10px 0,#fff 5px,transparent 6px) 0 0/22px 6px repeat-x,#fff;background-color:transparent;border-radius:0 0 6px 6px;opacity:.9;pointer-events:none;z-index:2;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+#ctm-eid{position:fixed;top:56px;right:8px;z-index:52;pointer-events:none;font-size:20px;filter:drop-shadow(0 0 6px rgba(250,204,21,.6));animation:ctmSw 3.6s ease-in-out infinite;transform-origin:50% -10px}
+#ctm-eid.l{right:auto;left:8px}
+@media (prefers-reduced-motion:reduce){#ctm-lights i,.ctm-orn,#ctm-eid{animation:none}}
+</style>
+<script id="ctm-season-js">
+(function(){
+/* Mapambo ya msimu: Xmas/Mwaka Mpya = 30 Nov hadi 8 Jan; Idd = siku chache (kalenda ya Kiislamu). Hayazibi vitu (pointer-events:none).
+   Kujaribu/kuzima: localStorage.ctm_season = 'xmas' | 'eid' | 'off' (futa ili irudi otomatiki). */
+function kind(){var f='';try{f=localStorage.getItem('ctm_season')||'';}catch(e){}
+ if(f==='off')return '';if(f==='xmas'||f==='eid')return f;
+ var d=new Date(),m=d.getMonth()+1,day=d.getDate();
+ if((m===11&&day>=30)||m===12||(m===1&&day<=8))return 'xmas';
+ try{var p={};new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{day:'numeric',month:'numeric'}).formatToParts(d).forEach(function(x){p[x.type]=+x.value;});
+  if((p.month===9&&p.day>=30)||(p.month===10&&p.day<=3)||(p.month===12&&p.day>=9&&p.day<=12))return 'eid';}catch(e){}
+ return '';}
+var k=kind();if(!k)return;
+if(k==='eid'){['',' l'].forEach(function(c,i){var e=document.createElement('div');e.id=i?'ctm-eid2':'ctm-eid';e.className=c.trim();e.textContent=i?'✨':'🌙';if(i){e.style.cssText='left:8px;right:auto;font-size:16px;';}document.body.appendChild(e);});return;}
+document.body.classList.add('ctm-xm');
+var C=['#ef4444','#22c55e','#facc15','#38bdf8','#f472b6'],L=document.createElement('div');L.id='ctm-lights';
+var n=Math.ceil(innerWidth/26);for(var i=0;i<n;i++){var b=document.createElement('i');b.style.left=(i*26+6)+'px';b.style.top=(2+Math.round(5*Math.sin(i*Math.PI/ (n/3))+4))+'px';b.style.color=b.style.background=C[i%5];b.style.animationDelay=((i%5)*0.3)+'s';L.appendChild(b);}
+document.body.appendChild(L);
+[['left:10px','#ef4444'],['right:10px','#facc15']].forEach(function(o){var e=document.createElement('div');e.className='ctm-orn';e.style.cssText=o[0];e.innerHTML='<b style="background:'+o[1]+'"></b>';document.body.appendChild(e);});
+/* theluji inayoanguka (nyepesi) */
+if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+var cv=document.createElement('canvas');cv.id='ctm-sn';document.body.appendChild(cv);var x=cv.getContext('2d'),W,H,F=[],N=innerWidth<500?26:40;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}rs();addEventListener('resize',rs);
+for(i=0;i<N;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,v:.4+Math.random()*.9,d:Math.random()*6});
+var last=0;function fr(t){requestAnimationFrame(fr);if(document.hidden||t-last<33)return;last=t;x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();
+ F.forEach(function(f){f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}x.moveTo(f.x+f.r,f.y);x.arc(f.x,f.y,f.r,0,6.3);});x.fill();}
+requestAnimationFrame(fr);
 })();
 </script>
 </body>

@@ -168,3 +168,9 @@ V68
 - Profile ya duka inadimu-dimu nyekundu + alama "LIVE" duka likiwa live (gusa kuingia live).
 - Admin/Boda sasa wanaweza kutoa pesa (kizuizi cha "Mteja hawezi kutoa pesa" kiliondolewa).
 - Netlify tu.
+
+V69
+- Mapambo ya msimu otomatiki: Xmas/Mwaka Mpya 30 Nov - 8 Jan (taa, mipira, theluji, theluji kidogo kwenye cards/header); Idd (mwezi + nyota) siku chache tu. Hayazibi vitu.
+- Kuzima/kujaribu: localStorage.ctm_season = off|xmas|eid.
+- Nauli ya basi: muuzaji anaandika wazi kuiweka/kuongeza/kufuta kabla mteja hajalipa.
+- Netlify tu.
