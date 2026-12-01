@@ -12,6 +12,66 @@
   schedule = "* * * * *"
 
 [[redirects]]
+  from = "/"
+  query = {product = ":id"}
+  to = "/.netlify/functions/share?k=product&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/index.html"
+  query = {product = ":id"}
+  to = "/.netlify/functions/share?k=product&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/"
+  query = {shop = ":id"}
+  to = "/.netlify/functions/share?k=shop&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/index.html"
+  query = {shop = ":id"}
+  to = "/.netlify/functions/share?k=shop&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/"
+  query = {reel = ":id"}
+  to = "/.netlify/functions/share?k=reel&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/index.html"
+  query = {reel = ":id"}
+  to = "/.netlify/functions/share?k=reel&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/"
+  query = {offer = ":id"}
+  to = "/.netlify/functions/share?k=offer&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/index.html"
+  query = {offer = ":id"}
+  to = "/.netlify/functions/share?k=offer&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/"
+  query = {live = ":id"}
+  to = "/.netlify/functions/share?k=live&id=:id"
+  status = 200
+  force = true
+[[redirects]]
+  from = "/index.html"
+  query = {live = ":id"}
+  to = "/.netlify/functions/share?k=live&id=:id"
+  status = 200
+  force = true
+[[redirects]]
   from = "/firebase-config.js"
   to = "/.netlify/functions/firebase-config"
   status = 200

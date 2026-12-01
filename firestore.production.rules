@@ -56,13 +56,13 @@ service cloud.firestore { match /databases/{db}/documents {
   }
   match /reels/{id} {
     allow read: if true;
-    allow create: if ver() && hasAcc() && request.resource.data.vendorId == myId() && txt(request.resource.data.get('title',''));
+    allow create: if (ver() || isAdm()) && hasAcc() && request.resource.data.vendorId == myId() && txt(request.resource.data.get('title',''));
     allow update: if hasAcc() && (resource.data.vendorId == myId() || (only(['likes']) && likeOk()));
     allow delete: if hasAcc() && resource.data.vendorId == myId();
   }
   match /stories/{id} {
     allow read: if true;
-    allow create: if ver() && hasAcc() && request.resource.data.ownerId == myId();
+    allow create: if (ver() || isAdm()) && hasAcc() && request.resource.data.ownerId == myId();
     allow update: if hasAcc() && (resource.data.ownerId == myId() || (only(['likes']) && likeOk()));
     allow delete: if hasAcc() && resource.data.ownerId == myId();
   }

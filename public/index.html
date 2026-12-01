@@ -1021,7 +1021,7 @@ if (window.CTM_FIREBASE_CONFIG) {
                                                     ${vendor.isFollowing ? 'Following' : 'Follow Duka'}
                                                 </button>
                                             </div>
-                                            <button onclick="openVendorProducts(${vendor.id})" class="flex items-center gap-1 bg-slate-800 text-emerald-400 text-[11px] font-bold px-3 py-1.5 rounded-xl border border-slate-700 shadow">
+                                            <button onclick="openVendorProducts(${vendor.id})" class="ctm-disco flex items-center gap-1 bg-slate-800 text-emerald-400 text-[11px] font-bold px-3 py-1.5 rounded-xl border border-slate-700 shadow">
                                                 <i data-lucide="eye" class="w-3.5 h-3.5"></i> Angalia Bidhaa
                                             </button>
                                         </div>
@@ -2571,7 +2571,7 @@ window.handleSendMessageInChat=function(e){
   e.preventDefault();
   const inp=document.getElementById('chat-msg-input'),text=inp.value.trim().slice(0,1000),c=S.chats.find(c=>c.id===activeChatId);
   if(!text||!me||!c)return;
-  (S.msgs[c.id]=S.msgs[c.id]||[]).push({from:me.id,text,ts:now()});
+  (S.msgs[c.id]=S.msgs[c.id]||[]).push(Object.assign({from:me.id,text,ts:now()},window.ctmRplTake?ctmRplTake():{}));
   c.ts=now();c.read=c.read||{};c.read[me.id]=now();
   persist();hydrate();renderCurrentTab();
 };
@@ -2702,7 +2702,7 @@ const EMO='😀 😁 😂 😊 😍 😎 🙏 👍 👏 🔥 ❤️ 🎉 😢 �
 const STK=[['📦','Mzigo umefika'],['🚚','Uko njiani'],['💰','Nimelipa'],['🤝','Tukubaliane bei'],['🙏','Asante sana'],['✅','Oda imethibitishwa'],['⏳','Subiri kidogo'],['❤️','Karibu tena']];
 window.ctmMsgHtml=m=>m.sticker?`<div class="text-center"><div class="text-5xl">${m.sticker[0]}</div><div class="text-[10px] text-slate-300 font-bold">${C.esc(m.sticker[1])}</div></div>`:
   !m.att?'':m.att.type==='audio'?`${ctmVnHtml(m.att.data)}`:m.att.type==='image'?`<img src="${m.att.data}" onclick="ctmView(this.src,'image')" class="rounded-xl max-h-52 mb-1 cursor-zoom-in">`:m.att.type==='video'?`<div class="relative inline-block mb-1 cursor-pointer" onclick="ctmViewEl(this)"><video src="${m.att.data}#t=0.1" preload="metadata" muted playsinline class="rounded-xl max-h-52"></video><span class="absolute inset-0 flex items-center justify-center text-5xl text-white drop-shadow">▶</span></div>`:`<a href="${m.att.data}" download="${C.esc(m.att.name)}" class="text-emerald-400 underline text-[11px]">📎 ${C.esc(m.att.name)}</a>`;
-function send(extra,text){const S=C.S,me=C.me,c=S.chats.find(c=>c.id===activeChatId);if(!c)return;(S.msgs[c.id]=S.msgs[c.id]||[]).push(Object.assign({from:me.id,text:text||'',ts:Date.now()},extra));c.ts=Date.now();c.read=c.read||{};c.read[me.id]=Date.now();C.persist();C.hydrate();renderCurrentTab();}
+function send(extra,text){const S=C.S,me=C.me,c=S.chats.find(c=>c.id===activeChatId);if(!c)return;(S.msgs[c.id]=S.msgs[c.id]||[]).push(Object.assign({from:me.id,text:text||'',ts:Date.now()},extra,window.ctmRplTake?ctmRplTake():{}));c.ts=Date.now();c.read=c.read||{};c.read[me.id]=Date.now();C.persist();C.hydrate();renderCurrentTab();}
 window.ctmAttach=()=>{let f=$('chat-file');if(!f){f=document.createElement('input');f.type='file';f.id='chat-file';f.accept='image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.txt';f.style.display='none';
   f.onchange=()=>{const x=f.files[0];if(!x)return;if(x.size>1.5*1024*1024)return toast('Faili ni kubwa (max 1.5MB kwenye toleo la majaribio)');const r=new FileReader();r.onload=()=>send({att:{type:x.type.startsWith('image/')?'image':x.type.startsWith('video/')?'video':'file',name:x.name,data:r.result}});r.readAsDataURL(x);f.value='';};document.body.appendChild(f);}f.click();};
 window.ctmEmoji=()=>{let p=$('emo-panel');if(p){p.remove();return;}const f=document.querySelector('form[onsubmit^="handleSendMessageInChat"]');if(!f)return;
@@ -3181,7 +3181,7 @@ window.ctmProfile=id=>{const a=C.S.accounts.find(x=>x.id===id);if(!a)return;cons
 const C=window.__ctm,$=id=>document.getElementById(id),esc=C.esc;
 window.ctmTick=(c,m,o)=>{if(((c.read&&c.read[o.id])||0)>=m.ts)return ' <span class="text-sky-400 font-black">✓✓</span>';return ' <span class="text-slate-400">'+(ctmDot(o.id)?'✓✓':'✓')+'</span>';};
 const shrink=(d,max=800,q=.6)=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,max/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',q));};i.onerror=rej;i.src=d;});
-const sendExtra=extra=>{const S=C.S,c=S.chats.find(x=>x.id===activeChatId);if(!c)return;(S.msgs[c.id]=S.msgs[c.id]||[]).push(Object.assign({from:C.me.id,text:'',ts:Date.now()},extra));c.ts=Date.now();c.read=c.read||{};c.read[C.me.id]=Date.now();C.persist();C.hydrate();renderCurrentTab();};
+const sendExtra=extra=>{const S=C.S,c=S.chats.find(x=>x.id===activeChatId);if(!c)return;(S.msgs[c.id]=S.msgs[c.id]||[]).push(Object.assign({from:C.me.id,text:'',ts:Date.now()},extra,window.ctmRplTake?ctmRplTake():{}));c.ts=Date.now();c.read=c.read||{};c.read[C.me.id]=Date.now();C.persist();C.hydrate();renderCurrentTab();};
 window.ctmAttach=()=>{let f=$('chat-file');if(!f){f=document.createElement('input');f.type='file';f.id='chat-file';f.accept=window.CTM_CLOUD_MEDIA?'image/*,video/*,audio/*,.pdf,.txt,.doc,.docx,.xls,.xlsx':'image/*,.pdf,.txt,.doc,.docx';f.style.display='none';document.body.appendChild(f);}
   f.onchange=()=>{const x=f.files[0];f.value='';if(!x)return;const r=new FileReader();r.onload=async()=>{try{
     if(x.type.startsWith('image/'))return sendExtra({att:{type:'image',name:x.name,data:await shrink(r.result)}});
@@ -3564,7 +3564,17 @@ window.ctmUpFile=async(f,b)=>{const c=window.CTM_CLOUD_CFG,vid=f.type.startsWith
     if(!j.secure_url)throw new Error((j.error&&j.error.message)||'Cloudinary imekataa');ctmProg('Imepakiwa ✓',100);return j.secure_url;}
     catch(e){if(vid||f.size>700000)throw new Error('Kupakia kumeshindwa: '+e.message);}}
   if(vid&&f.size>700000)throw new Error('Video kubwa inahitaji Cloudinary (preset iwe Unsigned).');return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>rej(new Error('Simu imeshindwa kusoma faili'));r.readAsDataURL(f);});};
-window.ctmSSPublish=async()=>{if(!S0||!S0.file)return;const b=$('ss-pub');b.disabled=true;b.textContent='Inapakia...';ctmProg('Inaandaa...',2);try{const media=await ctmUpFile(S0.file,b),music=S0.mus?(ctmProg('Inabana muziki (sekunde chache)...',null),await ctmMusicSmall(S0.mus,S0.musStart,S0.type==='video'?Math.min(45,S0.te-S0.ts):20)):null;if(S0.reel){const C0=window.__ctm,th=/res\.cloudinary\.com.*\/video\/upload\//.test(media)?media.replace('/video/upload/','/video/upload/so_'+(S0.ts||0).toFixed(1)+',w_480/').replace(/\.\w+$/,'.jpg'):'';
+window.ctmMusicWav=async(f,st,len)=>{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();let buf;try{buf=await ac.decodeAudioData(await f.arrayBuffer());}finally{try{ac.close();}catch(e){}}
+  const s0=Math.max(0,Math.min(st||0,buf.duration-3)),dur=Math.max(3,Math.min(len||20,45,buf.duration-s0)),sr=22050,n=Math.floor(dur*sr),ratio=buf.sampleRate/sr,i0=Math.floor(s0*buf.sampleRate),nc=buf.numberOfChannels,D=[];for(let c=0;c<nc;c++)D.push(buf.getChannelData(c));
+  const out=new Int16Array(n),k=Math.max(1,Math.round(ratio));for(let j=0;j<n;j++){const p=i0+Math.floor(j*ratio);let a=0,m=0;for(let q=0;q<k;q++){const ix=p+q;for(let c=0;c<nc;c++){const v=D[c][ix];if(v!==undefined){a+=v;m++;}}}const v=m?a/m:0;out[j]=Math.max(-1,Math.min(1,v))*32767;}
+  const h=new DataView(new ArrayBuffer(44)),w=(o,t)=>{for(let i=0;i<t.length;i++)h.setUint8(o+i,t.charCodeAt(i));};w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVE');w(12,'fmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,sr,true);h.setUint32(28,sr*2,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
+  return new Blob([h,out],{type:'audio/wav'});};
+window.ctmUpQuiet=blob=>{const c=window.CTM_CLOUD_CFG;return new Promise((res,rej)=>{if(!(window.CTM_CLOUD_MEDIA&&c))return rej(new Error('no-cloud'));const x=new XMLHttpRequest(),fd=new FormData();fd.append('file',blob,'m.'+(blob.type==='audio/wav'?'wav':'mp3'));fd.append('upload_preset',c.preset);x.open('POST','https://api.cloudinary.com/v1_1/'+c.cloud+'/auto/upload');x.onload=()=>{try{const j=JSON.parse(x.responseText);j.secure_url?res(j.secure_url):rej(new Error('cloud'));}catch(e){rej(e);}};x.onerror=()=>rej(new Error('net'));x.send(fd);});};
+/* Muziki: unakatwa papo hapo (si kurekodi) na kupakiwa sambamba na picha/video */
+window.ctmMusicPublish=async(f,st,len)=>{let blob=null;try{blob=await ctmMusicWav(f,st,len);}catch(e){}
+  try{const u=await ctmUpQuiet(blob||f);window.__musTrim=!!blob;return u;}catch(e){}
+  return await ctmMusicSmall(f,st,len);};
+window.ctmSSPublish=async()=>{if(!S0||!S0.file)return;const b=$('ss-pub');b.disabled=true;b.textContent='Inapakia...';ctmProg('Inapakia...',2);try{const [media,music]=await Promise.all([ctmUpFile(S0.file,b),(S0.mus&&!S0.reel)?ctmMusicPublish(S0.mus,S0.musStart,S0.type==='video'?Math.min(45,S0.te-S0.ts):20):Promise.resolve(null)]);if(S0.reel){const C0=window.__ctm,th=/res\.cloudinary\.com.*\/video\/upload\//.test(media)?media.replace('/video/upload/','/video/upload/so_'+(S0.ts||0).toFixed(1)+',w_480/').replace(/\.\w+$/,'.jpg'):'';
       C0.S.reels.unshift({id:C0.nid(),vendorId:currentUser.id,shopName:currentUser.shopName||currentUser.name||'CTM',title:(S0.cap||'Tangazo la CTM').slice(0,150),videoUrl:media,thumbnail:th,views:'1',productId:null,likes:[],ts:Date.now(),trimStart:S0.ts,trimEnd:S0.te});
       ctmProgOff();ctmSSClose();C0.persist();C0.hydrate();switchTab('reels');alert('Reel imechapishwa kwa wote');return;}
     const story={id:Date.now(),name:currentUser.shopName||currentUser.name,img:currentUser.imgUrl,mediaUrl:media,text:S0.cap||'Stori mpya!',type:S0.type,seen:false,isLive:false};
@@ -3587,7 +3597,7 @@ window.ctmAfterHydrate=function(){if(_ch)_ch();try{const me=C.me,S=C.S;if(!me)re
 const C=window.__ctm,$=id=>document.getElementById(id),esc=C.esc;
 /* ---- Matukio ya usalama ---- */
 const seen={};
-window.ctmSec=(kind,ref)=>{try{const f=window.__fs,me=C.me;if(!f||!me)return;const k=kind+'|'+ref,now=Date.now();if(seen[k]&&now-seen[k]<60000)return;seen[k]=now;
+window.ctmSec=(kind,ref)=>{try{const f=window.__fs,me=C.me;if(!f||!me)return;if(me.role==='admin'){console.warn('admin write denied (si tahadhari):',kind,ref);return;}const k=kind+'|'+ref,now=Date.now();if(seen[k]&&now-seen[k]<60000)return;seen[k]=now;
   const id=C.nid();f.setDoc(f.doc(f.db,'security',String(id)),{id,uid:me.uid||'',email:me.email||'',role:me.role||'',kind,ref:String(ref||'').slice(0,200),ua:(navigator.userAgent||'').slice(0,120),ts:now}).catch(()=>{});
   C.S.accounts.filter(a=>a.role==='admin'&&a.id!==me.id).forEach(a=>C.notify(a.id,'⚠ Tahadhari ya Usalama','Usalama',esc(kind)+' - '+esc(me.email||me.name||'mtumiaji')+' ('+esc(String(ref).slice(0,60))+')'));}catch(e){}};
 const LBL={'write-denied':'Jaribio la kuandika data bila ruhusa','admin-access-denied':'Jaribio la kuingia ukurasa wa Admin'};
@@ -3801,7 +3811,7 @@ const flat=S=>{const o={};COLS.forEach(c=>o[c]={});
 let applying=false,tm=null,adminOn=false;
 const apply=()=>{applying=true;
   const S={seq:1000,msgs:{}};['accounts','products','reels','stories','orders','chats','notifs','requests','invites','complaints','lives','liveMsgs','ledger','offers','security','reviews','feedback','verifications'].forEach(c=>S[c]=Object.values(maps[c]));
-  Object.values(maps.messages).forEach(m=>{(S.msgs[m.chatId]=S.msgs[m.chatId]||[]).push({from:m.from,text:m.text||'',ts:m.ts,att:m.att,sticker:m.sticker});});
+  Object.values(maps.messages).forEach(m=>{(S.msgs[m.chatId]=S.msgs[m.chatId]||[]).push({from:m.from,text:m.text||'',ts:m.ts,att:m.att,sticker:m.sticker,reply:m.reply});});
   Object.values(S.msgs).forEach(l=>l.sort((a,b)=>a.ts-b.ts));
   ['chats','notifs','orders'].forEach(c=>S[c].sort((a,b)=>(b.ts||0)-(a.ts||0)));
   const u=auth.currentUser,a=u&&S.accounts.find(x=>x.uid===u.uid);
@@ -5010,21 +5020,15 @@ window.ctmNetState=function(){return st;};
 </script>
 <style id="ctm-season-css">
 #ctm-sn{position:fixed;inset:0;z-index:45;pointer-events:none}
-#ctm-lights{position:fixed;top:0;left:0;right:0;height:22px;z-index:52;pointer-events:none;overflow:hidden}
-#ctm-lights i{position:absolute;top:2px;width:7px;height:10px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;animation:ctmBulb 1.6s ease-in-out infinite;box-shadow:0 0 6px 1px currentColor}
-#ctm-lights i::before{content:'';position:absolute;left:2px;top:-3px;width:3px;height:3px;background:#475569;border-radius:1px}
-#ctm-lights:before{content:'';position:absolute;left:-5%;right:-5%;top:-8px;height:16px;border-bottom:1.5px solid #475569;border-radius:0 0 50% 50%/0 0 100% 100%;opacity:.7}
-@keyframes ctmBulb{0%,100%{opacity:1}50%{opacity:.35}}
-.ctm-orn{position:fixed;top:44px;width:22px;z-index:52;pointer-events:none;transform-origin:50% -20px;animation:ctmSw 3.2s ease-in-out infinite}
-.ctm-orn:before{content:'';display:block;width:1px;height:18px;background:#94a3b8;margin:0 auto}
-.ctm-orn b{display:block;width:18px;height:18px;border-radius:50%;margin:0 auto;box-shadow:inset -3px -3px 5px rgba(0,0,0,.3),inset 2px 2px 4px rgba(255,255,255,.5)}
-@keyframes ctmSw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
-body.ctm-xm header.fixed{box-shadow:0 3px 0 0 rgba(255,255,255,.9),0 5px 8px rgba(186,230,253,.25)}
+#ctm-ice{position:fixed;top:56px;left:0;right:0;height:18px;z-index:49;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Cpath fill='%23e0f2fe' d='M0 0H64V2L60 2L57 13L54 2L45 2L42 18L38 2L29 2L26 8L23 2L13 2L10 15L7 2L0 2Z'/%3E%3Cpath fill='%23ffffff' d='M0 0H64V3H0Z'/%3E%3C/svg%3E") repeat-x top left/64px 18px;filter:drop-shadow(0 1px 1px rgba(125,211,252,.5))}
 body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky){position:relative}
-body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky)::after{content:'';position:absolute;left:10%;right:10%;top:-1px;height:6px;background:radial-gradient(circle at 10px 0,#fff 5px,transparent 6px) 0 0/22px 6px repeat-x,#fff;background-color:transparent;border-radius:0 0 6px 6px;opacity:.9;pointer-events:none;z-index:2;-webkit-mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky)::after{content:'';position:absolute;left:12%;right:12%;top:-1px;height:5px;background:#fff;border-radius:0 0 8px 8px;opacity:.85;pointer-events:none;z-index:2;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
+body.ctm-xm .ctm-disco{position:relative;overflow:visible}
+body.ctm-xm .ctm-disco::before{content:'';position:absolute;inset:-5px;border-radius:inherit;border:3px dotted currentColor;pointer-events:none;animation:ctmDisco 1.2s steps(1) infinite;filter:drop-shadow(0 0 3px currentColor)}
+@keyframes ctmDisco{0%{color:#facc15}25%{color:#ef4444}50%{color:#22c55e}75%{color:#38bdf8}100%{color:#facc15}}
 #ctm-eid{position:fixed;top:56px;right:8px;z-index:52;pointer-events:none;font-size:20px;filter:drop-shadow(0 0 6px rgba(250,204,21,.6));animation:ctmSw 3.6s ease-in-out infinite;transform-origin:50% -10px}
-#ctm-eid.l{right:auto;left:8px}
-@media (prefers-reduced-motion:reduce){#ctm-lights i,.ctm-orn,#ctm-eid{animation:none}}
+@keyframes ctmSw{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@media (prefers-reduced-motion:reduce){body.ctm-xm .ctm-disco::before,#ctm-eid{animation:none}}
 </style>
 <script id="ctm-season-js">
 (function(){
@@ -5040,18 +5044,60 @@ function kind(){var f='';try{f=localStorage.getItem('ctm_season')||'';}catch(e){
 var k=kind();if(!k)return;
 if(k==='eid'){['',' l'].forEach(function(c,i){var e=document.createElement('div');e.id=i?'ctm-eid2':'ctm-eid';e.className=c.trim();e.textContent=i?'✨':'🌙';if(i){e.style.cssText='left:8px;right:auto;font-size:16px;';}document.body.appendChild(e);});return;}
 document.body.classList.add('ctm-xm');
-var C=['#ef4444','#22c55e','#facc15','#38bdf8','#f472b6'],L=document.createElement('div');L.id='ctm-lights';
-var n=Math.ceil(innerWidth/26);for(var i=0;i<n;i++){var b=document.createElement('i');b.style.left=(i*26+6)+'px';b.style.top=(2+Math.round(5*Math.sin(i*Math.PI/ (n/3))+4))+'px';b.style.color=b.style.background=C[i%5];b.style.animationDelay=((i%5)*0.3)+'s';L.appendChild(b);}
-document.body.appendChild(L);
-[['left:10px','#ef4444'],['right:10px','#facc15']].forEach(function(o){var e=document.createElement('div');e.className='ctm-orn';e.style.cssText=o[0];e.innerHTML='<b style="background:'+o[1]+'"></b>';document.body.appendChild(e);});
+var ic=document.createElement('div');ic.id='ctm-ice';document.body.appendChild(ic);
 /* theluji inayoanguka (nyepesi) */
 if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var cv=document.createElement('canvas');cv.id='ctm-sn';document.body.appendChild(cv);var x=cv.getContext('2d'),W,H,F=[],N=innerWidth<500?26:40;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight;}rs();addEventListener('resize',rs);
-for(i=0;i<N;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,v:.4+Math.random()*.9,d:Math.random()*6});
+for(var i=0;i<N;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:1+Math.random()*2.2,v:.4+Math.random()*.9,d:Math.random()*6});
 var last=0;function fr(t){requestAnimationFrame(fr);if(document.hidden||t-last<33)return;last=t;x.clearRect(0,0,W,H);x.fillStyle='rgba(255,255,255,.85)';x.beginPath();
  F.forEach(function(f){f.y+=f.v;f.d+=.02;f.x+=Math.sin(f.d)*.4;if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}x.moveTo(f.x+f.r,f.y);x.arc(f.x,f.y,f.r,0,6.3);});x.fill();}
 requestAnimationFrame(fr);
+})();
+</script>
+<style id="ctm-v70-css">
+#chat-scroll [data-mid]{touch-action:pan-y;position:relative;user-select:none;-webkit-user-select:none}
+#chat-scroll .rp-ic{position:absolute;left:4px;top:50%;margin-top:-12px;width:24px;height:24px;border-radius:50%;background:#10b981;color:#022c22;font-weight:900;font-size:14px;line-height:24px;text-align:center;opacity:0;pointer-events:none}
+.rp-q{border-left:4px solid #34d399;background:rgba(0,0,0,.25);border-radius:8px;padding:4px 8px;margin-bottom:4px;font-size:11px;cursor:pointer}
+.rp-q b{display:block;color:#34d399;font-size:10px}.rp-q span{display:block;color:#cbd5e1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:52vw}
+</style>
+<script id="ctm-v70-js">
+/* V70: swipe-to-reply kwenye ujumbe (kama WhatsApp) + wasifu wa admin */
+(function(){
+const C=window.__ctm,$=id=>document.getElementById(id),esc=C.esc;
+const msgsNow=()=>(C.S.msgs&&C.S.msgs[activeChatId])||[];
+const nameOf=m=>{if(m.from===C.me.id)return 'Wewe';const a=C.S.accounts.find(x=>x.id===m.from)||{};return (a.role==='vendor'||a.role==='dalali'?a.shopName:a.name)||'Mtumiaji';};
+const prev=m=>m.sticker?m.sticker[0]+' '+m.sticker[1]:m.att?(m.att.type==='audio'?'🎤 Sauti':m.att.type==='image'?'📷 Picha':m.att.type==='video'?'🎞 Video':'📎 '+(m.att.name||'Faili'))+(m.text?' '+m.text:''):(m.text||'');
+window.ctmReplyTo=mid=>{const m=msgsNow().find(x=>x.ts+'_'+x.from===mid);if(!m)return;window.__rpl={cid:activeChatId,m:mid,n:String(nameOf(m)).slice(0,40),t:String(prev(m)).slice(0,120)};ctmRplDraw();const i=$('chat-msg-input');if(i)i.focus();try{navigator.vibrate&&navigator.vibrate(15);}catch(e){}};
+window.ctmRplClear=()=>{window.__rpl=null;ctmRplDraw();};
+window.ctmRplTake=()=>{const r=window.__rpl;if(!r||r.cid!==activeChatId)return {};window.__rpl=null;return {reply:{n:r.n,t:r.t,m:r.m}};};
+window.ctmRplDraw=()=>{const o=$('rpl-bar');if(o)o.remove();const r=window.__rpl;if(!r||currentTab!=='ujumbe'||activeChatId!==r.cid)return;const f=document.querySelector('#main-content form[onsubmit*="handleSendMessageInChat"]');if(!f)return;
+  const b=document.createElement('div');b.id='rpl-bar';b.className='flex items-center gap-2 bg-slate-900 border-l-4 border-emerald-400 rounded-xl px-3 py-2 text-[11px]';b.innerHTML='<div class="min-w-0 flex-1"><p class="text-emerald-400 font-bold truncate">↩ '+esc(r.n)+'</p><p class="text-slate-300 truncate">'+esc(r.t)+'</p></div><button type="button" onclick="ctmRplClear()" class="text-slate-400 text-base px-2" aria-label="Ondoa">✕</button>';f.parentNode.insertBefore(b,f);};
+window.ctmRplJump=mid=>{const e=document.querySelector('#chat-scroll [data-mid="'+mid+'"]');if(!e)return;e.scrollIntoView({block:'center',behavior:'smooth'});e.style.transition='background .3s';e.style.background='rgba(16,185,129,.25)';setTimeout(()=>{e.style.background='';},1200);};
+const _mh=window.ctmMsgHtml;window.ctmMsgHtml=m=>{const q=m.reply&&m.reply.t!==undefined?'<div class="rp-q" onclick="event.stopPropagation();ctmRplJump(\''+esc(String(m.reply.m||'').replace(/[^\w-]/g,''))+'\')"><b>'+esc(m.reply.n||'')+'</b><span>'+esc(m.reply.t||'')+'</span></div>':'';return q+(_mh?_mh(m):'');};
+const _rc=window.renderCurrentTab;window.renderCurrentTab=function(){const r=_rc.apply(this,arguments);try{ctmRplDraw();}catch(e){}return r;};
+/* kuswipe */
+let sw=null;const reset=(row,anim)=>{const i=row.firstElementChild;if(i){i.style.transition=anim?'transform .2s':'none';i.style.transform='';}const ic=row.querySelector('.rp-ic');if(ic)ic.style.opacity=0;};
+document.addEventListener('pointerdown',e=>{const row=e.target.closest&&e.target.closest('#chat-scroll [data-mid]');if(!row||(e.pointerType==='mouse'&&e.button!==0))return;sw={row,x:e.clientX,y:e.clientY,dx:0,on:false};},true);
+document.addEventListener('pointermove',e=>{if(!sw)return;const dx=e.clientX-sw.x,dy=e.clientY-sw.y;
+  if(!sw.on){if(Math.abs(dy)>14&&Math.abs(dy)>Math.abs(dx)){sw=null;return;}if(dx>12&&dx>Math.abs(dy)*1.5){sw.on=true;try{ctmMsgUp();}catch(x){}if(!sw.row.querySelector('.rp-ic')){const ic=document.createElement('span');ic.className='rp-ic';ic.textContent='↩';sw.row.appendChild(ic);}}}
+  if(sw.on){sw.dx=dx;const t=Math.max(0,Math.min(dx,85)),i=sw.row.firstElementChild;if(i){i.style.transition='none';i.style.transform='translateX('+t+'px)';}const ic=sw.row.querySelector('.rp-ic');if(ic){ic.style.opacity=Math.min(1,t/55);ic.style.transform='scale('+(t>=60?1.15:.9)+')';}e.preventDefault();}},true);
+const end=()=>{if(!sw)return;const s=sw;sw=null;if(s.on){reset(s.row,true);if(s.dx>=60)ctmReplyTo(s.row.dataset.mid);}};
+document.addEventListener('pointerup',end,true);document.addEventListener('pointercancel',end,true);
+/* wasifu wa admin: jina + picha (zinabadilika kwenye story na reels zote za admin) */
+const _ra=window.renderAdminAccount;
+window.renderAdminAccount=function(){const h=_ra(),me=C.me,nm=me.shopName||me.name||'';
+  const card='<div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2"><p class="text-xs font-bold text-amber-400">👤 Jina na Picha ya Admin (inaonekana kwenye story na post)</p><div class="flex items-center gap-3"><img src="'+esc(me.imgUrl||'icons/ctm.jpeg')+'" class="w-14 h-14 rounded-full object-cover border-2 border-amber-400"><input id="ap-name" value="'+esc(nm)+'" maxlength="40" class="flex-1 bg-slate-950 border border-slate-700 rounded-xl p-2.5 text-xs text-white" placeholder="Jina la kuonekana"></div><div class="grid grid-cols-1 gap-2"><button onclick="ctmAdminProfile(\'name\')" class="bg-amber-500 text-slate-950 font-extrabold py-2.5 rounded-xl text-xs">Hifadhi Jina</button><button onclick="ctmAdminProfile(\'logo\')" class="bg-slate-800 text-emerald-300 font-bold py-2.5 rounded-xl text-xs">🖼 Tumia Nembo ya CTM kama Picha</button><button onclick="document.getElementById(\'ap-file\').click()" class="bg-slate-800 text-slate-200 font-bold py-2.5 rounded-xl text-xs">📷 Pakia Picha Nyingine</button><input id="ap-file" type="file" accept="image/*" class="hidden" onchange="ctmAdminProfile(\'file\',this)"></div></div>';
+  return h.replace('<button onclick="switchTab(\'admin\')"',card+'<button onclick="switchTab(\'admin\')"');};
+const shrink=f=>new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const m=Math.min(1,512/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*m);c.height=Math.round(im.height*m);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error('Picha haisomeki')),'image/jpeg',.85);};im.onerror=()=>rej(new Error('Picha haisomeki'));im.src=u;});
+window.ctmAdminProfile=async(kind,inp)=>{const me=C.me;if(!me||me.role!=='admin')return;let img=null;
+  try{if(kind==='logo')img=location.origin+'/icons/ctm.jpeg';
+    if(kind==='file'){const f=inp.files&&inp.files[0];inp.value='';if(!f)return;const b=await shrink(f);try{img=await ctmUpFile(new File([b],'a.jpg',{type:'image/jpeg'}));}catch(e){img=await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(b);});}window.ctmProgOff&&window.ctmProgOff();}
+    if(kind==='name'){const n=(($('ap-name')||{}).value||'').replace(/[<>"'`\\]/g,'').trim().slice(0,40);if(n.length<2)return alert('Jina liwe herufi 2 au zaidi.');me.name=n;me.shopName=n;}
+    if(img)me.imgUrl=img;
+    const S=C.S;(S.stories||[]).forEach(s=>{if(s.ownerId===me.id){s.name=me.shopName||me.name;s.img=me.imgUrl;}});(S.reels||[]).forEach(r=>{if(r.vendorId===me.id)r.shopName=me.shopName||me.name;});
+    C.persist();C.hydrate();renderCurrentTab();alert('Imehifadhiwa. Story na reels zako zote zimesasishwa.');}
+  catch(e){try{window.ctmProgOff&&window.ctmProgOff();}catch(x){}alert('Imeshindwa: '+(e.message||e));}};
 })();
 </script>
 </body>

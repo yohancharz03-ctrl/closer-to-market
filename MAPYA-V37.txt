@@ -174,3 +174,11 @@ V69
 - Kuzima/kujaribu: localStorage.ctm_season = off|xmas|eid.
 - Nauli ya basi: muuzaji anaandika wazi kuiweka/kuongeza/kufuta kabla mteja hajalipa.
 - Netlify tu.
+
+V70
+- Mapambo: taa za juu na mipira zimeondolewa; sasa kuna barafu (icicles) chini ya header, theluji nyepesi, theluji nyembamba juu ya cards, na "disco light" kuzunguka kitufe cha "Angalia Bidhaa". Tarehe: 30 Nov - 8 Jan.
+- Story + muziki: muziki unakatwa papo hapo (WAV) na kupakiwa sambamba na picha/video (hakuna tena kurekodi kwa sekunde).
+- Admin: jina na picha ya profile vinaweza kubadilishwa (Akaunti ya Admin); story na reels zote za admin zinasasishwa. Nembo ya CTM kwa kitufe kimoja.
+- Tahadhari ya usalama haitoki tena admin akiwa admin halali. Rules: admin anaruhusiwa kuunda story/reel hata email isipothibitishwa (DEPLOY RULES: firebase deploy --only firestore:rules).
+- Share link (?product= ?shop= ?reel= ?offer= ?live=): function mpya netlify/functions/share.js + redirects kwenye netlify.toml -> WhatsApp/SMS inaonyesha picha + jina.
+- Ujumbe: swipe kulia kujibu (reply) kama WhatsApp; ujumbe uliojibiwa unaonekana juu ya ujumbe mpya (pia kwa attachments).

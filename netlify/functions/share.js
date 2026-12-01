@@ -1,0 +1,31 @@
+/* Kiungo cha kushare (?product= ?shop= ?reel= ?offer= ?live=) kionyeshe picha + jina kwenye WhatsApp/SMS/Status.
+   Netlify inaelekeza hapa kupitia netlify.toml; tunarudisha index.html ileile ya app ikiwa na meta tags za OG. */
+const init=require('../lib/init');
+const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const M=n=>'TZS '+Math.round(+n||0).toLocaleString('en-US');
+exports.handler=async ev=>{
+  const q=ev.queryStringParameters||{},k=String(q.k||''),id=String(q.id||'');
+  const h=ev.headers||{},origin=(h['x-forwarded-proto']||'https')+'://'+(h['x-forwarded-host']||h.host||'');
+  const bad=()=>({statusCode:503,headers:{'content-type':'text/html; charset=utf-8','retry-after':'3'},body:'<meta name="viewport" content="width=device-width"><body style="font-family:sans-serif;background:#020617;color:#fff;text-align:center;padding:40px">Closer Market inapakia... <a style="color:#34d399" href="">Jaribu tena</a></body>'});
+  if(!/^(product|shop|reel|offer|live)$/.test(k)||!/^[\w-]{1,40}$/.test(id))return bad();
+  let d=null,t='Closer Market',desc='Soko lako la karibu - nunua na uza kwa usalama.',img='';
+  try{const admin=init(),db=admin.firestore();
+    if(k==='shop'){const s=await db.collection('accounts').where('id','==',+id).limit(1).get();if(!s.empty){d=s.docs[0].data();t=d.shopName||d.name||t;desc='Duka kwenye Closer Market'+(d.location?' - '+d.location:'');img=d.imgUrl||d.coverUrl||'';}}
+    else{const col={product:'products',reel:'reels',offer:'offers',live:'lives'}[k],s=await db.doc(col+'/'+id).get();if(s.exists){d=s.data();
+      if(k==='product'){t=(d.name||'Bidhaa')+' - '+M(d.price);desc=(d.shopName||'')+' - Closer Market';img=d.image||'';}
+      if(k==='reel'){t=d.title||'Reel ya duka';desc=(d.shopName||'')+' - Closer Market';img=d.thumbnail||'';}
+      if(k==='offer'){t=(d.name||'Offer')+' - '+M(d.price);desc=(d.shopName||d.vendor||'')+' - Offer ya Closer Market';img=d.image||'';}
+      if(k==='live'){t='🔴 '+(d.title||d.hostName||'Live')+' - Closer Market';desc='Ingia uangalie live sasa.';img=d.hostImg||'';}}}
+    }catch(e){}
+  try{
+    if(q.img==='1'){const m=/^data:(image\/[\w.+-]+);base64,(.+)$/.exec(img||'');if(!m)return bad();return{statusCode:200,isBase64Encoded:true,headers:{'content-type':m[1],'cache-control':'public, max-age=3600'},body:m[2]};}
+    let pic='';
+    if(/^https?:/.test(img))pic=/res\.cloudinary\.com.*\/image\/upload\//.test(img)?img.replace('/image/upload/','/image/upload/w_600,h_600,c_fill,q_auto,f_jpg/'):img;
+    else if(/^data:image\//.test(img))pic=origin+'/.netlify/functions/share?img=1&k='+k+'&id='+encodeURIComponent(id);
+    else pic=origin+'/icons/icon-512.png';
+    const url=origin+'/?'+k+'='+encodeURIComponent(id);
+    const tags=`<meta property="og:type" content="website"><meta property="og:site_name" content="Closer Market"><meta property="og:title" content="${E(t)}"><meta property="og:description" content="${E(desc)}"><meta property="og:image" content="${E(pic)}"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600"><meta property="og:url" content="${E(url)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(t)}"><meta name="twitter:image" content="${E(pic)}">`;
+    const r=await fetch(origin+'/index.html'),html=await r.text();if(!r.ok||!/<head[^>]*>/i.test(html))return bad();
+    return{statusCode:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60'},body:html.replace(/<head[^>]*>/i,m=>m+tags)};
+  }catch(e){return bad();}
+};
