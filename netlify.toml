@@ -8,6 +8,9 @@
 [functions]
   node_bundler = "esbuild"
   external_node_modules = ["firebase-admin", "firebase-functions"]
+[functions."share"]
+  included_files = ["public/index.html"]
+
 [functions."push-sweep"]
   schedule = "* * * * *"
 

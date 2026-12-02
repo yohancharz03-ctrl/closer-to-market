@@ -1,0 +1,7 @@
+V72 (deploy Netlify mara moja; Firestore rules hazijabadilika)
+- Share link: share.js sasa inasoma index.html kutoka ndani ya function (netlify.toml: included_files) badala ya kuita mtandao; ikishindikana inatumia fetch, kisha kiungo cha dharura (/index.html#ctm=reel:ID) ambacho app inakibadilisha kuwa ?reel=ID. Haitaonyesha tena "inapakia, jaribu tena". Majibu yanahifadhiwa CDN dakika 5 ili kupunguza invocations (credits).
+- Lipa namba: maelezo "Inapendekezwa: Lipa Namba ya Vodacom (M-Pesa)" kwenye fomu ya malipo ya mwenye duka.
+- Bidhaa: picha hadi 5 za ziada (rangi/muonekano) - mteja anatelezesha kushoto, idadi (1/4) inaonekana chini; kubonyeza kunafungua zoom inayotelezeshwa.
+- Reels: video inaonekana kwa saizi yake halisi (object-contain), haivutwi.
+- SMS: kisanduku kinakua hadi mistari ~4 kisha kina-scroll; Shift+Enter (kompyuta) mstari mpya; simu Enter = mstari mpya, tuma kwa kitufe.
+- Story reply: mpangilio sasa ❤️ + Tuma upande wa kushoto, kisanduku cha kuandika kinafuata.

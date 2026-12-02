@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="sw">
-<head>
+<head><script>/* V72: kiungo cha dharura (#ctm=reel:5) kinabadilishwa kuwa ?reel=5 kabla app haijaanza */try{var __h=location.hash.match(/^#ctm=(product|shop|reel|offer|live):([\w-]{1,40})$/);if(__h&&!location.search){history.replaceState(null,'','/?'+__h[1]+'='+__h[2]);}}catch(e){}</script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Closer Market - Advanced Vendor & Customer Platform (CTM V10)</title>
@@ -1245,7 +1245,7 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
                         </div>
                         <!-- Player ya Video -->
                         <div class="relative w-full aspect-[9/16] bg-black max-h-[450px]">
-                            <video src="${r.videoUrl}" poster="${r.thumbnail}" controls autoplay loop muted playsinline class="w-full h-full object-cover"></video>
+                            <video src="${r.videoUrl}" poster="${r.thumbnail}" controls autoplay loop muted playsinline class="w-full h-full object-contain bg-black"></video>
                         </div>
                         <!-- Maelezo ya Reel Chini -->
                         <div class="p-3 bg-slate-950">
@@ -1285,9 +1285,9 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
                                         <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
                                     </button>
                                 ` : ''}
-                                <div class="relative w-full h-32 mb-2 cursor-pointer" onclick="openZoomModal('${p.image}')">
-                                    <img src="${p.image}" class="w-full h-full object-cover rounded-lg">
-                                    <div class="absolute bottom-1 right-1 bg-black/60 p-1 rounded text-[9px] text-emerald-400">Zoom 🔍</div>
+                                <div class="relative w-full h-32 mb-2 cursor-pointer" ${(window.ctmImgs&&ctmImgs(p).length>1)?'':`onclick="openZoomModal('${p.image}')"`}>
+                                    ${(window.ctmImgs&&ctmImgs(p).length>1)?ctmSwipeHtml(p):`<img src="${p.image}" class="w-full h-full object-cover rounded-lg">`}
+                                    <div class="absolute bottom-1 right-1 bg-black/60 p-1 rounded text-[9px] text-emerald-400 pointer-events-none">Zoom 🔍</div>
                                     ${p.hasReel ? `
                                         <button onclick="event.stopPropagation(); openReelForProduct(${p.id})" class="absolute bottom-2 left-2 bg-emerald-500 text-slate-950 p-1.5 rounded-full shadow-lg flex items-center justify-center font-bold" title="Fungua Reels ya Bidhaa Hii">
                                             <i data-lucide="video" class="w-3.5 h-3.5"></i>
@@ -1531,14 +1531,14 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
                             ${messages.map(msg => `
                                 <div class="flex ${msg.sender === 'Wewe' ? 'justify-end' : 'justify-start'}" data-mid="${msg.mid||''}" onpointerdown="ctmMsgDown(event)" onpointerup="ctmMsgUp()" onpointerleave="ctmMsgUp()" oncontextmenu="ctmMsgMenu(this);return false">
                                     <div class="bg-slate-900 border border-slate-800 px-3.5 py-2.5 rounded-2xl text-xs max-w-[75%] shadow">
-                                        ${msg.html||''}<p class="text-slate-200">${msg.text}</p>
+                                        ${msg.html||''}<p class="text-slate-200" style="white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere">${msg.text}</p>
                                         <span class="text-[9px] text-slate-500 mt-1 block text-right">${msg.time}</span>
                                     </div>
                                 </div>
                             `).join('')}
                         </div>
-                        <form onsubmit="handleSendMessageInChat(event)" class="flex gap-2 pt-2">
-                            <button type="button" onclick="ctmAttach()" class="bg-slate-800 text-emerald-400 font-black text-lg px-3 rounded-xl" title="Ambatisha">+</button><button type="button" onclick="ctmEmoji()" class="bg-slate-800 text-lg px-2.5 rounded-xl" title="Emoji">😊</button><button type="button" id="vn-btn" onclick="ctmVoice()" class="bg-slate-800 text-lg px-2.5 rounded-xl" title="Voice note">🎤</button><input type="text" id="chat-msg-input" placeholder="Andika ujumbe wako..." required class="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 text-xs text-white focus:outline-none focus:border-emerald-500">
+                        <form onsubmit="handleSendMessageInChat(event)" class="flex gap-2 pt-2 items-end">
+                            <button type="button" onclick="ctmAttach()" class="bg-slate-800 text-emerald-400 font-black text-lg px-3 rounded-xl" title="Ambatisha">+</button><button type="button" onclick="ctmEmoji()" class="bg-slate-800 text-lg px-2.5 rounded-xl" title="Emoji">😊</button><button type="button" id="vn-btn" onclick="ctmVoice()" class="bg-slate-800 text-lg px-2.5 rounded-xl" title="Voice note">🎤</button><textarea id="chat-msg-input" rows="1" maxlength="1000" placeholder="Andika ujumbe wako..." required oninput="ctmGrow(this)" onkeydown="ctmChatKey(event)" style="resize:none;max-height:96px;overflow-y:auto;line-height:1.35;min-height:42px" class="flex-1 min-w-0 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-3 text-xs text-white focus:outline-none focus:border-emerald-500"></textarea>
                             <button type="submit" aria-label="Tuma" title="Tuma" class="bg-emerald-500 text-slate-950 font-extrabold px-3.5 py-3 rounded-xl text-xs shadow flex items-center justify-center"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M2.5 11.2 20.6 3.3c.8-.3 1.5.4 1.2 1.2L13.9 22c-.3.8-1.4.8-1.7 0l-2.4-6.1-6.1-2.4c-.8-.3-.8-1.4-.1-1.7zm7.9 2.3 1.5 3.7 5.3-11.6-9.9 6.2 3.1 1.7z"/></svg></button>
                         </form>
                     </div>
@@ -2283,6 +2283,12 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
                             <input type="file" id="prod-image-file" accept="image/*" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300" onchange="handleProdImageSelect(event)">
                         </div>
                         <div>
+                            <label class="text-xs text-slate-300 font-medium block mb-1">Picha zaidi: rangi / muonekano mwingine (Hiari, hadi 5)</label>
+                            <input type="file" id="prod-image-more" accept="image/*" multiple class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300" onchange="ctmProdMore(event)">
+                            <div id="prod-more-prev" class="flex gap-2 flex-wrap mt-2"></div>
+                            <p class="text-[10px] text-slate-500 mt-1">Mteja ataziona kwa kutelezesha (swipe) kushoto kwenye bidhaa hiyo hiyo, na idadi itaonekana chini.</p>
+                        </div>
+                        <div>
                             <label class="text-xs text-slate-300 font-medium block mb-1">Video ya Reels (Hiari)</label>
                             <input type="file" id="prod-video-file" accept="video/*" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-300" onchange="handleProdVideoSelect(event)">
                         </div>
@@ -2733,7 +2739,7 @@ function drawStory(){
   <div class="flex items-center justify-between px-3 text-white text-xs font-bold"><span>${ctmDot(s.ownerId)}${C.esc(s.name)} <span class="text-white/50 font-normal">${C.ago(s.ts)}</span></span><button onclick="ctmCloseStory()" class="text-2xl px-2">&times;</button></div>
   <div class="flex-1 relative flex items-center justify-center min-h-0" onpointerdown="ctmStoryHold(1)" onpointerup="ctmStoryHold(0)" onpointerleave="ctmStoryHold(0)" onclick="ctmStoryTap(event)">${s.type==='text'?`<div class="absolute inset-0 flex items-center justify-center p-8 text-center text-3xl font-bold break-words" style="background:${C.esc(s.bg)};color:${C.esc(s.color)};font-family:${C.esc(s.font)}">${ctmLinkify(s.text)}</div>`:s.type==='video'?`<video src="${s.mediaUrl}" autoplay playsinline class="max-h-full max-w-full" ${s.muted?'muted':''} onloadedmetadata="this.currentTime=${+s.trimStart||0}" ontimeupdate="if(this.currentTime>=${+s.trimEnd||((+s.trimStart||0)+60)})ctmStoryNext()" onended="ctmStoryNext()"></video>`:`<img src="${s.mediaUrl}" class="max-h-full max-w-full object-contain">`}
   <p class="absolute bottom-3 left-0 right-0 text-center text-white text-sm px-4 drop-shadow">${s.type==='text'?'':ctmLinkify(s.text||'')}</p>${s.music?`<audio src="${C.esc(s.music)}" autoplay onloadedmetadata="this.currentTime=${+s.musicStart||0}" onended="this.currentTime=${+s.musicStart||0};this.play()"></audio>`:''}</div>
-  <div class="p-3 flex items-center gap-2 bg-black/60 backdrop-blur">${own?`<button onclick="ctmShowPeople('viewers',${s.id})" class="text-white text-xs">👁 ${window.__storyViews&&window.__storyViews[s.id]!=null?window.__storyViews[s.id]:C.S.accounts.filter(a=>a.id!==s.ownerId&&(a.seen||[]).includes(s.id)).length} walioona</button><button onclick="ctmShowPeople('storylikes',${s.id})" class="text-white text-xs ml-3">❤ ${(s.likes||[]).length}</button><button onclick="ctmDelStory(${s.id})" class="text-red-400 text-xs ml-3">🗑 Futa</button>`:`<input id="story-reply" placeholder="Jibu story..." onfocus="ctmStoryHold(1,1)" oninput="ctmStoryHold(1,1)" onblur="ctmStoryHold(0,1)" class="flex-1 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-xs text-white focus:outline-none"><button onclick="ctmStoryReply()" class="text-white text-xs font-bold px-3">Tuma</button><button onclick="ctmStoryLike()" class="text-2xl ${liked?'':'grayscale opacity-70'}">❤️</button>`}</div>`;
+  <div class="p-3 flex items-center gap-2 bg-black/60 backdrop-blur">${own?`<button onclick="ctmShowPeople('viewers',${s.id})" class="text-white text-xs">👁 ${window.__storyViews&&window.__storyViews[s.id]!=null?window.__storyViews[s.id]:C.S.accounts.filter(a=>a.id!==s.ownerId&&(a.seen||[]).includes(s.id)).length} walioona</button><button onclick="ctmShowPeople('storylikes',${s.id})" class="text-white text-xs ml-3">❤ ${(s.likes||[]).length}</button><button onclick="ctmDelStory(${s.id})" class="text-red-400 text-xs ml-3">🗑 Futa</button>`:`<button onclick="ctmStoryLike()" class="text-2xl ${liked?'':'grayscale opacity-70'}" aria-label="Penda">❤️</button><button onclick="ctmStoryReply()" aria-label="Tuma" title="Tuma" class="bg-emerald-500 text-slate-950 rounded-full w-9 h-9 flex items-center justify-center shrink-0"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M2.5 11.2 20.6 3.3c.8-.3 1.5.4 1.2 1.2L13.9 22c-.3.8-1.4.8-1.7 0l-2.4-6.1-6.1-2.4c-.8-.3-.8-1.4-.1-1.7z"/></svg></button><input id="story-reply" placeholder="Jibu story..." onfocus="ctmStoryHold(1,1)" oninput="ctmStoryHold(1,1)" onblur="ctmStoryHold(0,1)" class="flex-1 min-w-0 bg-white/10 border border-white/20 rounded-full px-4 py-2 text-xs text-white focus:outline-none">`}</div>`;
   clearTimeout(sv.t);sv.start=Date.now();sv.rem=5000;sv.hold=0;if(s.type!=='video')sv.t=setTimeout(window.ctmStoryNext,5000);
 }
 window.ctmStoryHold=(on,typing)=>{if(!sv)return;const i=$('story-reply'),v=document.querySelector('#story-ov video');
@@ -2808,7 +2814,7 @@ window.renderReels=function(){
   const ic=(i,c)=>`<i data-lucide="${i}" class="w-7 h-7 ${c}"></i>`,b='flex flex-col items-center text-white text-[10px]';
   return `<div id="reel-sc" class="fixed inset-x-0 top-0 bottom-16 z-30 md:static md:w-1/2 md:min-w-[420px] md:mx-auto md:h-[calc(100vh-9rem)] md:rounded-2xl overflow-y-auto snap-y snap-mandatory no-scrollbar bg-black">${reelOrder.length?reelOrder.map(r=>{
     const sh=S.accounts.find(a=>a.id===r.vendorId)||{},liked=me&&(r.likes||[]).includes(me.id),p=r.productId&&S.products.find(x=>x.id===r.productId),wl=p&&p.isWishlisted;
-    return `<div data-reel class="snap-start snap-always h-full w-full relative bg-black"><video ${ctmVSrc(r)} poster="${r.thumbnail||''}" muted loop playsinline onclick="ctmReelTap(this)" onloadedmetadata="ctmVMeta(this)" ontimeupdate="ctmReelProg(this)" class="w-full h-full object-cover"></video><div class="absolute left-0 right-0 bottom-0 h-6 z-20 flex items-end touch-none" onpointerdown="ctmScrub(event,this)"><div class="relative w-full h-1.5 bg-white/25"><div class="rp h-full bg-emerald-400" style="width:0%"></div><div class="rt absolute -top-1 w-3.5 h-3.5 rounded-full bg-white shadow" style="left:0%"></div></div></div>
+    return `<div data-reel class="snap-start snap-always h-full w-full relative bg-black"><video ${ctmVSrc(r)} poster="${r.thumbnail||''}" muted loop playsinline onclick="ctmReelTap(this)" onloadedmetadata="ctmVMeta(this)" ontimeupdate="ctmReelProg(this)" class="w-full h-full object-contain bg-black"></video><div class="absolute left-0 right-0 bottom-0 h-6 z-20 flex items-end touch-none" onpointerdown="ctmScrub(event,this)"><div class="relative w-full h-1.5 bg-white/25"><div class="rp h-full bg-emerald-400" style="width:0%"></div><div class="rt absolute -top-1 w-3.5 h-3.5 rounded-full bg-white shadow" style="left:0%"></div></div></div>
   <div onclick="openVendorProducts(${r.vendorId})" class="absolute top-3 left-3 z-20 bg-black/60 backdrop-blur-md pl-1 pr-3 py-1 rounded-full flex items-center gap-2 text-[11px] font-bold text-emerald-400 border border-white/10 cursor-pointer"><img src="${ctmAv(sh)}" class="w-7 h-7 rounded-full object-cover bg-slate-800">${ctmDot(r.vendorId)}${C.esc(sh.shopName||r.shopName)}</div>${me&&me.role==='vendor'?'<button onclick="ctmMyReels()" class="absolute top-3 right-3 z-20 bg-black/60 text-white text-[11px] font-bold px-3 py-1.5 rounded-full border border-white/10">🎬 Zangu</button>':''}
   <div class="ctm-ract absolute right-2 bottom-24 z-30 flex flex-col items-center gap-4">
    <button onclick="openZoomModal('${r.thumbnail}')" class="${b}">${ic('image','text-emerald-400')}<span class="font-bold mt-0.5">Picha</span></button>
@@ -4241,9 +4247,9 @@ window.ctmPushMenu=async()=>{const st=await ctmEnablePush(true),perm=window.Noti
   q$(o,'#o-x').onclick=()=>o.remove();
   q$(o,'#o-t').onclick=async()=>{msg(o,'Inatuma...');try{const r=await API('push-test',{});msg(o,r.tokens?(r.sent?'Imetumwa ('+r.sent+'/'+r.tokens+' vifaa). Funga app, arifa itatokea ndani ya sekunde chache.':'Seva imeshindwa kutuma: '+((r.errors||[]).join(', ')||'hitilafu')):'Seva haina token ya kifaa chako bado. Bonyeza Washa tena au ruhusu arifa.');}catch(e){msg(o,e.message);}};};
 /* ---- Namba ya kupokea pesa (inaonekana kwa admin kwenye ombi la kutoa pesa) ---- */
-window.ctmPayoutCard=()=>{const p=(C.me||{}).payout;return p?'<div class="bg-slate-900 border border-emerald-500/40 rounded-xl p-3 mt-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[10px] text-slate-400">Pesa unazotoa zinatumwa:</p><p class="text-xs font-bold text-emerald-400">'+E2(p.network)+' '+E2(p.number)+'</p><p class="text-[10px] text-slate-400 truncate">'+E2(p.name)+'</p></div><button onclick="ctmPayoutMenu()" class="bg-slate-800 text-amber-400 text-[11px] font-bold px-3 py-2 rounded-xl">Badili</button></div>':'<div class="bg-slate-900 border border-amber-500/60 rounded-xl p-3 mt-2 space-y-2"><p class="text-xs font-bold text-amber-300">⚠ Weka Lipa Namba ya kupokea pesa</p><p class="text-[11px] text-slate-300">Ili uweze kutoa pesa, weka namba yako na jina la mtandao (M-Pesa, Tigo Pesa, Airtel Money, HaloPesa...). Admin ataitumia kukutumia pesa.</p><button onclick="ctmPayoutMenu()" class="bg-emerald-500 text-slate-950 font-extrabold text-[11px] px-3 py-2 rounded-xl">📲 Weka Namba Sasa</button></div>';};
+window.ctmPayoutCard=()=>{const p=(C.me||{}).payout;return p?'<div class="bg-slate-900 border border-emerald-500/40 rounded-xl p-3 mt-2 flex items-center justify-between gap-2"><div class="min-w-0"><p class="text-[10px] text-slate-400">Pesa unazotoa zinatumwa:</p><p class="text-xs font-bold text-emerald-400">'+E2(p.network)+' '+E2(p.number)+'</p><p class="text-[10px] text-slate-400 truncate">'+E2(p.name)+'</p></div><button onclick="ctmPayoutMenu()" class="bg-slate-800 text-amber-400 text-[11px] font-bold px-3 py-2 rounded-xl">Badili</button></div>':'<div class="bg-slate-900 border border-amber-500/60 rounded-xl p-3 mt-2 space-y-2"><p class="text-xs font-bold text-amber-300">⚠ Weka Lipa Namba ya kupokea pesa</p><p class="text-[11px] text-emerald-300 font-bold">⭐ Inapendekezwa: Lipa Namba ya Vodacom (M-Pesa).</p><p class="text-[11px] text-slate-300">Ili uweze kutoa pesa, weka namba yako na jina la mtandao (M-Pesa, Tigo Pesa, Airtel Money, HaloPesa...). Admin ataitumia kukutumia pesa.</p><button onclick="ctmPayoutMenu()" class="bg-emerald-500 text-slate-950 font-extrabold text-[11px] px-3 py-2 rounded-xl">📲 Weka Namba Sasa</button></div>';};
 window.ctmPayoutMenu=reason=>{const me=C.me;if(!me)return;const p=me.payout||{},NETS=['M-Pesa','Tigo Pesa','Airtel Money','HaloPesa','T-Pesa'];
-  const o=ov('<p style="font-weight:800;font-size:15px">📲 Namba ya Kupokea Pesa</p><p style="color:#94a3b8;font-size:12px;margin:6px 0">'+E2(reason||'Admin ataituma pesa unazotoa kwenye namba hii. Weka Lipa Namba (au namba ya simu) na jina la mtandao wake.')+'</p><select id="po-n" style="'+IN+'">'+NETS.map(n=>'<option'+(p.network===n?' selected':'')+'>'+n+'</option>').join('')+'</select><input id="po-x" inputmode="numeric" style="'+IN+'" placeholder="Lipa Namba / namba ya simu" value="'+E2(p.number||'')+'"><input id="po-a" style="'+IN+'" placeholder="Jina la akaunti (kama linavyoonekana)" value="'+E2(p.name||'')+'"><div style="display:flex;gap:8px;margin-top:8px"><button id="o-x" style="'+BT+'flex:1;background:#334155;color:#fff">Funga</button><button id="o-y" style="'+BT+'flex:1;background:#10b981;color:#020617">Hifadhi</button></div>');
+  const o=ov('<p style="font-weight:800;font-size:15px">📲 Namba ya Kupokea Pesa</p><p style="color:#94a3b8;font-size:12px;margin:6px 0">'+E2(reason||'Admin ataituma pesa unazotoa kwenye namba hii. Weka Lipa Namba (au namba ya simu) na jina la mtandao wake.')+'</p><p style="color:#34d399;font-size:12px;font-weight:700;margin:0 0 6px">⭐ Inapendekezwa: Lipa Namba ya Vodacom (M-Pesa)</p><select id="po-n" style="'+IN+'">'+NETS.map(n=>'<option'+(p.network===n?' selected':'')+'>'+n+'</option>').join('')+'</select><input id="po-x" inputmode="numeric" style="'+IN+'" placeholder="Lipa Namba / namba ya simu" value="'+E2(p.number||'')+'"><input id="po-a" style="'+IN+'" placeholder="Jina la akaunti (kama linavyoonekana)" value="'+E2(p.name||'')+'"><div style="display:flex;gap:8px;margin-top:8px"><button id="o-x" style="'+BT+'flex:1;background:#334155;color:#fff">Funga</button><button id="o-y" style="'+BT+'flex:1;background:#10b981;color:#020617">Hifadhi</button></div>');
   q$(o,'#o-x').onclick=()=>o.remove();
   q$(o,'#o-y').onclick=async()=>{const body={network:val(o,'#po-n'),number:val(o,'#po-x'),name:val(o,'#po-a')};if(!body.number||!body.name)return msg(o,'Jaza namba na jina.');const pin=await ctmAskPin();if(!pin)return;msg(o,'Inahifadhi...');try{await call('setPayout',Object.assign(body,{pin}));o.remove();alert('Namba imehifadhiwa.');try{C.hydrate();renderCurrentTab();}catch(e){}}catch(e){msg(o,e.message);}};};
 /* Admin: SMS Forwarder - hali, mipangilio, jaribio la kusoma SMS, SMS za mwisho */
@@ -5213,6 +5219,43 @@ setInterval(()=>{try{const f=window.__fs,au=f&&f.auth&&f.auth.currentUser;if(!au
 (function(){var p;try{p=sessionStorage.getItem('ctm_pending_reel');}catch(e){}if(!p||new URLSearchParams(location.search).get('reel'))return;if(window.__ctmPendingReel)window.__ctmPendingReel();})();
 /* ---- 4. Mapambo: theluji juu ya header ---- */
 try{if(document.body.classList.contains('ctm-xm')&&!$('ctm-cap')){const d=document.createElement('div');d.id='ctm-cap';document.body.appendChild(d);}}catch(e){}
+})();
+</script>
+<style id="ctm-v72-css">.ctm-sw::-webkit-scrollbar{display:none}#zg-n{position:absolute;bottom:-34px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.7);color:#fff;font-size:12px;font-weight:700;padding:3px 12px;border-radius:999px;z-index:11}</style>
+<script id="ctm-v72-js">
+(function(){
+const C=window.__ctm;if(!C)return;
+/* ---- SMS: kisanduku kinakua hadi mistari ~4 kisha kina-scroll; Shift+Enter = mstari mpya ---- */
+window.ctmGrow=el=>{try{el.style.height='auto';el.style.height=Math.min(el.scrollHeight,96)+'px';}catch(e){}};
+const touch=()=>{try{return matchMedia('(pointer:coarse)').matches;}catch(e){return false;}};
+window.ctmChatKey=ev=>{if(ev.key==='Enter'&&!ev.shiftKey&&!ev.isComposing&&!touch()){ev.preventDefault();const f=ev.target.form;if(f&&f.requestSubmit)f.requestSubmit();}};
+document.addEventListener('focusin',e=>{if(e.target&&e.target.id==='chat-msg-input')ctmGrow(e.target);});
+setInterval(()=>{const i=document.getElementById('chat-msg-input');if(i&&i.value&&!i.__g){i.__g=1;ctmGrow(i);}},800);
+/* ---- BIDHAA: picha nyingi (rangi/muonekano) ---- */
+window.__prodMore=[];
+const shrinkFile=f=>new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const i=new Image();i.onerror=rej;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72));};i.src=r.result;};r.readAsDataURL(f);});
+window.ctmProdMore=async ev=>{const fs=[...(ev.target.files||[])].slice(0,5),out=[];for(const f of fs){try{out.push(await shrinkFile(f));}catch(e){}}
+  window.__prodMore=out;const pv=document.getElementById('prod-more-prev');if(pv)pv.innerHTML=out.map(u=>'<img src="'+u+'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #334155">').join('')+(fs.length>5?'':'');
+  if((ev.target.files||[]).length>5)alert('Picha 5 za kwanza tu ndizo zimechukuliwa.');};
+const _sv=window.handleSaveProductToFirebase;
+window.handleSaveProductToFirebase=async function(e){const more=(window.__prodMore||[]).slice(),before=productsList[0];
+  try{await _sv.apply(this,arguments);}finally{window.__prodMore=[];}
+  const p=productsList[0];
+  if(more.length&&p&&p!==before&&p.image&&!p.images){p.images=[p.image].concat(more).slice(0,6);try{C.persist();}catch(x){}}
+  const m=document.getElementById('prod-image-more');if(m)m.value='';const pv=document.getElementById('prod-more-prev');if(pv)pv.innerHTML='';};
+window.ctmImgs=p=>{const L=((p&&p.images&&p.images.length)?p.images:[p&&p.image]).filter(u=>typeof u==='string'&&u);return L.filter((u,i)=>L.indexOf(u)===i);};
+window.ctmSwipeHtml=p=>{const L=ctmImgs(p);return '<div class="ctm-sw" onscroll="ctmSwCount(this)" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;height:100%;border-radius:8px">'+L.map((u,i)=>'<img src="'+u+'" loading="lazy" onclick="event.stopPropagation();openZoomGallery(\''+p.id+'\','+i+')" style="flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always">').join('')+'</div><span class="ctm-swn" data-n="'+L.length+'" style="position:absolute;left:50%;transform:translateX(-50%);bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;pointer-events:none">1/'+L.length+'</span>';};
+window.ctmSwCount=el=>{try{const n=el.parentNode.querySelector('.ctm-swn');if(!n)return;const i=Math.round(el.scrollLeft/Math.max(1,el.clientWidth));n.textContent=(i+1)+'/'+n.dataset.n;}catch(e){}};
+/* zoom ya picha nyingi: telezesha kushoto/kulia */
+let zg=null,tx=0,swT=0;
+const zn=()=>{let n=document.getElementById('zg-n');const m=document.getElementById('zoom-modal');if(!n&&m){n=document.createElement('span');n.id='zg-n';m.firstElementChild.appendChild(n);}return n;};
+const showZ=()=>{const im=document.getElementById('zoomed-img-element'),n=zn();if(!zg||!im)return;im.src=zg.L[zg.i];if(n){n.style.display='';n.textContent=(zg.i+1)+'/'+zg.L.length;}};
+window.openZoomGallery=(pid,i)=>{const p=(window.productsList||productsList||[]).find(x=>String(x.id)===String(pid));if(!p)return;const L=ctmImgs(p);if(!L.length)return;zg={L,i:Math.min(i||0,L.length-1)};const m=document.getElementById('zoom-modal');if(!m)return;m.style.display='flex';showZ();};
+const _oz=window.openZoomModal;window.openZoomModal=function(u){zg=null;const n=document.getElementById('zg-n');if(n)n.style.display='none';return _oz.apply(this,arguments);};
+const mm=document.getElementById('zoom-modal');
+if(mm){mm.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+ mm.addEventListener('touchend',e=>{if(!zg)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40){swT=Date.now();zg.i=(zg.i+(dx<0?1:-1)+zg.L.length)%zg.L.length;showZ();}},{passive:true});
+ mm.addEventListener('click',e=>{if(Date.now()-swT<450){e.stopPropagation();e.preventDefault();}},true);}
 })();
 </script>
 </body>
