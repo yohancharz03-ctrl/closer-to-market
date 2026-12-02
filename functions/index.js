@@ -107,11 +107,14 @@ exports.dispatchOrder=onCall(async req=>{const uid=uidOf(req),{orderId,riderId,o
     const sh=(await t.get(db.doc('accounts/'+uid))).data(),boss=sh.role==='dalali'?(await byId(t,sh.parentId)).data():sh,region=shopRegion(boss);
     o.shopRegion=region;
     if(riderId){const rd=await getRider(t,riderId);if(!rd.data().isOnline)throw err('failed-precondition','Boda huyu hayuko Online sasa');riderOk(rd.data(),o);await assign(t,ref,o,rd);return {ok:true,assigned:rd.data().name};}
-    if(open){const rq=await t.get(db.collection('accounts').where('role','==','rider').where('region','==',region).where('isVerified','==',true).where('isOnline','==',true).limit(15));
+    if(open){const rq=await t.get(db.collection('accounts').where('role','==','rider').where('region','==',region).where('isVerified','==',true).where('isOnline','==',true).limit(30));
+    /* V71: boda aliye na kazi inayoendelea hapigiwi (anayepigiwa ni aliye 'free' tu) */
+    const busy=new Set();for(const d of rq.docs){const ob=await t.get(db.collection('orders').where('riderUid','==',d.data().uid).limit(8));if(ob.docs.some(x=>{const z=x.data();return z.stage!==undefined&&z.stage<4;}))busy.add(d.id);}
+    const freeRq0=rq.docs.filter(d=>!busy.has(d.id)),freeRq=freeRq0.length?freeRq0:rq.docs; /* kama wote wana kazi, wapigie wote ili oda isipotee */
       t.set(db.doc('jobs/'+orderId),{orderId,state:'open',region,shopName:boss.shopName||'',shopLoc:boss.location||'',shopLat:+boss.lat||0,shopLng:+boss.lng||0,locMarked:!!boss.locMarked,destRegion:o.destRegion||'',km:o.distanceKm||0,fee:o.deliveryFee||0,riderPay:Math.round((o.deliveryFee||0)*(1-RIDER_CUT)),goods:o.goods||o.total,vendorUid:uid,ts:Date.now()});
       t.update(ref,{dispatch:'open',shopRegion:region});
-      rq.forEach(d=>note(t,d.data(),'Kazi Mpya ya Boda 🏍',`Oda mpya kutoka ${boss.shopName||'duka'} (${boss.location||region}). Nauli TZS ${(o.deliveryFee||0).toLocaleString()}. Fungua Kazi za Boda uikubali kabla ya wengine.`,'Oda & Malipo'));
-      return {ok:true,open:true,notified:rq.size};}
+      freeRq.forEach(d=>note(t,d.data(),'Kazi Mpya ya Boda 🏍',`Oda mpya kutoka ${boss.shopName||'duka'} (${boss.location||region}). Nauli TZS ${(o.deliveryFee||0).toLocaleString()}. Fungua Kazi za Boda uikubali kabla ya wengine.`,'Oda & Malipo'));
+      return {ok:true,open:true,notified:freeRq.length};}
     throw err('invalid-argument','Chagua boda au iache wazi');});});
 /* Boda: kukubali kazi wazi. Wa kwanza anapata (transaction). */
 exports.acceptJob=onCall(async req=>{const uid=uidOf(req),{orderId}=req.data||{},ref=db.doc('orders/'+orderId),jr=db.doc('jobs/'+orderId);
@@ -166,7 +169,7 @@ exports.withdraw=onCall(async req=>{const uid=uidOf(req),a=Math.floor(+req.data.
     if(!(a>=1000)||a+fee>(w.walletBalance||0))throw err('failed-precondition','Kiasi si sahihi au salio halitoshi (makato: TZS '+fee+')');
     const id=rid();
     t.set(P(uid),{walletBalance:inc(-a),tx:union(tx('Withdraw',-a))},{merge:true});
-    t.set(db.doc('withdrawals/'+id),{id,uid,accountId:m.id,role:m.role,name:m.name,shopName:m.shopName||'',phone:m.phone,amount:a,fee,payout:{network:w.payout.network,number:w.payout.number,name:w.payout.name},status:m.role==='admin'?'paid':'pending',...(m.role==='admin'?{paidAt:Date.now(),paidBy:uid}:{}),ts:Date.now()});
+    t.set(db.doc('withdrawals/'+id),{id,uid,accountId:m.id,role:m.role,name:m.name,shopName:m.shopName||'',phone:m.phone||'',amount:a,fee,payout:{network:w.payout.network||'',number:w.payout.number||'',name:w.payout.name||''},status:m.role==='admin'?'paid':'pending',...(m.role==='admin'?{paidAt:Date.now(),paidBy:uid}:{}),ts:Date.now()});
     if(m.role==='admin')return {ok:true,fee,admin:true};
     ad.forEach(x=>note(t,x.data(),'Ombi la Kutoa Pesa',`${m.shopName||m.name} (${m.name}) anaomba TZS ${a.toLocaleString()} atumiwe ${w.payout.network} ${w.payout.number} (${w.payout.name}). Bonyeza Thibitisha (baada ya kutuma pesa) au Kataa hapa chini.`,'Malipo',{act:{k:'wd',id}}));
     note(t,m,'Ombi la Kutoa Pesa Limepokelewa',`TZS ${a.toLocaleString()} itatumwa ${w.payout.network} ${w.payout.number}. Utapata taarifa ikitumwa.`,'Malipo');

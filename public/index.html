@@ -76,6 +76,58 @@ if (window.CTM_FIREBASE_CONFIG) {
 </script>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans selection:bg-emerald-500 selection:text-white">
+<script id="ctm-instant-reel">
+/* V71: kiungo cha reel (?reel=ID) kinacheza PAPO HAPO kama TikTok - bila kusubiri app/database/kupakia. Asiye na akaunti anaombwa ajisajili. */
+(function(){
+var id;try{id=new URLSearchParams(location.search).get('reel');}catch(e){}
+if(!id||!/^[\w-]{1,40}$/.test(id))return;
+window.__ctmInstantReel=id;
+var sh=window.__CTM_SHARE,d=(sh&&sh.k==='reel'&&String(sh.id)===String(id))?sh.d:null,ov,vid,gone=false;
+function fast(u){return /res\.cloudinary\.com.*\/video\/upload\/(?!.*(q_auto|w_\d))/.test(u)?u.replace('/video/upload/','/video/upload/q_auto,w_720/'):u;}
+function esc(t){return String(t==null?'':t).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function shell(){ov=document.createElement('div');ov.id='ctm-ir';
+ ov.style.cssText='position:fixed;inset:0;z-index:9990;background:#000;color:#fff;font-family:system-ui,sans-serif;display:flex;flex-direction:column';
+ ov.innerHTML='<div id="ir-st" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="width:38px;height:38px;border:4px solid rgba(255,255,255,.25);border-top-color:#34d399;border-radius:50%;animation:irsp 0.8s linear infinite"></div></div>'+
+ '<style>@keyframes irsp{to{transform:rotate(360deg)}}#ctm-ir button{font-family:inherit;cursor:pointer;border:0}</style>'+
+ '<div style="position:absolute;top:0;left:0;right:0;z-index:3;display:flex;justify-content:space-between;align-items:center;padding:12px 14px;background:linear-gradient(#000a,#0000)"><b id="ir-shop" style="font-size:14px;text-shadow:0 1px 3px #000">Closer Market</b><button id="ir-x" aria-label="Funga" style="background:#0008;color:#fff;font-size:22px;width:38px;height:38px;border-radius:50%">&times;</button></div>'+
+ '<div id="ir-v" style="flex:1;min-height:0;display:flex;align-items:center;justify-content:center"></div>'+
+ '<button id="ir-snd" style="position:absolute;right:12px;top:64px;z-index:3;background:#0009;color:#fff;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:700;display:none">🔊 Washa sauti</button>'+
+ '<div id="ir-bt" style="position:absolute;left:0;right:0;bottom:0;z-index:3;padding:40px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(#0000,#000d)"><p id="ir-ti" style="font-size:14px;font-weight:700;margin:0 0 8px;text-shadow:0 1px 3px #000"></p><div id="ir-gb" style="display:none"></div><button id="ir-more" style="width:100%;background:#10b981;color:#022c22;font-weight:800;font-size:14px;padding:12px;border-radius:14px">Tazama Reels zaidi</button></div>';
+ (document.body||document.documentElement).appendChild(ov);
+ ov.querySelector('#ir-x').onclick=close;ov.querySelector('#ir-more').onclick=more;}
+function paint(){if(!d||!ov||vid)return;var u=fast(d.videoUrl);if(d.trimStart||d.trimEnd)u+='#t='+(d.trimStart||0)+(d.trimEnd?','+d.trimEnd:'');
+ ov.querySelector('#ir-shop').textContent=d.shopName||'Closer Market';ov.querySelector('#ir-ti').textContent=d.title||'';
+ vid=document.createElement('video');vid.muted=true;vid.autoplay=true;vid.loop=true;vid.playsInline=true;vid.setAttribute('playsinline','');vid.setAttribute('webkit-playsinline','');vid.preload='auto';if(d.thumbnail)vid.poster=d.thumbnail;
+ vid.style.cssText='max-width:100%;max-height:100%;width:100%;height:100%;object-fit:contain;background:#000';
+ vid.src=u;var hide=function(){var s=ov.querySelector('#ir-st');if(s)s.style.display='none';};
+ vid.addEventListener('playing',function(){hide();ov.querySelector('#ir-snd').style.display=vid.muted?'block':'none';});vid.addEventListener('loadeddata',hide);
+ vid.addEventListener('click',function(){if(vid.paused)vid.play();else vid.pause();});
+ ov.querySelector('#ir-v').appendChild(vid);var p=vid.play();if(p&&p.catch)p.catch(function(){});
+ ov.querySelector('#ir-snd').onclick=function(){vid.muted=false;vid.volume=1;vid.play().catch(function(){});this.style.display='none';};}
+function close(){gone=true;if(vid){try{vid.pause();vid.removeAttribute('src');vid.load();}catch(e){}}if(ov)ov.remove();ov=null;window.__ctmInstantReel=0;try{history.replaceState(history.state,'',location.pathname);}catch(e){}}
+function more(){var rid=+id;close();var go=function(){try{if(window.ctmOpenReel&&ctmOpenReel(rid))return true;}catch(e){}return false;};if(go())return;var n=0,t=setInterval(function(){n++;if(go()||n>40){clearInterval(t);if(n>40)try{switchTab('reels');}catch(e){}}},500);}
+/* mgeni: pendekeza kujisajili. Aliyeingia: ficha. */
+function guestBox(){var gb=ov&&ov.querySelector('#ir-gb');if(!gb)return;
+ gb.style.cssText='display:block;background:#0f172ae6;border:1px solid #34d39966;border-radius:16px;padding:12px;margin-bottom:10px';
+ gb.innerHTML='<p style="margin:0 0 4px;font-weight:800;font-size:14px">Huna akaunti ya Closer Market?</p><p style="margin:0 0 10px;font-size:12px;color:#cbd5e1">Jisajili bure ili ufuate duka, upende reel, na ununue kwa usalama - kisha utarudishwa kwenye reel hii.</p><div style="display:flex;gap:8px"><button id="ir-reg" style="flex:1;background:#f59e0b;color:#1c1917;font-weight:800;padding:11px;border-radius:12px;font-size:13px">Jisajili Bure</button><button id="ir-in" style="flex:1;background:#1e293b;color:#fff;font-weight:700;padding:11px;border-radius:12px;font-size:13px">Ingia</button></div>';
+ var go=function(fn){try{sessionStorage.setItem('ctm_pending_reel',id);}catch(e){}close();if(window.__ctmPendingReel)window.__ctmPendingReel();var n=0,t=setInterval(function(){n++;try{if(window[fn]){clearInterval(t);window[fn]();}}catch(e){}if(n>40)clearInterval(t);},300);};
+ gb.querySelector('#ir-reg').onclick=function(){go('openRegisterPage');};gb.querySelector('#ir-in').onclick=function(){go('openSignInPage');};}
+var decided=0,poll=setInterval(function(){if(gone){clearInterval(poll);return;}var C=window.__ctm;if(!C||!C.S||!(C.S.accounts||[]).length)return;if(C.me){var g=ov&&ov.querySelector('#ir-gb');if(g)g.style.display='none';decided=1;}else if(!decided){decided=1;guestBox();}if(decided)clearInterval(poll);},700);
+setTimeout(function(){clearInterval(poll);},60000);
+function start(){shell();if(d)return paint();
+ /* hakuna data iliyoingizwa: soma moja kwa moja Firestore (REST) - reels zinasomeka na kila mtu */
+ var cfg=window.CTM_FIREBASE_CONFIG||(window.CTM_FIREBASE_CONFIG_STATIC);
+ if(!cfg||!cfg.projectId){fail();return;}
+ fetch('https://firestore.googleapis.com/v1/projects/'+cfg.projectId+'/databases/(default)/documents/reels/'+encodeURIComponent(id)+'?key='+encodeURIComponent(cfg.apiKey||''))
+ .then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){var f=j.fields||{},sv=function(k){return f[k]&&(f[k].stringValue!==undefined?f[k].stringValue:(f[k].integerValue!==undefined?+f[k].integerValue:(f[k].doubleValue!==undefined?+f[k].doubleValue:'')));};
+  if(!sv('videoUrl'))throw 0;d={videoUrl:sv('videoUrl'),thumbnail:sv('thumbnail')||'',title:sv('title')||'',shopName:sv('shopName')||'',trimStart:+sv('trimStart')||0,trimEnd:+sv('trimEnd')||0};if(!gone)paint();}).catch(fail);}
+function fail(){if(gone)return;close();window.__ctmInstantReel=0;}
+if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+/* baada ya kujisajili/kuingia: rudisha kwenye reel */
+window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pending_reel');}catch(e){}if(!p)return;var n=0,t=setInterval(function(){n++;var C=window.__ctm;if(C&&C.me&&C.S&&(C.S.reels||[]).some(function(x){return String(x.id)===p;})){clearInterval(t);try{sessionStorage.removeItem('ctm_pending_reel');}catch(e){}try{ctmOpenReel(+p);}catch(e){}}if(n>600)clearInterval(t);},1000);};
+})();
+</script>
+
     <script>
       if (!window.CTM_FIREBASE_CONFIG) {
         window.CTM_CLOUD = false;
@@ -2653,7 +2705,8 @@ window.ctmAfterHydrate=function(){
     const d=new Date().toDateString();if(currentUser.daysRemaining<=7&&me.feeNote!==d){me.feeNote=d;C.notify(me.id,'Kumbusho la Ada ya Duka','Usajili',`Ada ya TZS 10,000 inaisha baada ya siku ${Math.max(currentUser.daysRemaining,0)}. Lipa kwa namba ya malipo, au lipia kwa mkopo (bila kulipa sasa) kwenye kichupo cha Oda.`);dirty=true;}}
   /* stories: wanaofuatwa + zangu, masaa 24, ambazo hazijaonwa kwanza */
   const seen=(me&&me.seen)||[];
-  storiesList=!me?[]:S.stories.filter(s=>n-s.ts<DAY&&(s.ownerId===me.id||(me.following||[]).includes(s.ownerId)||((S.accounts.find(x=>x.id===s.ownerId)||{}).role==='admin')))
+  const isAdmSt=s=>s.byAdmin===true||((S.accounts.find(x=>x.id===s.ownerId)||{}).role==='admin');
+  storiesList=S.stories.filter(s=>n-s.ts<DAY&&(isAdmSt(s)||(me&&(s.ownerId===me.id||(me.following||[]).includes(s.ownerId)))))
     .map(s=>Object.assign({},s,{seen:seen.includes(s.id)})).sort((a,b)=>a.seen-b.seen||b.ts-a.ts);
   /* online kwenye chat */
   chatConversations.forEach(c=>{const ch=S.chats.find(x=>x.id===c.id);const o=ch&&(ch.a===me.id?ch.b:ch.a);c.name=ctmDot(o)+c.name;});
@@ -2664,7 +2717,7 @@ window.ctmAfterHydrate=function(){
   if(dirty)C.persist();
 };
 window.ctmMergeStories=function(old,list){const ids=new Set(old.map(s=>s.id)),me=C.me;
-  return list.filter(s=>!ids.has(s.id)).map(s=>Object.assign({},s,{ownerId:me.id,ts:Date.now(),likes:[]})).concat(old).filter(s=>Date.now()-s.ts<DAY);};
+  if(!me)return old;return list.filter(s=>!ids.has(s.id)).map(s=>Object.assign({},s,{ownerId:me.id,ts:Date.now(),likes:[]},me.role==='admin'?{byAdmin:true}:{})).concat(old).map(s=>(me&&s.ownerId===me.id&&me.role==='admin'&&!s.byAdmin)?Object.assign(s,{byAdmin:true}):s).filter(s=>Date.now()-s.ts<DAY);};
 /* ---------- Story viewer (skrini nzima, like, reply) ---------- */
 let sv=null;
 window.openStoryView=function(id){
@@ -2808,7 +2861,7 @@ window.ctmReelToStatus=id=>{const r=reel(id),me=C.me;if(!r)return;if(!me)return 
 /* Kufungua reel kutoka kwenye kiungo (?reel=ID) - ndani ya app au ukifungua kiungo kipya */
 window.ctmOpenReel=id=>{const S=C.S,r=S&&S.reels.find(x=>x.id===id);if(!r)return false;if(window.ctmClosePeople)ctmClosePeople();const so=document.getElementById('story-ov');if(so)so.remove();
   reelOrder=[r].concat(S.reels.filter(x=>x.id!==id).sort(()=>Math.random()-.5));reelPos=0;switchTab('reels');return true;};
-(function(){const rid=+(new URLSearchParams(location.search).get('reel')||0);if(!rid)return;let n=0;const t=setInterval(()=>{n++;try{if(C.S&&C.S.reels.some(x=>x.id===rid)){clearInterval(t);ctmOpenReel(rid);history.replaceState(history.state,'',location.pathname);}}catch(e){}if(n>120)clearInterval(t);},1000);})();
+(function(){if(window.__ctmInstantReel)return;const rid=+(new URLSearchParams(location.search).get('reel')||0);if(!rid)return;let n=0;const t=setInterval(()=>{n++;try{if(C.S&&C.S.reels.some(x=>x.id===rid)){clearInterval(t);ctmOpenReel(rid);history.replaceState(history.state,'',location.pathname);}}catch(e){}if(n>120)clearInterval(t);},1000);})();
 /* ---------- Scanner halisi (kamera + BarcodeDetector) ---------- */
 let stream=null;
 function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}}
@@ -3597,10 +3650,18 @@ window.ctmAfterHydrate=function(){if(_ch)_ch();try{const me=C.me,S=C.S;if(!me)re
 const C=window.__ctm,$=id=>document.getElementById(id),esc=C.esc;
 /* ---- Matukio ya usalama ---- */
 const seen={};
-window.ctmSec=(kind,ref)=>{try{const f=window.__fs,me=C.me;if(!f||!me)return;if(me.role==='admin'){console.warn('admin write denied (si tahadhari):',kind,ref);return;}const k=kind+'|'+ref,now=Date.now();if(seen[k]&&now-seen[k]<60000)return;seen[k]=now;
+/* V71: tahadhari inatoka TU ikiwa (a) mtu anajaribu kuandika kwenye data ya MTU MWINGINE bila ruhusa, au (b) akaunti haijasajiliwa kabisa. Kukataliwa kwa data ya akaunti yake mwenyewe hakutoi tahadhari. */
+window.ctmIsForeign=(d,me)=>{try{if(!d||!me)return false;const au=(window.__fs&&window.__fs.auth&&window.__fs.auth.currentUser)||null;
+  if(d.uid&&me.uid&&d.uid!==me.uid)return true;
+  for(const k of ['ownerId','vendorId','customerId','brokerId']){if(d[k]!==undefined&&d[k]!==null&&d[k]!==me.id)return true;}
+  return false;}catch(e){return false;}};
+window.ctmSec=(kind,ref,doc)=>{try{const f=window.__fs;let me=C.me;if(!f)return;
+  if(!me){const au=f.auth&&f.auth.currentUser;if(!au)return;me={uid:au.uid,email:au.email||'',role:'unregistered',id:0,name:au.email||'?'};kind='unregistered-access';}
+  else{if(me.role==='admin'){console.warn('admin write denied (si tahadhari):',kind,ref);return;}
+    if(kind==='write-denied'&&!window.ctmIsForeign(doc,me)){console.warn('write denied (data yake mwenyewe, si tahadhari):',ref);return;}}const k=kind+'|'+ref,now=Date.now();if(seen[k]&&now-seen[k]<60000)return;seen[k]=now;
   const id=C.nid();f.setDoc(f.doc(f.db,'security',String(id)),{id,uid:me.uid||'',email:me.email||'',role:me.role||'',kind,ref:String(ref||'').slice(0,200),ua:(navigator.userAgent||'').slice(0,120),ts:now}).catch(()=>{});
   C.S.accounts.filter(a=>a.role==='admin'&&a.id!==me.id).forEach(a=>C.notify(a.id,'⚠ Tahadhari ya Usalama','Usalama',esc(kind)+' - '+esc(me.email||me.name||'mtumiaji')+' ('+esc(String(ref).slice(0,60))+')'));}catch(e){}};
-const LBL={'write-denied':'Jaribio la kuandika data bila ruhusa','admin-access-denied':'Jaribio la kuingia ukurasa wa Admin'};
+const LBL={'write-denied':'Jaribio la kuandika data bila ruhusa','admin-access-denied':'Jaribio la kuingia ukurasa wa Admin','unregistered-access':'Akaunti isiyosajiliwa inajaribu kutumia app'};
 window.renderSecurity=function(){hideFloatingWidgetOnOtherPages();const L=((C.S.security)||[]).slice().sort((a,b)=>b.ts-a.ts);
   return `<div class="p-4 space-y-3 w-full max-w-md md:max-w-xl mx-auto pb-24"><div class="flex items-center gap-2 border-b border-slate-800 pb-3"><button onclick="ctmBack(()=>{switchTab('akaunti')})" class="p-1.5 bg-slate-800 rounded-lg text-slate-300">←</button><h3 class="font-bold text-sm text-red-400">🛡 Matukio ya Usalama (${L.length})</h3>${L.length?'<button onclick="ctmSecClear()" class="ml-auto text-[11px] text-red-400 font-bold">Futa zote</button>':''}</div>
   ${L.slice(0,100).map(x=>`<div class="bg-slate-900 border border-red-500/20 rounded-xl p-2.5 text-[11px] space-y-0.5"><p class="text-red-300 font-bold">${esc(LBL[x.kind]||x.kind)}</p><p class="text-slate-300">${esc(x.email||'?')} (${esc(x.role||'-')}) - ${esc(x.ref)}</p><p class="text-[10px] text-slate-500">${new Date(x.ts).toLocaleString('en-GB')} - ${esc(x.ua)}</p></div>`).join('')||'<p class="text-xs text-slate-400 text-center py-8">Hakuna matukio. Mambo ni salama kwa sasa.</p>'}</div>`;};
@@ -3840,7 +3901,7 @@ const kick=async()=>{if(kicking)return;kicking=true;try{const ds=new Set();walk(
 window.ctmCloudPush=S=>{if(applying||!auth.currentUser)return;const f=flat(S);let big=false;
   COLS.forEach(c=>{Object.entries(f[c]).forEach(([id,o])=>{if(!mine(c,o))return;const j=ss(o);if(last[c][id]===j)return;
       if(hasData(o)){maps[c][id]=o;big=true;return;}
-      last[c][id]=j;maps[c][id]=o;try{setDoc(doc(db,c,id),JSON.parse(j)).catch(e=>{console.warn('write',c,e.code);if(e.code==='permission-denied'&&window.ctmSec)ctmSec('write-denied',c+'/'+id);});}catch(e){console.warn('write',c,e.message);}});
+      last[c][id]=j;maps[c][id]=o;try{setDoc(doc(db,c,id),JSON.parse(j)).catch(e=>{console.warn('write',c,e.code);if(e.code==='permission-denied'&&window.ctmSec)ctmSec('write-denied',c+'/'+id,o);});}catch(e){console.warn('write',c,e.message);}});
     Object.keys(last[c]).forEach(id=>{if(!(id in f[c])&&mine(c,maps[c][id])){delete last[c][id];delete maps[c][id];deleteDoc(doc(db,c,id)).catch(()=>{});}});});
   if(big)kick();};
 let unsubs=[];
@@ -4720,7 +4781,7 @@ new MutationObserver(addBtn).observe($('main-content')||document.body,{childList
 /* ===== CTM V45: Tahadhari za usalama kwa admin + kuzuia akaunti papo hapo ===== */
 (function(){
 const C=window.__ctm,esc=C.esc,$=id=>document.getElementById(id);
-const LBL={'write-denied':'Jaribio la kuandika data bila ruhusa','admin-access-denied':'Jaribio la kuingia ukurasa wa Admin','frozen-attempt':'Akaunti iliyozuiwa imejaribu kuendelea'};
+const LBL={'unregistered-access':'Akaunti isiyosajiliwa inajaribu kutumia app','write-denied':'Jaribio la kuandika data bila ruhusa','admin-access-denied':'Jaribio la kuingia ukurasa wa Admin','frozen-attempt':'Akaunti iliyozuiwa imejaribu kuendelea'};
 const call=(body)=>(window.__api?window.__api('sec-act',body):Promise.reject(new Error('Mfumo wa seva haupo')));
 const msg=m=>{let t=$('sec-toast');if(!t){t=document.createElement('div');t.id='sec-toast';t.className='fixed top-16 left-1/2 -translate-x-1/2 z-[400] bg-slate-800 text-white text-xs font-bold px-4 py-2 rounded-full shadow-lg';document.body.appendChild(t);}t.textContent=m;t.style.display='block';clearTimeout(t._t);t._t=setTimeout(()=>t.style.display='none',2500);};
 const isAdm=()=>C.me&&C.me.role==='admin';
@@ -5022,7 +5083,6 @@ window.ctmNetState=function(){return st;};
 #ctm-sn{position:fixed;inset:0;z-index:45;pointer-events:none}
 #ctm-ice{position:fixed;top:56px;left:0;right:0;height:18px;z-index:49;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='18' viewBox='0 0 64 18'%3E%3Cpath fill='%23e0f2fe' d='M0 0H64V2L60 2L57 13L54 2L45 2L42 18L38 2L29 2L26 8L23 2L13 2L10 15L7 2L0 2Z'/%3E%3Cpath fill='%23ffffff' d='M0 0H64V3H0Z'/%3E%3C/svg%3E") repeat-x top left/64px 18px;filter:drop-shadow(0 1px 1px rgba(125,211,252,.5))}
 body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky){position:relative}
-body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky)::after{content:'';position:absolute;left:12%;right:12%;top:-1px;height:5px;background:#fff;border-radius:0 0 8px 8px;opacity:.85;pointer-events:none;z-index:2;-webkit-mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent);mask:linear-gradient(90deg,transparent,#000 15%,#000 85%,transparent)}
 body.ctm-xm .ctm-disco{position:relative;overflow:visible}
 body.ctm-xm .ctm-disco::before{content:'';position:absolute;inset:-5px;border-radius:inherit;border:3px dotted currentColor;pointer-events:none;animation:ctmDisco 1.2s steps(1) infinite;filter:drop-shadow(0 0 3px currentColor)}
 @keyframes ctmDisco{0%{color:#facc15}25%{color:#ef4444}50%{color:#22c55e}75%{color:#38bdf8}100%{color:#facc15}}
@@ -5044,7 +5104,7 @@ function kind(){var f='';try{f=localStorage.getItem('ctm_season')||'';}catch(e){
 var k=kind();if(!k)return;
 if(k==='eid'){['',' l'].forEach(function(c,i){var e=document.createElement('div');e.id=i?'ctm-eid2':'ctm-eid';e.className=c.trim();e.textContent=i?'✨':'🌙';if(i){e.style.cssText='left:8px;right:auto;font-size:16px;';}document.body.appendChild(e);});return;}
 document.body.classList.add('ctm-xm');
-var ic=document.createElement('div');ic.id='ctm-ice';document.body.appendChild(ic);
+var ic=document.createElement('div');ic.id='ctm-ice';document.body.appendChild(ic);var cp=document.createElement('div');cp.id='ctm-cap';document.body.appendChild(cp);
 /* theluji inayoanguka (nyepesi) */
 if(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)return;
 var cv=document.createElement('canvas');cv.id='ctm-sn';document.body.appendChild(cv);var x=cv.getContext('2d'),W,H,F=[],N=innerWidth<500?26:40;
@@ -5098,6 +5158,61 @@ window.ctmAdminProfile=async(kind,inp)=>{const me=C.me;if(!me||me.role!=='admin'
     const S=C.S;(S.stories||[]).forEach(s=>{if(s.ownerId===me.id){s.name=me.shopName||me.name;s.img=me.imgUrl;}});(S.reels||[]).forEach(r=>{if(r.vendorId===me.id)r.shopName=me.shopName||me.name;});
     C.persist();C.hydrate();renderCurrentTab();alert('Imehifadhiwa. Story na reels zako zote zimesasishwa.');}
   catch(e){try{window.ctmProgOff&&window.ctmProgOff();}catch(x){}alert('Imeshindwa: '+(e.message||e));}};
+})();
+</script>
+<style id="ctm-v71-css">
+/* ===== V71: mapambo ya Xmas (kofia za Santa + theluji juu ya header na cards kama kwenye picha) ===== */
+#ctm-cap{position:fixed;top:0;left:0;right:0;height:15px;z-index:51;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='46' height='15' viewBox='0 0 46 15'%3E%3Cpath fill='%23ffffff' d='M0 0H46V6Q43 13 38 8Q34 15 28 8Q23 14 18 8Q13 15 8 8Q4 12 0 7Z'/%3E%3C/svg%3E") repeat-x top left/46px 15px;filter:drop-shadow(0 2px 2px rgba(125,211,252,.55))}
+body.ctm-xm #main-content [class*="rounded-2xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky)::after,
+body.ctm-xm #main-content [class*="rounded-3xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky)::after{content:'';position:absolute;left:6px;right:6px;top:-9px;height:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14' viewBox='0 0 40 14'%3E%3Cpath fill='%23ffffff' d='M0 14V9Q3 3 8 5Q11 0 16 3Q21 -1 25 4Q30 1 34 5Q38 4 40 9V14Z'/%3E%3C/svg%3E") repeat-x bottom left/40px 13px;border-radius:0;-webkit-mask:none;mask:none;opacity:1;pointer-events:none;z-index:3;filter:drop-shadow(0 -1px 1px rgba(186,230,253,.6))}
+body.ctm-xm #main-content [class*="rounded-3xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky){position:relative}
+/* mwanga wa taa kuzunguka kadi kubwa ya duka (kama picha) */
+body.ctm-xm #main-content [class*="rounded-3xl"][class*="border"]:not(.absolute):not(.fixed):not(.sticky):not(.ctm-nolight){box-shadow:0 0 0 2px rgba(239,68,68,.55),0 0 14px rgba(239,68,68,.35);animation:ctmLights 1.6s steps(1) infinite}
+@keyframes ctmLights{0%{box-shadow:0 0 0 2px rgba(239,68,68,.6),0 0 14px rgba(239,68,68,.35)}33%{box-shadow:0 0 0 2px rgba(250,204,21,.6),0 0 14px rgba(250,204,21,.35)}66%{box-shadow:0 0 0 2px rgba(34,197,94,.6),0 0 14px rgba(34,197,94,.35)}100%{box-shadow:0 0 0 2px rgba(239,68,68,.6),0 0 14px rgba(239,68,68,.35)}}
+/* kofia ya Santa */
+body.ctm-xm .story-ring{position:relative;overflow:visible!important}
+body.ctm-xm .story-ring::after,
+body.ctm-xm [class*="w-16"][class*="h-16"][class*="rounded-full"][class*="p-[3px]"]::after,
+body.ctm-xm header>div:first-child::before{content:'';position:absolute;pointer-events:none;z-index:6;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath fill='%23dc2626' d='M7 44C9 21 27 6 46 9C55 11 59 19 58 29L60 44Z'/%3E%3Cpath fill='none' stroke='%23991b1b' stroke-width='3' stroke-linecap='round' d='M12 38C16 24 28 15 44 12'/%3E%3Crect x='2' y='37' width='60' height='13' rx='6.5' fill='%23ffffff'/%3E%3Ccircle cx='56' cy='9' r='7' fill='%23ffffff'/%3E%3C/svg%3E") no-repeat center/contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+body.ctm-xm .story-ring::after{width:54px;height:44px;top:-27px;left:-12px;transform:rotate(-16deg)}
+body.ctm-xm [class*="w-16"][class*="h-16"][class*="rounded-full"][class*="p-[3px]"]{position:relative}
+body.ctm-xm [class*="w-16"][class*="h-16"][class*="rounded-full"][class*="p-[3px]"]::after{width:34px;height:28px;top:-5px;left:-3px;transform:rotate(-18deg)}
+body.ctm-xm header>div:first-child{position:relative}
+body.ctm-xm header>div:first-child::before{width:24px;height:20px;top:-8px;left:-6px;transform:rotate(-18deg)}
+#ctm-rr{position:fixed;left:8px;right:8px;top:8px;max-width:440px;margin:0 auto;z-index:9995;background:#f59e0b;color:#1c1917;border-radius:18px;padding:14px;box-shadow:0 10px 40px rgba(0,0,0,.6);animation:rrp .7s ease-in-out infinite alternate;font-family:system-ui,sans-serif}
+@keyframes rrp{from{box-shadow:0 0 0 0 rgba(245,158,11,.9),0 10px 40px rgba(0,0,0,.6)}to{box-shadow:0 0 0 12px rgba(245,158,11,0),0 10px 40px rgba(0,0,0,.6)}}
+#ctm-rr b{font-size:15px}#ctm-rr p{margin:4px 0 10px;font-size:12px}
+#ctm-rr button{border:0;font-weight:800;font-size:13px;padding:10px;border-radius:12px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){#ctm-rr,body.ctm-xm #main-content [class*="rounded-3xl"][class*="border"]{animation:none!important}}
+</style>
+<script id="ctm-v71-js">
+(function(){
+const C=window.__ctm,$=id=>document.getElementById(id);
+if(!C)return;
+/* ---- 1. SAUTI YA BODA: king'ora kinalia mara kadhaa hadi aguse "Nyamaza" au aufungue ---- */
+let ac,tmr,ov;
+const ctx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();}catch(e){}return ac;};
+['pointerdown','touchstart','keydown','click'].forEach(ev=>window.addEventListener(ev,()=>{try{ctx();}catch(e){}},{passive:true}));
+const tone=(f,t,d)=>{const a=ac;if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type='square';o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d+.03);};
+const stop=()=>{clearInterval(tmr);tmr=null;if(ov){ov.remove();ov=null;}try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}};
+window.ctmRiderStop=stop;
+window.ctmRiderRing=(title,body)=>{stop();let n=0;const ring=()=>{const a=ctx();if(a){const t=a.currentTime;tone(880,t,.2);tone(660,t+.24,.2);tone(880,t+.48,.2);tone(1320,t+.72,.35);}try{navigator.vibrate&&navigator.vibrate([300,120,300,120,300]);}catch(e){}if(++n>=14)clearInterval(tmr);};
+  ring();tmr=setInterval(ring,1500);
+  ov=document.createElement('div');ov.id='ctm-rr';const esc=C.esc||(x=>String(x));
+  ov.innerHTML='<b>🏍 '+esc(title||'Kazi ya Boda')+'</b><p>'+esc(String(body||'').slice(0,150))+'</p><div style="display:flex;gap:8px"><button id="rr-go" style="flex:1;background:#1c1917;color:#fff">Fungua Kazi</button><button id="rr-no" style="background:#fde68a;color:#1c1917">Nyamaza</button></div>';
+  document.body.appendChild(ov);$('rr-no').onclick=stop;$('rr-go').onclick=()=>{stop();try{currentTab='rider_home';renderCurrentTab();}catch(e){try{switchTab('akaunti');}catch(x){}}};};
+const _n=window.ctmNotify;
+if(typeof _n==='function')window.ctmNotify=function(o){const r=_n.apply(this,arguments);try{const me=C.me;if(me&&me.role==='rider'&&/Umepewa Oda|Kazi Mpya ya Boda/i.test((o&&o.title)||''))ctmRiderRing(o.title,o.body);}catch(e){}return r;};
+/* ---- 2. MLINZI: akaunti iliyoingia (Firebase) lakini HAIJASAJILIWA kwenye Closer Market ---- */
+let unregSent={};
+setInterval(()=>{try{const f=window.__fs,au=f&&f.auth&&f.auth.currentUser;if(!au||C.me||!C.S||!(C.S.accounts||[]).length)return;
+  const t=unregSent[au.uid]=unregSent[au.uid]||{since:Date.now(),done:false};if(t.done||Date.now()-t.since<25000)return;
+  if(document.getElementById('rd-ov')||/register/.test(String(window.currentTab||'')))return;
+  t.done=true;if(window.ctmSec)ctmSec('unregistered-access','uid '+au.uid.slice(0,8)+' hana akaunti');}catch(e){}},5000);
+/* ---- 3. rudisha kwenye reel baada ya kujisajili/kuingia ---- */
+(function(){var p;try{p=sessionStorage.getItem('ctm_pending_reel');}catch(e){}if(!p||new URLSearchParams(location.search).get('reel'))return;if(window.__ctmPendingReel)window.__ctmPendingReel();})();
+/* ---- 4. Mapambo: theluji juu ya header ---- */
+try{if(document.body.classList.contains('ctm-xm')&&!$('ctm-cap')){const d=document.createElement('div');d.id='ctm-cap';document.body.appendChild(d);}}catch(e){}
 })();
 </script>
 </body>

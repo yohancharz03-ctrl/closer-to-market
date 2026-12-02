@@ -25,7 +25,11 @@ exports.handler=async ev=>{
     else pic=origin+'/icons/icon-512.png';
     const url=origin+'/?'+k+'='+encodeURIComponent(id);
     const tags=`<meta property="og:type" content="website"><meta property="og:site_name" content="Closer Market"><meta property="og:title" content="${E(t)}"><meta property="og:description" content="${E(desc)}"><meta property="og:image" content="${E(pic)}"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600"><meta property="og:url" content="${E(url)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(t)}"><meta name="twitter:image" content="${E(pic)}">`;
+    /* V71: data ya reel inaingizwa kwenye ukurasa ili video ianze papo hapo (bila kusubiri database). */
+    let emb='';
+    if(k==='reel'&&d&&/^https?:/.test(d.videoUrl||'')){const e={k:'reel',id,d:{videoUrl:String(d.videoUrl),thumbnail:/^https?:/.test(d.thumbnail||'')?String(d.thumbnail):'',title:String(d.title||'').slice(0,150),shopName:String(d.shopName||'').slice(0,80),trimStart:+d.trimStart||0,trimEnd:+d.trimEnd||0}};
+      emb='<script>window.__CTM_SHARE='+JSON.stringify(e).replace(/</g,'\\u003c').replace(/\u2028|\u2029/g,'')+';</script>'+(e.d.thumbnail?'<link rel="preload" as="image" href="'+E(e.d.thumbnail)+'">':'');}
     const r=await fetch(origin+'/index.html'),html=await r.text();if(!r.ok||!/<head[^>]*>/i.test(html))return bad();
-    return{statusCode:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60'},body:html.replace(/<head[^>]*>/i,m=>m+tags)};
+    return{statusCode:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=60'},body:html.replace(/<head[^>]*>/i,m=>m+tags+emb)};
   }catch(e){return bad();}
 };
