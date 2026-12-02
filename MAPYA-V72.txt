@@ -5,3 +5,5 @@ V72 (deploy Netlify mara moja; Firestore rules hazijabadilika)
 - Reels: video inaonekana kwa saizi yake halisi (object-contain), haivutwi.
 - SMS: kisanduku kinakua hadi mistari ~4 kisha kina-scroll; Shift+Enter (kompyuta) mstari mpya; simu Enter = mstari mpya, tuma kwa kitufe.
 - Story reply: mpangilio sasa ❤️ + Tuma upande wa kushoto, kisanduku cha kuandika kinafuata.
+- V72b: Service Worker - viungo vya share vinafunguliwa kwa index.html ya tuli (hakuna 'Failed to fetch'); cache ctm-v72.
+- V73: Story reply: ❤️ na Tuma kushoto kabisa (kama + kwenye chat), kisanduku cha kuandika kinafuata; kinakua hadi mistari 4; Shift+Enter mstari mpya, na ujumbe unatumwa ukiwa na mistari yako.
