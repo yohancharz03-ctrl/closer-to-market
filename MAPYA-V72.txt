@@ -7,3 +7,5 @@ V72 (deploy Netlify mara moja; Firestore rules hazijabadilika)
 - Story reply: mpangilio sasa ❤️ + Tuma upande wa kushoto, kisanduku cha kuandika kinafuata.
 - V72b: Service Worker - viungo vya share vinafunguliwa kwa index.html ya tuli (hakuna 'Failed to fetch'); cache ctm-v72.
 - V73: Story reply: ❤️ na Tuma kushoto kabisa (kama + kwenye chat), kisanduku cha kuandika kinafuata; kinakua hadi mistari 4; Shift+Enter mstari mpya, na ujumbe unatumwa ukiwa na mistari yako.
+- V74: Share previews: share.js sasa inatoa picha ya duka/bidhaa/reel kwa WhatsApp/SMS/Status (Cloudinary inapunguzwa 600x600 jpg; ikikosa picha inatumia nembo ya CTM), tags kamili (og:image:secure_url, alt, locale), na haitoi tags mbili. Ukurasa wa kwanza (link ya app) una OG tags zenye nembo ya CTM (URL imeandikwa closer-to-market-live.netlify.app kwenye index.html - ukihamia domain nyingine, ibadilishe).
+- V74: Kitufe kipya "🖼 Tuma picha + kiungo" kwenye Shiriki (Web Share na faili ya picha) - kinafanya kazi iPhone na Android; kikishindwa kinatuma kiungo chenye picha (preview).

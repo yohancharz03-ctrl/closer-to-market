@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Closer Market - Advanced Vendor & Customer Platform (CTM V10)</title>
+<!-- V74: onyesho la link ya app (WhatsApp/SMS/Status). Link za duka/bidhaa/reel zinapata picha zao kupitia share.js. -->
+<meta name="description" content="Closer Market - soko la karibu nawe: nunua na uza kwa usalama."><meta property="og:type" content="website"><meta property="og:site_name" content="Closer Market"><meta property="og:title" content="Closer Market - Soko la karibu nawe"><meta property="og:description" content="Nunua na uza kwa usalama. Maduka, bidhaa, reels na boda karibu nawe."><meta property="og:image" content="https://closer-to-market-live.netlify.app/icons/icon-512.png"><meta property="og:image:width" content="512"><meta property="og:image:height" content="512"><meta property="og:url" content="https://closer-to-market-live.netlify.app/"><meta name="twitter:card" content="summary"><meta name="twitter:image" content="https://closer-to-market-live.netlify.app/icons/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#10b981"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="CTM">
     <!-- App Icon Rasmi -->
     <link rel="icon" type="image/png" href="icons/ctm.jpeg">
@@ -4394,12 +4396,19 @@ window.ctmShareItem=(k,id)=>{const i=info(k,id);if(!i)return tst('Hakipatikani')
    ${b('bg-emerald-500 text-slate-950',`ctmShChat()`,'💬 Tuma kwa mtu (Ujumbe)','Atabonyeza kiungo na kufunguliwa '+i.noun.toLowerCase()+' hili moja kwa moja')}
    ${b('bg-pink-500 text-white',`ctmShStatus()`,'📷 Weka kama Status','Kiungo kinaonekana kama kitufe kwenye status yako (masaa 24)')}
    ${b('bg-sky-600 text-white',`ctmShOut()`,'📤 Shiriki WhatsApp / app nyingine')}
+   ${i.img?b('bg-sky-800 text-white',`ctmShPic()`,'🖼 Tuma picha + kiungo','Picha ya '+i.noun.toLowerCase()+' inaenda pamoja na kiungo (iPhone na Android)'):''}
    ${b('bg-slate-800 text-slate-200',`ctmShCopy()`,'🔗 Nakili kiungo')}
    ${k==='reel'&&i.video?b('bg-violet-600 text-white',`ctmReelFile(${id})`,'🎞 Tuma video yenyewe (faili)','Mpokeaji anaweza kuiona video moja kwa moja bila kufungua app'):''}
    ${k==='product'&&i.vendorId?b('bg-slate-800 text-emerald-300',`ctmShareItem('shop',${i.vendorId})`,'🏪 Shiriki duka la bidhaa hii badala yake'):''}`);};
 window.ctmShCopy=()=>{const s=window.__shItem;if(!s)return;const u=ctmLink(s.k,s.id);try{navigator.clipboard.writeText(u).then(()=>tst('Kiungo kimenakiliwa'),()=>prompt('Nakili kiungo:',u));}catch(e){prompt('Nakili kiungo:',u);}};
 window.ctmShOut=()=>{const s=window.__shItem;if(!s)return;const i=info(s.k,s.id)||{},u=ctmLink(s.k,s.id);
   if(navigator.share)navigator.share({title:i.title||'Closer Market',text:txtFor(s.k,s.id).split('\n')[0],url:u}).catch(()=>{});else window.open('https://wa.me/?text='+encodeURIComponent(txtFor(s.k,s.id)),'_blank','noopener');};
+window.ctmShPic=async()=>{const s=window.__shItem;if(!s)return;const i=info(s.k,s.id)||{},u=ctmLink(s.k,s.id),txt=txtFor(s.k,s.id);
+  try{let src=i.img;if(!src)throw 0;if(/res\.cloudinary\.com.*\/(image|video)\/upload\//.test(src)&&!/\/upload\/[^/]*w_\d+/.test(src))src=src.replace(/\/(image|video)\/upload\//,'/$1/upload/w_900,q_auto,f_jpg/').replace(/\.(png|webp|gif|mp4|mov|webm)(\?.*)?$/i,'.jpg');
+    const r=await fetch(src);if(!r.ok)throw 0;const bl=await r.blob(),f=new File([bl],'closer-market.jpg',{type:bl.type&&bl.type.indexOf('image/')===0?bl.type:'image/jpeg'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:txt.indexOf(u)>=0?txt:txt+'\n'+u});return;}}
+  catch(e){if(e&&e.name==='AbortError')return;}
+  tst('Picha haikuweza kuambatishwa - nimetuma kiungo chenye picha');ctmShOut();};
 window.ctmShStatus=()=>{const s=window.__shItem,me=C.me;if(!s)return;if(!me)return openSignInPage();const i=info(s.k,s.id)||{};
   const st={id:Date.now(),name:me.shopName||me.name,img:me.imgUrl,text:txtFor(s.k,s.id).replace('\n',' ').slice(0,300),seen:false,isLive:false};
   if(i.img){st.type='image';st.mediaUrl=i.img;}else{st.type='text';st.font='Arial';st.color='#ffffff';st.bg='#0f766e';}

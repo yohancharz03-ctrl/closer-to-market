@@ -25,11 +25,12 @@ exports.handler=async ev=>{
   try{
     if(q.img==='1'){const m=/^data:(image\/[\w.+-]+);base64,(.+)$/.exec(img||'');if(!m)return bad();return{statusCode:200,isBase64Encoded:true,headers:{'content-type':m[1],'cache-control':'public, max-age=3600'},body:m[2]};}
     let pic='';
-    if(/^https?:/.test(img))pic=/res\.cloudinary\.com.*\/image\/upload\//.test(img)?img.replace('/image/upload/','/image/upload/w_600,h_600,c_fill,q_auto,f_jpg/'):img;
+    let sized=false;
+    if(/^https?:/.test(img)){if(/res\.cloudinary\.com.*\/(image|video)\/upload\//.test(img)&&!/\/upload\/[^/]*(w_\d+)/.test(img)){pic=img.replace(/\/(image|video)\/upload\//,'/$1/upload/w_600,h_600,c_fill,q_auto:eco,f_jpg/').replace(/\.(png|webp|gif|mp4|mov|webm)(\?.*)?$/i,'.jpg');sized=true;}else pic=img;}
     else if(/^data:image\//.test(img))pic=origin+'/.netlify/functions/share?img=1&k='+k+'&id='+encodeURIComponent(id);
-    else pic=origin+'/icons/icon-512.png';
+    else{pic=origin+'/icons/icon-512.png';sized=true;}
     const url=origin+'/?'+k+'='+encodeURIComponent(id);
-    const tags=`<meta property="og:type" content="website"><meta property="og:site_name" content="Closer Market"><meta property="og:title" content="${E(t)}"><meta property="og:description" content="${E(desc)}"><meta property="og:image" content="${E(pic)}"><meta property="og:image:width" content="600"><meta property="og:image:height" content="600"><meta property="og:url" content="${E(url)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(t)}"><meta name="twitter:image" content="${E(pic)}">`;
+    const tags=`<meta property="og:type" content="website"><meta property="og:site_name" content="Closer Market"><meta property="og:title" content="${E(t)}"><meta property="og:description" content="${E(desc)}"><meta property="og:image" content="${E(pic)}"><meta property="og:image:secure_url" content="${E(pic)}">${sized?`<meta property="og:image:width" content="${/icon-512/.test(pic)?512:600}"><meta property="og:image:height" content="${/icon-512/.test(pic)?512:600}">`:''}<meta property="og:image:alt" content="${E(t)}"><meta property="og:locale" content="sw_TZ"><meta property="og:url" content="${E(url)}"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${E(t)}"><meta name="twitter:image" content="${E(pic)}"><meta name="description" content="${E(desc)}">`;
     /* V71: data ya reel inaingizwa kwenye ukurasa ili video ianze papo hapo (bila kusubiri database). */
     let emb='';
     try{if(k==='reel'&&d&&/^https?:/.test(d.videoUrl||'')){const e={k:'reel',id,d:{videoUrl:String(d.videoUrl),thumbnail:/^https?:/.test(d.thumbnail||'')?String(d.thumbnail):'',title:String(d.title||'').slice(0,150),shopName:String(d.shopName||'').slice(0,80),trimStart:+d.trimStart||0,trimEnd:+d.trimEnd||0}};
@@ -37,6 +38,6 @@ exports.handler=async ev=>{
     let html=loadIndex();
     if(!html){let r;for(let i=0;i<2;i++){try{r=await fetch(origin+'/index.html');html=await r.text();if(r.ok&&/<head[^>]*>/i.test(html))break;html='';why='index '+r.status;}catch(x){html='';why='fetch '+(x&&x.message);}await new Promise(z=>setTimeout(z,300));}}
     if(!html)return soft();
-    return{statusCode:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=0, must-revalidate','netlify-cdn-cache-control':'public, s-maxage=300, stale-while-revalidate=3600'},body:html.replace(/<head[^>]*>/i,m=>m+tags+emb)};
+    return{statusCode:200,headers:{'content-type':'text/html; charset=utf-8','cache-control':'public, max-age=0, must-revalidate','netlify-cdn-cache-control':'public, s-maxage=300, stale-while-revalidate=3600'},body:html.replace(/<meta\s+(?:property|name)="(?:og|twitter):[^>]*>/gi,'').replace(/<meta\s+name="description"[^>]*>/i,'').replace(/<head[^>]*>/i,m=>m+tags+emb)};
   }catch(e){why='err '+(e&&e.message);return soft();}
 };
