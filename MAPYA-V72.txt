@@ -9,3 +9,8 @@ V72 (deploy Netlify mara moja; Firestore rules hazijabadilika)
 - V73: Story reply: ❤️ na Tuma kushoto kabisa (kama + kwenye chat), kisanduku cha kuandika kinafuata; kinakua hadi mistari 4; Shift+Enter mstari mpya, na ujumbe unatumwa ukiwa na mistari yako.
 - V74: Share previews: share.js sasa inatoa picha ya duka/bidhaa/reel kwa WhatsApp/SMS/Status (Cloudinary inapunguzwa 600x600 jpg; ikikosa picha inatumia nembo ya CTM), tags kamili (og:image:secure_url, alt, locale), na haitoi tags mbili. Ukurasa wa kwanza (link ya app) una OG tags zenye nembo ya CTM (URL imeandikwa closer-to-market-live.netlify.app kwenye index.html - ukihamia domain nyingine, ibadilishe).
 - V74: Kitufe kipya "🖼 Tuma picha + kiungo" kwenye Shiriki (Web Share na faili ya picha) - kinafanya kazi iPhone na Android; kikishindwa kinatuma kiungo chenye picha (preview).
+- V75: Tab mpya "Bidhaa" (baada ya Soko): bidhaa za maduka yote, kategori + "Zote", mpangilio wa nasibu kila unapofungua/kurefresh (kitufe cha Changanya), kadi kwa saizi halisi ya picha, bei, maelezo (mistari 2 + "zaidi"), jina/picha ya duka (bonyeza kufungua duka), idadi ya picha (1/3) na kutelezesha.
+- V75: Maelezo ya bidhaa (hiari) kwenye fomu ya mwenye duka; yanaonekana kwenye kadi za duka na Bidhaa.
+- V75: Admin > kitufe "Ongeza Bidhaa / Reel kwa niaba ya duka" (functions mpya adminAddProduct, adminAddReel; hazigusi rules).
+- V75: Push ya papo hapo: ujumbe/arifa mpya zinaita function ya 'ping' ili push itumwe ndani ya sekunde chache (si kusubiri dakika).
+- V75: Tahadhari ya usalama haitoki tena kwa kutuma sms/arifa/chat; ni kwa data nyeti za mtu mwingine tu.

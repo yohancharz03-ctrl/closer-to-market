@@ -283,6 +283,39 @@ exports.setBrokerSuspended=onCall(async req=>{const uid=uidOf(req);
   return db.runTransaction(async t=>{const m=(await me(t,uid)).data(),b=await byId(t,req.data.id);if(b.data().parentId!==m.id)throw err('permission-denied','Si dalali wako');
     const on=!!req.data.suspended;t.update(b.ref,{suspended:on});note(t,b.data(),on?'Umesimamishwa':'Umerudishwa',on?`${m.shopName} amekusimamisha. Duka lako halionekani.`:'Duka lako linaonekana tena.','Usajili');return {ok:true};});});
 
+
+/* V75: ping - mteja huiita baada ya kuandika ujumbe/arifa ili push itumwe papo hapo (fn.js inaendesha kick baada ya kila simu). */
+exports.ping=onCall(async req=>{uidOf(req);return {ok:true};});
+
+/* V75: Admin anaongeza BIDHAA (na hiari REEL) kwa niaba ya duka alilochagua. Admin SDK inapita rules, kwa hiyo hakuna mabadiliko ya Firestore rules. */
+exports.adminAddProduct=onCall(async req=>{const uid=uidOf(req),d=req.data||{};
+  const ad=(await db.doc('accounts/'+uid).get()).data();if(!ad||ad.role!=='admin')throw err('permission-denied','Admin tu');
+  const q=await db.collection('accounts').where('id','==',+d.vendorId).limit(1).get();if(q.empty)throw err('not-found','Duka halipo');
+  const shop=q.docs[0].data();if(shop.role!=='vendor'&&shop.role!=='dalali')throw err('failed-precondition','Chagua akaunti ya duka');
+  const cl=(x,n)=>String(x==null?'':x).replace(/[<>"`]/g,'').trim().slice(0,n),name=cl(d.name,120),price=Math.round(+d.price),stock=Math.round(+d.stock);
+  if(!name||!(price>0)||price>100000000||!(stock>=0))throw err('invalid-argument','Jina, bei na idadi si sahihi');
+  const okU=u=>typeof u==='string'&&(/^https:\/\//.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u))&&u.length<900000;
+  const img=okU(d.image)?d.image:'',more=(Array.isArray(d.images)?d.images:[]).filter(okU).slice(0,6);
+  if(!img)throw err('invalid-argument','Picha kuu inahitajika');
+  const total=img.length+more.reduce((a,x)=>a+x.length,0);if(total>950000)throw err('invalid-argument','Picha ni kubwa mno kwa pamoja. Washa Cloudinary au punguza picha.');
+  const video=typeof d.videoUrl==='string'&&/^https:\/\//.test(d.videoUrl)?d.videoUrl:'',pid=Date.now(),cat=cl(d.category,30)||'Other';
+  const prod={id:pid,vendorId:shop.id,shopName:shop.shopName||shop.name||'',name,price,stock,category:cat,desc:cl(d.desc,1500),image:img,isWishlisted:false,freeDelivery:false,hasReel:!!video,reelVideoUrl:video,addedByAdmin:true};
+  if(more.length)prod.images=[img].concat(more.filter(x=>x!==img)).slice(0,6);
+  if(video&&+d.trimEnd>0){prod.trimStart=+d.trimStart||0;prod.trimEnd=+d.trimEnd;}
+  const batch=db.batch();batch.set(db.doc('products/'+pid),prod);
+  if(video){const rid=pid+1;batch.set(db.doc('reels/'+rid),{id:rid,vendorId:shop.id,shopName:prod.shopName,title:cl(d.reelCaption,150)||name,videoUrl:video,thumbnail:img.startsWith('data:')?'':img,views:'1',productId:pid,productName:name,productImg:img.startsWith('data:')?'':img,likes:[],ts:Date.now(),trimStart:prod.trimStart||0,trimEnd:prod.trimEnd||0,addedByAdmin:true});}
+  await batch.commit();return {ok:true,id:pid,shop:prod.shopName};});
+
+/* V75: Admin anaweka REEL tu kwa niaba ya duka. */
+exports.adminAddReel=onCall(async req=>{const uid=uidOf(req),d=req.data||{};
+  const ad=(await db.doc('accounts/'+uid).get()).data();if(!ad||ad.role!=='admin')throw err('permission-denied','Admin tu');
+  const q=await db.collection('accounts').where('id','==',+d.vendorId).limit(1).get();if(q.empty)throw err('not-found','Duka halipo');
+  const shop=q.docs[0].data(),cl=(x,n)=>String(x==null?'':x).replace(/[<>"`]/g,'').trim().slice(0,n);
+  if(!(typeof d.videoUrl==='string'&&/^https:\/\//.test(d.videoUrl)))throw err('invalid-argument','Video inahitaji Cloudinary (kiungo cha https)');
+  const rid=Date.now(),th=typeof d.thumbnail==='string'&&/^https:\/\//.test(d.thumbnail)?d.thumbnail:'';
+  await db.doc('reels/'+rid).set({id:rid,vendorId:shop.id,shopName:shop.shopName||shop.name||'',title:cl(d.title,150)||'Reel',videoUrl:d.videoUrl,thumbnail:th,views:'1',productId:null,likes:[],ts:Date.now(),trimStart:+d.trimStart||0,trimEnd:+d.trimEnd||0,addedByAdmin:true});
+  return {ok:true,id:rid};});
+
 /* Ukaguzi wa kiotomatiki: HAPA ndipo API rasmi (NIDA, BRELA, TRA) itaunganishwa ukishapata ufikiaji. Kwa sasa admin anakagua kwa mkono. */
 exports.autoVerify=onDocumentCreated('verifications/{id}',async ev=>{const d=ev.data.data();
   // TODO: const ok = await checkNIDA(d.nida) && await checkBRELA(d.license) && await checkTRA(d.tin); if(ok) { approve otomatiki }

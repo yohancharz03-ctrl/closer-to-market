@@ -218,6 +218,10 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
             <i data-lucide="store" class="w-5 h-5"></i>
             <span class="text-[10px] font-semibold mt-1">Soko</span>
         </button>
+        <button onclick="switchTab('bidhaa')" id="nav-bidhaa" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span class="text-[10px] font-medium mt-1">Bidhaa</span>
+        </button>
         <button onclick="switchTab('reels')" id="nav-reels" class="flex flex-col items-center justify-center w-full h-full text-slate-400 hover:text-slate-200 transition-colors">
             <i data-lucide="clapperboard" class="w-5 h-5"></i>
             <span class="text-[10px] font-medium mt-1">Reels</span>
@@ -1298,7 +1302,7 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
                                 </div>
                                 <div>
                                     <h6 class="text-xs font-bold text-white truncate">${p.name}</h6>
-                                    <p class="text-[11px] font-extrabold text-emerald-400">TZS ${p.price.toLocaleString()}</p><p class="text-[10px] ${p.stock<=3?'text-red-400 font-bold':'text-slate-400'}">${p.stock>0?'Zimebaki: '+p.stock:'Zimeisha'}</p>
+                                    <p class="text-[11px] font-extrabold text-emerald-400">TZS ${p.price.toLocaleString()}</p><p class="text-[10px] ${p.stock<=3?'text-red-400 font-bold':'text-slate-400'}">${p.stock>0?'Zimebaki: '+p.stock:'Zimeisha'}</p>${window.ctmDesc?ctmDesc(p):''}
                                 </div>
                                 <button onclick="addToCart(${p.id})" class="mt-2 w-full bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500 hover:text-slate-950 text-[11px] font-bold py-1.5 rounded-lg border border-emerald-500/40">Weka kwenye Kikapu</button>
                             </div>
@@ -2262,6 +2266,10 @@ window.__ctmPendingReel=function(){var p;try{p=sessionStorage.getItem('ctm_pendi
                         <div>
                             <label class="text-xs text-slate-300 font-medium block mb-1">Jina la Bidhaa</label>
                             <input type="text" id="prod-name" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white">
+                        </div>
+                        <div>
+                            <label class="text-xs text-slate-300 font-medium block mb-1">Maelezo ya Bidhaa (Hiari)</label>
+                            <textarea id="prod-desc" rows="3" maxlength="1500" placeholder="Eleza bidhaa: ukubwa, rangi, matumizi, dhamana..." style="resize:vertical" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white"></textarea>
                         </div>
                         <div>
                             <label class="text-xs text-slate-300 font-medium block mb-1">Bei (TZS)</label>
@@ -3666,6 +3674,7 @@ window.ctmIsForeign=(d,me)=>{try{if(!d||!me)return false;const au=(window.__fs&&
 window.ctmSec=(kind,ref,doc)=>{try{const f=window.__fs;let me=C.me;if(!f)return;
   if(!me){const au=f.auth&&f.auth.currentUser;if(!au)return;me={uid:au.uid,email:au.email||'',role:'unregistered',id:0,name:au.email||'?'};kind='unregistered-access';}
   else{if(me.role==='admin'){console.warn('admin write denied (si tahadhari):',kind,ref);return;}
+    if(kind==='write-denied'&&['accounts','private','products','reels','stories','offers','orders','withdrawals','deposits','ledger','config','orderSecrets','verifications','cashback','bankTx','claims'].indexOf(String(ref).split('/')[0])<0){console.warn('write denied (ujumbe/arifa - si tahadhari):',ref);return;}
     if(kind==='write-denied'&&!window.ctmIsForeign(doc,me)){console.warn('write denied (data yake mwenyewe, si tahadhari):',ref);return;}}const k=kind+'|'+ref,now=Date.now();if(seen[k]&&now-seen[k]<60000)return;seen[k]=now;
   const id=C.nid();f.setDoc(f.doc(f.db,'security',String(id)),{id,uid:me.uid||'',email:me.email||'',role:me.role||'',kind,ref:String(ref||'').slice(0,200),ua:(navigator.userAgent||'').slice(0,120),ts:now}).catch(()=>{});
   C.S.accounts.filter(a=>a.role==='admin'&&a.id!==me.id).forEach(a=>C.notify(a.id,'⚠ Tahadhari ya Usalama','Usalama',esc(kind)+' - '+esc(me.email||me.name||'mtumiaji')+' ('+esc(String(ref).slice(0,60))+')'));}catch(e){}};
@@ -3909,7 +3918,7 @@ const kick=async()=>{if(kicking)return;kicking=true;try{const ds=new Set();walk(
 window.ctmCloudPush=S=>{if(applying||!auth.currentUser)return;const f=flat(S);let big=false;
   COLS.forEach(c=>{Object.entries(f[c]).forEach(([id,o])=>{if(!mine(c,o))return;const j=ss(o);if(last[c][id]===j)return;
       if(hasData(o)){maps[c][id]=o;big=true;return;}
-      last[c][id]=j;maps[c][id]=o;try{setDoc(doc(db,c,id),JSON.parse(j)).catch(e=>{console.warn('write',c,e.code);if(e.code==='permission-denied'&&window.ctmSec)ctmSec('write-denied',c+'/'+id,o);});}catch(e){console.warn('write',c,e.message);}});
+      last[c][id]=j;maps[c][id]=o;try{setDoc(doc(db,c,id),JSON.parse(j)).then(()=>{if((c==='messages'||c==='notifs')&&window.ctmKick)ctmKick();}).catch(e=>{console.warn('write',c,e.code);if(e.code==='permission-denied'&&window.ctmSec)ctmSec('write-denied',c+'/'+id,o);});}catch(e){console.warn('write',c,e.message);}});
     Object.keys(last[c]).forEach(id=>{if(!(id in f[c])&&mine(c,maps[c][id])){delete last[c][id];delete maps[c][id];deleteDoc(doc(db,c,id)).catch(()=>{});}});});
   if(big)kick();};
 let unsubs=[];
@@ -5222,7 +5231,7 @@ if(typeof _n==='function')window.ctmNotify=function(o){const r=_n.apply(this,arg
 let unregSent={};
 setInterval(()=>{try{const f=window.__fs,au=f&&f.auth&&f.auth.currentUser;if(!au||C.me||!C.S||!(C.S.accounts||[]).length)return;
   const t=unregSent[au.uid]=unregSent[au.uid]||{since:Date.now(),done:false};if(t.done||Date.now()-t.since<25000)return;
-  if(document.getElementById('rd-ov')||/register/.test(String(window.currentTab||'')))return;
+  if(document.getElementById('rd-ov')||/register/.test(String(typeof currentTab!=='undefined'?currentTab:'')))return;
   t.done=true;if(window.ctmSec)ctmSec('unregistered-access','uid '+au.uid.slice(0,8)+' hana akaunti');}catch(e){}},5000);
 /* ---- 3. rudisha kwenye reel baada ya kujisajili/kuingia ---- */
 (function(){var p;try{p=sessionStorage.getItem('ctm_pending_reel');}catch(e){}if(!p||new URLSearchParams(location.search).get('reel'))return;if(window.__ctmPendingReel)window.__ctmPendingReel();})();
@@ -5248,10 +5257,11 @@ window.ctmProdMore=async ev=>{const fs=[...(ev.target.files||[])].slice(0,5),out
   window.__prodMore=out;const pv=document.getElementById('prod-more-prev');if(pv)pv.innerHTML=out.map(u=>'<img src="'+u+'" style="width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid #334155">').join('')+(fs.length>5?'':'');
   if((ev.target.files||[]).length>5)alert('Picha 5 za kwanza tu ndizo zimechukuliwa.');};
 const _sv=window.handleSaveProductToFirebase;
-window.handleSaveProductToFirebase=async function(e){const more=(window.__prodMore||[]).slice(),before=productsList[0];
+window.handleSaveProductToFirebase=async function(e){const more=(window.__prodMore||[]).slice(),before=productsList[0],dsc=((document.getElementById('prod-desc')||{}).value||'').replace(/[<>]/g,'').trim().slice(0,1500);
   try{await _sv.apply(this,arguments);}finally{window.__prodMore=[];}
   const p=productsList[0];
-  if(more.length&&p&&p!==before&&p.image&&!p.images){p.images=[p.image].concat(more).slice(0,6);try{C.persist();}catch(x){}}
+  if(p&&p!==before){let ch=false;if(more.length&&p.image&&!p.images){p.images=[p.image].concat(more).slice(0,6);ch=true;}if(dsc&&!p.desc){p.desc=dsc;ch=true;}if(ch){try{C.persist();}catch(x){}}}
+  const dd=document.getElementById('prod-desc');if(dd)dd.value='';
   const m=document.getElementById('prod-image-more');if(m)m.value='';const pv=document.getElementById('prod-more-prev');if(pv)pv.innerHTML='';};
 window.ctmImgs=p=>{const L=((p&&p.images&&p.images.length)?p.images:[p&&p.image]).filter(u=>typeof u==='string'&&u);return L.filter((u,i)=>L.indexOf(u)===i);};
 window.ctmSwipeHtml=p=>{const L=ctmImgs(p);return '<div class="ctm-sw" onscroll="ctmSwCount(this)" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;width:100%;height:100%;border-radius:8px">'+L.map((u,i)=>'<img src="'+u+'" loading="lazy" onclick="event.stopPropagation();openZoomGallery(\''+p.id+'\','+i+')" style="flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;scroll-snap-stop:always">').join('')+'</div><span class="ctm-swn" data-n="'+L.length+'" style="position:absolute;left:50%;transform:translateX(-50%);bottom:4px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;pointer-events:none">1/'+L.length+'</span>';};
@@ -5259,13 +5269,92 @@ window.ctmSwCount=el=>{try{const n=el.parentNode.querySelector('.ctm-swn');if(!n
 /* zoom ya picha nyingi: telezesha kushoto/kulia */
 let zg=null,tx=0,swT=0;
 const zn=()=>{let n=document.getElementById('zg-n');const m=document.getElementById('zoom-modal');if(!n&&m){n=document.createElement('span');n.id='zg-n';m.firstElementChild.appendChild(n);}return n;};
-const showZ=()=>{const im=document.getElementById('zoomed-img-element'),n=zn();if(!zg||!im)return;im.src=zg.L[zg.i];if(n){n.style.display='';n.textContent=(zg.i+1)+'/'+zg.L.length;}};
+const showZ=()=>{const im=document.getElementById('zoomed-img-element'),n=zn();if(!zg||!im)return;im.src=zg.L[zg.i];if(n){n.style.display=zg.L.length>1?'':'none';n.textContent=(zg.i+1)+'/'+zg.L.length;}};
 window.openZoomGallery=(pid,i)=>{const p=(window.productsList||productsList||[]).find(x=>String(x.id)===String(pid));if(!p)return;const L=ctmImgs(p);if(!L.length)return;zg={L,i:Math.min(i||0,L.length-1)};const m=document.getElementById('zoom-modal');if(!m)return;m.style.display='flex';showZ();};
 const _oz=window.openZoomModal;window.openZoomModal=function(u){zg=null;const n=document.getElementById('zg-n');if(n)n.style.display='none';return _oz.apply(this,arguments);};
 const mm=document.getElementById('zoom-modal');
 if(mm){mm.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
  mm.addEventListener('touchend',e=>{if(!zg)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>40){swT=Date.now();zg.i=(zg.i+(dx<0?1:-1)+zg.L.length)%zg.L.length;showZ();}},{passive:true});
  mm.addEventListener('click',e=>{if(Date.now()-swT<450){e.stopPropagation();e.preventDefault();}},true);}
+})();
+</script>
+<script id="ctm-v75-js">
+/* ===== V75: tab ya BIDHAA, maelezo ya bidhaa, admin kuongeza kwa niaba ya duka, push ya papo hapo ===== */
+(function(){
+const C=window.__ctm;if(!C)return;
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const T=m=>{const d=document.createElement('div');d.textContent=m;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0f172a;color:#fff;border:1px solid #34d39966;padding:10px 16px;border-radius:12px;font-size:12px;font-weight:700;z-index:99999;max-width:86%;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),3200);};
+/* ---- 1. Push ya papo hapo: baada ya ujumbe/arifa kuandikwa, mwambie seva itume push sasa hivi ---- */
+let kt=null,kl=0;
+window.ctmKick=()=>{if(kt)return;kt=setTimeout(()=>{kt=null;const n=Date.now();if(n-kl<1500)return;kl=n;try{if(window.__call)window.__call('ping',{}).catch(()=>{});}catch(e){}},700);};
+/* ---- 2. Maelezo ya bidhaa (kadi za duka na Bidhaa): mistari 2 kisha "zaidi" ---- */
+window.ctmDesc=p=>{const t=String((p&&p.desc)||'').trim();if(!t)return'';const long=t.length>90||t.split('\n').length>2;
+  return '<div class="ctm-d" style="margin-top:4px"><p style="margin:0;font-size:10px;line-height:1.35;color:#94a3b8;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;'+(long?'display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden':'')+'">'+esc(t)+'</p>'+(long?'<button type="button" onclick="event.stopPropagation();ctmDescMore(this)" style="background:none;border:0;color:#34d399;font-size:10px;font-weight:800;padding:2px 0;cursor:pointer">zaidi</button>':'')+'</div>';};
+window.ctmDescMore=b=>{const p=b.previousElementSibling;if(!p)return;const o=b.dataset.o==='1';p.style.display=o?'-webkit-box':'block';p.style.webkitLineClamp=o?'2':'unset';p.style.overflow=o?'hidden':'visible';b.dataset.o=o?'0':'1';b.textContent=o?'zaidi':'punguza';};
+/* ---- 3. Tab ya BIDHAA ---- */
+const BD=window.__bd={order:null,cat:'Zote',n:30};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));const t=a[i];a[i]=a[j];a[j]=t;}return a;};
+const shopsMap=()=>{const m={};(C.S.accounts||[]).forEach(a=>{if((a.role==='vendor'||a.role==='dalali')&&!a.suspended&&a.isApproved!==false)m[a.id]=a;});return m;};
+const items=()=>{const sh=shopsMap();return (C.S.products||[]).filter(p=>p&&p.name&&sh[p.vendorId]&&window.ctmImgs&&ctmImgs(p).length);};
+const cardHtml=(p,sh)=>{const L=ctmImgs(p),a=sh[p.vendorId]||{},nm=esc(a.shopName||a.name||p.shopName||'Duka'),av=a.imgUrl&&/^(https?:|data:image)/.test(a.imgUrl)?'<img src="'+esc(a.imgUrl)+'" loading="lazy" style="width:22px;height:22px;border-radius:50%;object-fit:cover;flex:none">':'<span style="width:22px;height:22px;border-radius:50%;background:#047857;color:#fff;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:none">'+nm.charAt(0)+'</span>';
+  const img=L.length>1?'<div style="position:relative"><div class="ctm-sw" onscroll="ctmSwCount(this)" style="display:flex;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;align-items:center;background:#0f172a;border-radius:12px">'+L.map((u,i)=>'<img src="'+esc(u)+'" loading="lazy" onclick="openZoomGallery(\''+p.id+'\','+i+')" style="flex:0 0 100%;width:100%;height:auto;display:block;scroll-snap-align:center;scroll-snap-stop:always">').join('')+'</div><span class="ctm-swn" data-n="'+L.length+'" style="position:absolute;left:50%;transform:translateX(-50%);bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:1px 8px;border-radius:999px;pointer-events:none">1/'+L.length+'</span><span style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.65);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:999px;pointer-events:none">🖼 '+L.length+'</span>'+(p.hasReel?'<button onclick="event.stopPropagation();openReelForProduct('+p.id+')" style="position:absolute;left:6px;bottom:6px;background:#10b981;color:#022c22;border:0;border-radius:999px;width:28px;height:28px;font-size:12px">▶</button>':'')+'</div>'
+   :'<div style="position:relative"><img src="'+esc(L[0])+'" loading="lazy" onclick="openZoomGallery(\''+p.id+'\',0)" style="width:100%;height:auto;display:block;border-radius:12px;background:#0f172a">'+(p.hasReel?'<button onclick="event.stopPropagation();openReelForProduct('+p.id+')" style="position:absolute;left:6px;bottom:6px;background:#10b981;color:#022c22;border:0;border-radius:999px;width:28px;height:28px;font-size:12px">▶</button>':'')+'</div>';
+  return '<div style="break-inside:avoid;margin-bottom:10px;background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:6px">'+img
+   +'<div onclick="openVendorProducts('+(+p.vendorId)+')" style="display:flex;align-items:center;gap:6px;margin:8px 2px 4px;cursor:pointer">'+av+'<span style="font-size:11px;font-weight:700;color:#cbd5e1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+nm+'</span></div>'
+   +'<div style="padding:0 2px 4px"><h6 style="margin:0;font-size:12px;font-weight:800;color:#fff;word-break:break-word">'+esc(p.name)+'</h6><p style="margin:2px 0 0;font-size:12px;font-weight:800;color:#34d399">TZS '+(+p.price||0).toLocaleString()+'</p>'+ctmDesc(p)
+   +(p.stock>0?'<button onclick="addToCart('+p.id+')" style="margin-top:8px;width:100%;background:#10b9811f;color:#34d399;border:1px solid #10b98166;border-radius:10px;padding:7px;font-size:11px;font-weight:800">🛒 Weka kikapuni</button>':'<p style="margin:8px 0 0;font-size:11px;font-weight:800;color:#f87171;text-align:center">Zimeisha</p>')+'</div></div>';};
+window.renderBidhaa=function(){const its=items(),sh=shopsMap();
+  if(!BD.order)BD.order=shuffle(its.map(p=>p.id));
+  const pos=new Map(BD.order.map((id,i)=>[id,i])),sorted=its.slice().sort((a,b)=>(pos.has(a.id)?pos.get(a.id):1e9)-(pos.has(b.id)?pos.get(b.id):1e9));
+  const cnt={};its.forEach(p=>{const k=p.category||'Other';cnt[k]=(cnt[k]||0)+1;});const cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(BD.cat!=='Zote'&&!cnt[BD.cat])BD.cat='Zote';
+  const list=BD.cat==='Zote'?sorted:sorted.filter(p=>(p.category||'Other')===BD.cat),show=list.slice(0,BD.n);
+  const chip=(k,l)=>'<button onclick="ctmBdCat(\''+esc(k).replace(/'/g,'')+'\')" style="flex:none;border-radius:999px;padding:6px 13px;font-size:11px;font-weight:800;border:1px solid '+(BD.cat===k?'#10b981':'#334155')+';background:'+(BD.cat===k?'#10b981':'#0f172a')+';color:'+(BD.cat===k?'#022c22':'#cbd5e1')+'">'+esc(l)+'</button>';
+  return '<div class="p-3 pb-28 w-full max-w-3xl mx-auto"><div style="display:flex;align-items:center;justify-content:space-between;margin:4px 0 10px"><h3 style="margin:0;font-size:16px;font-weight:800;color:#fff">🛍 Bidhaa <span style="font-size:11px;color:#64748b;font-weight:600">('+list.length+')</span></h3><button onclick="ctmBdShuffle()" style="background:#0f172a;border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:6px 10px;font-size:11px;font-weight:800">🔀 Changanya</button></div>'
+   +'<div class="no-scrollbar" style="display:flex;gap:8px;overflow-x:auto;padding-bottom:10px">'+chip('Zote','Zote ('+its.length+')')+cats.map(k=>chip(k,k+' ('+cnt[k]+')')).join('')+'</div>'
+   +(show.length?'<div style="column-count:2;column-gap:10px">'+show.map(p=>cardHtml(p,sh)).join('')+'</div>':'<p style="text-align:center;color:#64748b;font-size:12px;padding:40px 0">'+(its.length?'Hakuna bidhaa kwenye kategori hii.':'Inapakia bidhaa...')+'</p>')
+   +(list.length>show.length?'<button onclick="ctmBdMore()" style="display:block;margin:6px auto;background:#0f172a;border:1px solid #334155;color:#34d399;border-radius:12px;padding:10px 22px;font-size:12px;font-weight:800">Ona zaidi ('+(list.length-show.length)+')</button>':'')+'</div>';};
+window.ctmBdCat=k=>{BD.cat=k;BD.n=30;renderCurrentTab();};
+window.ctmBdMore=()=>{BD.n+=30;const y=window.scrollY;renderCurrentTab();setTimeout(()=>window.scrollTo(0,y),30);};
+window.ctmBdShuffle=()=>{BD.order=null;BD.n=30;renderCurrentTab();};
+let lastTab=null;const _rc=window.renderCurrentTab;
+window.renderCurrentTab=function(){const c=$('main-content');
+  if(currentTab==='bidhaa'&&c){if(lastTab!=='bidhaa'){BD.order=null;BD.n=30;}const y=lastTab==='bidhaa'?window.scrollY:0;c.innerHTML=renderBidhaa();lastTab='bidhaa';_rc.apply(this,arguments);if(c.firstElementChild&&c.firstElementChild.innerHTML.indexOf('Bidhaa <span')<0)c.innerHTML=renderBidhaa();if(y)window.scrollTo(0,y);}
+  else{lastTab=currentTab;_rc.apply(this,arguments);}
+  const b=$('nav-bidhaa');if(b)b.className='flex flex-col items-center justify-center w-full h-full transition-colors '+(currentTab==='bidhaa'?'text-emerald-400':'text-slate-400 hover:text-slate-200');};
+/* ---- 4. Admin: ongeza bidhaa / reel kwa niaba ya duka ---- */
+const shrink=f=>new Promise((res,rej)=>{const r=new FileReader();r.onerror=rej;r.onload=()=>{const i=new Image();i.onerror=rej;i.onload=()=>{const k=Math.min(1,900/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.width*k));c.height=Math.max(1,Math.round(i.height*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.72));};i.src=r.result;};r.readAsDataURL(f);});
+const upImg=async f=>{if(window.CTM_CLOUD_MEDIA&&window.ctmUpFile){const u=await ctmUpFile(f);return u;}return shrink(f);};
+const upVid=async f=>{if(!window.ctmUpFile)throw new Error('Kupakia video hakupatikani');const u=await ctmUpFile(f);if(!/^https:/.test(u))throw new Error('Video inahitaji Cloudinary (preset Unsigned).');return u;};
+const IN='width:100%;background:#020617;border:1px solid #334155;border-radius:10px;padding:9px;font-size:12px;color:#fff;box-sizing:border-box;margin-bottom:8px;font-family:inherit';
+window.ctmAdmAdd=()=>{const me=C.me;if(!me||me.role!=='admin')return;const shops=(C.S.accounts||[]).filter(a=>a.role==='vendor'||a.role==='dalali').sort((a,b)=>String(a.shopName||a.name).localeCompare(String(b.shopName||b.name)));
+  const cats=['Vyakula','Vinywaji','Elektroniki','Other'];(C.S.products||[]).forEach(p=>{if(p.category&&cats.indexOf(p.category)<0)cats.push(p.category);});
+  const o=document.createElement('div');o.id='aa-ov';o.style.cssText='position:fixed;inset:0;z-index:9996;background:#020617ee;overflow:auto;padding:14px;font-family:system-ui,sans-serif;color:#e2e8f0';
+  o.innerHTML='<div style="max-width:460px;margin:0 auto;padding-bottom:60px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:15px;color:#fbbf24">🛠 Ongeza kwa niaba ya duka</b><button onclick="document.getElementById(\'aa-ov\').remove()" style="background:#1e293b;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:18px">×</button></div>'
+   +'<label style="font-size:11px;color:#94a3b8">Chagua duka</label><select id="aa-shop" style="'+IN+'">'+shops.map(a=>'<option value="'+a.id+'">'+esc(a.shopName||a.name)+' — '+esc(a.name||'')+'</option>').join('')+'</select>'
+   +'<div style="display:flex;gap:8px;margin-bottom:10px"><button id="aa-m1" onclick="ctmAaMode(1)" style="flex:1;border:0;border-radius:10px;padding:9px;font-weight:800;font-size:12px"></button><button id="aa-m2" onclick="ctmAaMode(2)" style="flex:1;border:0;border-radius:10px;padding:9px;font-weight:800;font-size:12px"></button></div>'
+   +'<div id="aa-p"><input id="aa-name" placeholder="Jina la bidhaa" maxlength="120" style="'+IN+'"><div style="display:flex;gap:8px"><input id="aa-price" type="number" min="1" placeholder="Bei (TZS)" style="'+IN+'"><input id="aa-stock" type="number" min="0" value="10" placeholder="Idadi" style="'+IN+'"></div>'
+   +'<select id="aa-cat" style="'+IN+'">'+cats.map(c=>'<option>'+esc(c)+'</option>').join('')+'</select><textarea id="aa-desc" rows="4" maxlength="1500" placeholder="Maelezo ya bidhaa (hiari)" style="'+IN+';resize:vertical"></textarea>'
+   +'<label style="font-size:11px;color:#94a3b8">Picha kuu</label><input id="aa-img" type="file" accept="image/*" style="'+IN+'"><label style="font-size:11px;color:#94a3b8">Picha zaidi - rangi/muonekano (hadi 5, hiari)</label><input id="aa-more" type="file" accept="image/*" multiple style="'+IN+'"></div>'
+   +'<div><label style="font-size:11px;color:#94a3b8" id="aa-vl">Video ya Reel (hiari)</label><input id="aa-vid" type="file" accept="video/*" style="'+IN+'"><input id="aa-cap" placeholder="Maelezo mafupi ya reel" maxlength="150" style="'+IN+'"></div>'
+   +'<button id="aa-go" onclick="ctmAaSubmit()" style="width:100%;background:#f59e0b;color:#1c1917;border:0;border-radius:12px;padding:13px;font-weight:900;font-size:14px">Hifadhi kwa niaba ya duka</button></div>';
+  document.body.appendChild(o);window.__aaMode=1;ctmAaMode(1);};
+window.ctmAaMode=m=>{window.__aaMode=m;const a=$('aa-m1'),b=$('aa-m2'),p=$('aa-p');if(!a)return;const on='background:#f59e0b;color:#1c1917',off='background:#1e293b;color:#cbd5e1';a.style.cssText+=';'+(m===1?on:off);b.style.cssText+=';'+(m===2?on:off);a.textContent='🛍 Bidhaa';b.textContent='🎬 Reel tu';p.style.display=m===1?'block':'none';$('aa-vl').textContent=m===1?'Video ya Reel (hiari)':'Video ya Reel (inahitajika)';};
+window.ctmAaSubmit=async()=>{const m=window.__aaMode,go=$('aa-go');if(!go||go.disabled)return;const vendorId=+$('aa-shop').value;if(!vendorId)return T('Chagua duka kwanza');
+  const vf=$('aa-vid').files[0];go.disabled=true;go.textContent='Inatuma...';
+  try{
+    if(m===2){if(!vf)throw new Error('Chagua video');const v=await upVid(vf);if(window.ctmProgOff)ctmProgOff();await window.__call('adminAddReel',{vendorId,videoUrl:v,title:$('aa-cap').value});}
+    else{const name=$('aa-name').value.trim(),price=+$('aa-price').value,stock=+$('aa-stock').value,f=$('aa-img').files[0];
+      if(!name||!(price>0))throw new Error('Weka jina na bei');if(!(stock>=0))throw new Error('Idadi si sahihi');if(!f)throw new Error('Chagua picha kuu');
+      const image=await upImg(f),images=[];for(const x of [...$('aa-more').files].slice(0,5))images.push(await upImg(x));
+      let video='';if(vf)video=await upVid(vf);if(window.ctmProgOff)ctmProgOff();
+      await window.__call('adminAddProduct',{vendorId,name,price,stock,category:$('aa-cat').value,desc:$('aa-desc').value,image,images,videoUrl:video,reelCaption:$('aa-cap').value});}
+    T('✅ Imehifadhiwa kwa niaba ya duka');$('aa-ov').remove();
+  }catch(e){if(window.ctmProgOff)ctmProgOff();T('❌ '+(e.message||'Imeshindikana'));go.disabled=false;go.textContent='Hifadhi kwa niaba ya duka';}};
+const _ra=window.renderAdmin;
+if(typeof _ra==='function')window.renderAdmin=function(){const h=_ra.apply(this,arguments);if(!C.me||C.me.role!=='admin')return h;
+  return '<div style="max-width:28rem;margin:12px auto 0;padding:0 16px"><button onclick="ctmAdmAdd()" style="width:100%;background:#f59e0b1a;border:1px solid #f59e0b66;color:#fbbf24;border-radius:14px;padding:12px;font-weight:900;font-size:13px">🛠 Ongeza Bidhaa / Reel kwa niaba ya duka</button></div>'+h;};
 })();
 </script>
 </body>
